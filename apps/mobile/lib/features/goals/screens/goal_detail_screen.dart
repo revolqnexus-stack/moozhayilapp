@@ -20,6 +20,7 @@ import '../../../core/constants/typography.dart';
 import '../../../core/models/goal.dart';
 import '../providers/goals_provider.dart';
 import '../widgets/goal_detail_hero.dart';
+import '../widgets/installment_ledger_section.dart';
 
 class GoalDetailScreen extends ConsumerStatefulWidget {
   const GoalDetailScreen({super.key, required this.goalId});
@@ -32,6 +33,19 @@ class GoalDetailScreen extends ConsumerStatefulWidget {
 
 class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
   var _closingPlan = false;
+
+  /// Names the next payment when the schedule shows one is due.
+  String _payLabel(GoalDetailResponse response) {
+    final ledger = response.installments;
+    if (ledger == null || ledger.openEnded) return 'Make a contribution';
+    final next = ledger.installments
+        .where((row) => row.status == 'due' || row.status == 'overdue')
+        .firstOrNull;
+    if (next == null) return 'Make a contribution';
+    return next.status == 'overdue'
+        ? 'Pay overdue installment ${next.number}'
+        : 'Pay installment ${next.number}';
+  }
 
   bool _canClosePlan(Goal goal) {
     if (goal.status == 'completed' ||
@@ -172,7 +186,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                           goal.status != 'discontinued') ...[
                         const SizedBox(height: AppSpacing.lg),
                         PrimaryButton(
-                          label: 'Make a contribution',
+                          label: _payLabel(response),
                           isFullWidth: true,
                           onTap: () => context.push(
                             '/goals/${widget.goalId}/contribute',
@@ -189,7 +203,13 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                               : () => _confirmClosePlan(goal),
                         ),
                       ],
-                      if (response.contributions.isNotEmpty) ...[
+                      if (response.installments != null) ...[
+                        const SizedBox(height: AppSpacing.xxl),
+                        InstallmentLedgerSection(
+                          ledger: response.installments!,
+                          goalName: goal.name,
+                        ),
+                      ] else if (response.contributions.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xxl),
                         const SectionHeader(
                           eyebrow: 'Activity',

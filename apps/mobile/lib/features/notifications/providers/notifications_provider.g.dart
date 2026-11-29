@@ -114,7 +114,7 @@ final class NotificationsListProvider
   }
 }
 
-String _$notificationsListHash() => r'c97fe269f3904fa5e8b91b9368a0b6a174bee799';
+String _$notificationsListHash() => r'bfcbe0cd97b83c9e8d0f5a360034357b22084ead';
 
 final class NotificationsListFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<NotificationsListResponse>, bool> {
@@ -174,7 +174,7 @@ final class NotificationPreferencesProvider
 }
 
 String _$notificationPreferencesHash() =>
-    r'bca77e4771a6222e72ec32d91a9e69269bbf4eb8';
+    r'bee98b92a79b50a9a9acc1e5face0d7d8edb6027';
 
 @ProviderFor(NotificationActions)
 const notificationActionsProvider = NotificationActionsProvider._();

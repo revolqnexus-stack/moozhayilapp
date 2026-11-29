@@ -28,6 +28,13 @@ export async function processDueAutopayContributions(): Promise<number> {
 
   const env = loadEnv();
 
+  // Phase 2 guard: without a UPI AutoPay mandate this only creates Razorpay
+  // orders and "autopay" rows nobody can pay. Live mode is a no-op until
+  // mandates exist; customers pay manually and get reminders instead.
+  if (env.PAYMENT_PROVIDER_MODE !== "mock") {
+    return 0;
+  }
+
   const today = new Date();
 
   const dueGoals = await prisma.goal.findMany({

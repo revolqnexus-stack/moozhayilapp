@@ -23,13 +23,37 @@ export const NOTIFICATION_TEMPLATES: Record<
     title: "Contribution reminder",
     body: `Your ${v.goal_name} contribution of ${v.amount_display} is due ${v.due_label}.`,
   }),
-  contribution_success: (v) => ({
-    title: "Gold credited",
-    body: `${v.grams_display} added to your ${v.goal_name} goal.`,
-  }),
+  contribution_success: (v) =>
+    v.amount_display
+      ? {
+          title: "Payment received",
+          body: `${v.amount_display} received for ${v.goal_name}. ${v.grams_display} of gold credited.`,
+        }
+      : {
+          title: "Gold credited",
+          body: `${v.grams_display} added to your ${v.goal_name} goal.`,
+        },
   contribution_failed: (v) => ({
-    title: "Contribution failed",
-    body: `We could not process your ${v.amount_display} contribution for ${v.goal_name}.`,
+    title: "Payment not completed",
+    body: `Your ${v.amount_display} payment for ${v.goal_name} did not go through. If money was debited, your bank will return it. Tap to try again.`,
+  }),
+  // Installment reminders (type contribution_due). Channel-neutral copy so the
+  // same templates can back SMS later.
+  installment_due_soon: (v) => ({
+    title: "Installment due soon",
+    body: `Your ${v.goal_name} installment of ${v.amount_display} is due on ${v.due_label}.`,
+  }),
+  installment_due_today: (v) => ({
+    title: "Installment due today",
+    body: `Your ${v.goal_name} installment of ${v.amount_display} is due today. Pay in the app to keep your plan on track.`,
+  }),
+  installment_overdue: (v) => ({
+    title: "Installment overdue",
+    body: `Your ${v.goal_name} installment of ${v.amount_display} was due on ${v.due_label}.${v.extra ? ` ${v.extra}` : ""}`,
+  }),
+  nidhi_monthly_nudge: (v) => ({
+    title: "Add to your Gold Nidhi",
+    body: `You have not added to ${v.goal_name} this month. Your monthly target is ${v.amount_display}.`,
   }),
   milestone_reached: (v) => ({
     title: "Milestone reached",

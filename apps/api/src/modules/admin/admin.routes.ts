@@ -453,6 +453,22 @@ adminRouter.get(
   },
 );
 
+adminRouter.get(
+  "/goals/:goalId/ledger",
+  requireAdminRoles("support_agent", "super_admin", "order_manager", "auditor", "finance_manager"),
+  (req, res, next) => {
+    void adminController.getGoalLedger(req, res).catch(next);
+  },
+);
+
+adminRouter.get(
+  "/installments/overview",
+  requireAdminRoles("support_agent", "super_admin", "order_manager", "auditor", "finance_manager"),
+  (req, res, next) => {
+    void adminController.getInstallmentsOverview(req, res).catch(next);
+  },
+);
+
 adminRouter.post(
   "/goals/:goalId/contributions/manual",
   requireAdminRoles("support_agent", "super_admin", "order_manager"),

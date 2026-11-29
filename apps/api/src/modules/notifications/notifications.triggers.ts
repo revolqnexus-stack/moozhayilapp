@@ -19,6 +19,7 @@ export async function notifyContributionSuccess(input: {
   goalName: string;
   gramsDisplay: string;
   contributionId: string;
+  amountDisplay?: string;
 }) {
   return notifyUser({
     userId: input.userId,
@@ -27,6 +28,7 @@ export async function notifyContributionSuccess(input: {
     variables: {
       grams_display: input.gramsDisplay,
       goal_name: input.goalName,
+      ...(input.amountDisplay ? { amount_display: input.amountDisplay } : {}),
     },
     deepLink: `/goals/${input.goalId}`,
     idempotencyKey: `contribution_success:${input.contributionId}`,
@@ -38,6 +40,8 @@ export async function notifyContributionFailed(input: {
   goalId: string;
   goalName: string;
   amountDisplay: string;
+  contributionId?: string;
+  paymentTransactionId?: string | null;
 }) {
   return notifyUser({
     userId: input.userId,
@@ -47,7 +51,14 @@ export async function notifyContributionFailed(input: {
       amount_display: input.amountDisplay,
       goal_name: input.goalName,
     },
-    deepLink: `/goals/${input.goalId}/contribute`,
+    deepLink: `/goals/${input.goalId}`,
+    // One failure notice per payment attempt, even if Razorpay retries the
+    // payment.failed webhook.
+    ...(input.contributionId
+      ? {
+          idempotencyKey: `contribution_failed:${input.contributionId}:${input.paymentTransactionId ?? "none"}`,
+        }
+      : {}),
   });
 }
 

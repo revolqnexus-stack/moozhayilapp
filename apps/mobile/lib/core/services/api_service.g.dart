@@ -47,7 +47,7 @@ final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$dioHash() => r'741a0c3d4c37ff3fc02ead6b61ac55b98abed751';
+String _$dioHash() => r'977b3968ea40a4b79c4b7b98692bac628b947b36';
 
 @ProviderFor(apiService)
 const apiServiceProvider = ApiServiceProvider._();
@@ -88,4 +88,4 @@ final class ApiServiceProvider
   }
 }
 
-String _$apiServiceHash() => r'41f30f12eb02ef516ae4ed27a16df8ac7e204c3f';
+String _$apiServiceHash() => r'5bf17fccd25f53f93d7fb697dfcfcacf5c158f74';

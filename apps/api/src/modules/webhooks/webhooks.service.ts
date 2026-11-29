@@ -15,6 +15,7 @@ export class WebhooksService {
     rawBody: string;
     signature: string | undefined;
     timestamp: string | undefined;
+    eventId?: string;
     payload: Record<string, unknown>;
   }) {
     const signatureValid = paymentProviderClient.verifyWebhookSignature(
@@ -24,9 +25,11 @@ export class WebhooksService {
     );
 
     const eventId =
-      typeof input.payload.id === "string"
-        ? input.payload.id
-        : `evt_${randomUUID()}`;
+      input.eventId && input.eventId.trim().length > 0
+        ? input.eventId.trim().slice(0, 255)
+        : typeof input.payload.id === "string"
+          ? input.payload.id
+          : `evt_${randomUUID()}`;
     const eventType =
       typeof input.payload.event === "string"
         ? input.payload.event

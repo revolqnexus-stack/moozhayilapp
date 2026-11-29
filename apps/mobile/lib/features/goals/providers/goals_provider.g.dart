@@ -108,7 +108,7 @@ final class GoalsListProvider
   }
 }
 
-String _$goalsListHash() => r'4d6af7d6c1062463bbe2b0d40a88ccaea8144a5a';
+String _$goalsListHash() => r'e756d3530cb323b06eb6403907c919ff1606fa00';
 
 final class GoalsListFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<GoalsListResponse>, String> {

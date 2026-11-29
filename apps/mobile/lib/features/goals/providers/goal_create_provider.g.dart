@@ -42,7 +42,7 @@ final class GoalCreateDraftStoreProvider
 }
 
 String _$goalCreateDraftStoreHash() =>
-    r'4f95b95b1266f1c8a51fccc9b553524839f04840';
+    r'5e1dcb9d159c6fe349aebfef9a4dc5e770bec74f';
 
 abstract class _$GoalCreateDraftStore extends $Notifier<GoalCreateDraft> {
   GoalCreateDraft build();

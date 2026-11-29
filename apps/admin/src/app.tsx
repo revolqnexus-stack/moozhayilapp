@@ -11,6 +11,7 @@ import { CategoriesPage } from "./pages/categories";
 import { CmsPage } from "./pages/cms";
 import { CollectionsPage } from "./pages/collections";
 import { GoldRatesPage } from "./pages/gold-rates";
+import { InstallmentsPage } from "./pages/installments";
 import { InventoryPage } from "./pages/inventory";
 import { KycPage } from "./pages/kyc";
 import { NotificationsPage } from "./pages/notifications";
@@ -177,6 +178,14 @@ export function App() {
           element={
             <ProtectedPage>
               <PlansPage />
+            </ProtectedPage>
+          }
+        />
+        <Route
+          path="installments"
+          element={
+            <ProtectedPage>
+              <InstallmentsPage />
             </ProtectedPage>
           }
         />

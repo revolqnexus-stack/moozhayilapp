@@ -115,7 +115,7 @@ final class PlanInterestActionsProvider
 }
 
 String _$planInterestActionsHash() =>
-    r'567d5c8b37e486254f173bc85192525d3dcc0bc6';
+    r'e7e4e59f7c1e2115704850a287ce2f667ccf496c';
 
 abstract class _$PlanInterestActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

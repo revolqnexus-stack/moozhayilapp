@@ -87,7 +87,7 @@ final class CartSummaryProvider
   }
 }
 
-String _$cartSummaryHash() => r'ab8bf170430f742b87e9ca04ce8d224cdb46f3e1';
+String _$cartSummaryHash() => r'934938679894fb00cfb0cf6c59fe00fe94f1f863';
 
 @ProviderFor(CartActions)
 const cartActionsProvider = CartActionsProvider._();

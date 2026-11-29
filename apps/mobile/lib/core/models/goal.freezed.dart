@@ -1519,7 +1519,8 @@ $GoalCopyWith<$Res> get goal {
 /// @nodoc
 mixin _$GoalDetailResponse {
 
- Goal get goal; List<GoalContribution> get contributions;@JsonKey(name: 'redeemable_products') List<Product> get redeemableProducts;
+ Goal get goal; List<GoalContribution> get contributions;@JsonKey(name: 'redeemable_products') List<Product> get redeemableProducts;// Null when talking to an older API without the ledger.
+ InstallmentLedger? get installments;
 /// Create a copy of GoalDetailResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1532,16 +1533,16 @@ $GoalDetailResponseCopyWith<GoalDetailResponse> get copyWith => _$GoalDetailResp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalDetailResponse&&(identical(other.goal, goal) || other.goal == goal)&&const DeepCollectionEquality().equals(other.contributions, contributions)&&const DeepCollectionEquality().equals(other.redeemableProducts, redeemableProducts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalDetailResponse&&(identical(other.goal, goal) || other.goal == goal)&&const DeepCollectionEquality().equals(other.contributions, contributions)&&const DeepCollectionEquality().equals(other.redeemableProducts, redeemableProducts)&&(identical(other.installments, installments) || other.installments == installments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,goal,const DeepCollectionEquality().hash(contributions),const DeepCollectionEquality().hash(redeemableProducts));
+int get hashCode => Object.hash(runtimeType,goal,const DeepCollectionEquality().hash(contributions),const DeepCollectionEquality().hash(redeemableProducts),installments);
 
 @override
 String toString() {
-  return 'GoalDetailResponse(goal: $goal, contributions: $contributions, redeemableProducts: $redeemableProducts)';
+  return 'GoalDetailResponse(goal: $goal, contributions: $contributions, redeemableProducts: $redeemableProducts, installments: $installments)';
 }
 
 
@@ -1552,11 +1553,11 @@ abstract mixin class $GoalDetailResponseCopyWith<$Res>  {
   factory $GoalDetailResponseCopyWith(GoalDetailResponse value, $Res Function(GoalDetailResponse) _then) = _$GoalDetailResponseCopyWithImpl;
 @useResult
 $Res call({
- Goal goal, List<GoalContribution> contributions,@JsonKey(name: 'redeemable_products') List<Product> redeemableProducts
+ Goal goal, List<GoalContribution> contributions,@JsonKey(name: 'redeemable_products') List<Product> redeemableProducts, InstallmentLedger? installments
 });
 
 
-$GoalCopyWith<$Res> get goal;
+$GoalCopyWith<$Res> get goal;$InstallmentLedgerCopyWith<$Res>? get installments;
 
 }
 /// @nodoc
@@ -1569,12 +1570,13 @@ class _$GoalDetailResponseCopyWithImpl<$Res>
 
 /// Create a copy of GoalDetailResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? goal = null,Object? contributions = null,Object? redeemableProducts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? goal = null,Object? contributions = null,Object? redeemableProducts = null,Object? installments = freezed,}) {
   return _then(_self.copyWith(
 goal: null == goal ? _self.goal : goal // ignore: cast_nullable_to_non_nullable
 as Goal,contributions: null == contributions ? _self.contributions : contributions // ignore: cast_nullable_to_non_nullable
 as List<GoalContribution>,redeemableProducts: null == redeemableProducts ? _self.redeemableProducts : redeemableProducts // ignore: cast_nullable_to_non_nullable
-as List<Product>,
+as List<Product>,installments: freezed == installments ? _self.installments : installments // ignore: cast_nullable_to_non_nullable
+as InstallmentLedger?,
   ));
 }
 /// Create a copy of GoalDetailResponse
@@ -1585,6 +1587,18 @@ $GoalCopyWith<$Res> get goal {
   
   return $GoalCopyWith<$Res>(_self.goal, (value) {
     return _then(_self.copyWith(goal: value));
+  });
+}/// Create a copy of GoalDetailResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$InstallmentLedgerCopyWith<$Res>? get installments {
+    if (_self.installments == null) {
+    return null;
+  }
+
+  return $InstallmentLedgerCopyWith<$Res>(_self.installments!, (value) {
+    return _then(_self.copyWith(installments: value));
   });
 }
 }
@@ -1668,10 +1682,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Goal goal,  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products')  List<Product> redeemableProducts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Goal goal,  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products')  List<Product> redeemableProducts,  InstallmentLedger? installments)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GoalDetailResponse() when $default != null:
-return $default(_that.goal,_that.contributions,_that.redeemableProducts);case _:
+return $default(_that.goal,_that.contributions,_that.redeemableProducts,_that.installments);case _:
   return orElse();
 
 }
@@ -1689,10 +1703,10 @@ return $default(_that.goal,_that.contributions,_that.redeemableProducts);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Goal goal,  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products')  List<Product> redeemableProducts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Goal goal,  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products')  List<Product> redeemableProducts,  InstallmentLedger? installments)  $default,) {final _that = this;
 switch (_that) {
 case _GoalDetailResponse():
-return $default(_that.goal,_that.contributions,_that.redeemableProducts);case _:
+return $default(_that.goal,_that.contributions,_that.redeemableProducts,_that.installments);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1709,10 +1723,10 @@ return $default(_that.goal,_that.contributions,_that.redeemableProducts);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Goal goal,  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products')  List<Product> redeemableProducts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Goal goal,  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products')  List<Product> redeemableProducts,  InstallmentLedger? installments)?  $default,) {final _that = this;
 switch (_that) {
 case _GoalDetailResponse() when $default != null:
-return $default(_that.goal,_that.contributions,_that.redeemableProducts);case _:
+return $default(_that.goal,_that.contributions,_that.redeemableProducts,_that.installments);case _:
   return null;
 
 }
@@ -1724,7 +1738,7 @@ return $default(_that.goal,_that.contributions,_that.redeemableProducts);case _:
 @JsonSerializable()
 
 class _GoalDetailResponse implements GoalDetailResponse {
-  const _GoalDetailResponse({required this.goal, required final  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products') required final  List<Product> redeemableProducts}): _contributions = contributions,_redeemableProducts = redeemableProducts;
+  const _GoalDetailResponse({required this.goal, required final  List<GoalContribution> contributions, @JsonKey(name: 'redeemable_products') required final  List<Product> redeemableProducts, this.installments}): _contributions = contributions,_redeemableProducts = redeemableProducts;
   factory _GoalDetailResponse.fromJson(Map<String, dynamic> json) => _$GoalDetailResponseFromJson(json);
 
 @override final  Goal goal;
@@ -1742,6 +1756,8 @@ class _GoalDetailResponse implements GoalDetailResponse {
   return EqualUnmodifiableListView(_redeemableProducts);
 }
 
+// Null when talking to an older API without the ledger.
+@override final  InstallmentLedger? installments;
 
 /// Create a copy of GoalDetailResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -1756,16 +1772,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalDetailResponse&&(identical(other.goal, goal) || other.goal == goal)&&const DeepCollectionEquality().equals(other._contributions, _contributions)&&const DeepCollectionEquality().equals(other._redeemableProducts, _redeemableProducts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalDetailResponse&&(identical(other.goal, goal) || other.goal == goal)&&const DeepCollectionEquality().equals(other._contributions, _contributions)&&const DeepCollectionEquality().equals(other._redeemableProducts, _redeemableProducts)&&(identical(other.installments, installments) || other.installments == installments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,goal,const DeepCollectionEquality().hash(_contributions),const DeepCollectionEquality().hash(_redeemableProducts));
+int get hashCode => Object.hash(runtimeType,goal,const DeepCollectionEquality().hash(_contributions),const DeepCollectionEquality().hash(_redeemableProducts),installments);
 
 @override
 String toString() {
-  return 'GoalDetailResponse(goal: $goal, contributions: $contributions, redeemableProducts: $redeemableProducts)';
+  return 'GoalDetailResponse(goal: $goal, contributions: $contributions, redeemableProducts: $redeemableProducts, installments: $installments)';
 }
 
 
@@ -1776,11 +1792,11 @@ abstract mixin class _$GoalDetailResponseCopyWith<$Res> implements $GoalDetailRe
   factory _$GoalDetailResponseCopyWith(_GoalDetailResponse value, $Res Function(_GoalDetailResponse) _then) = __$GoalDetailResponseCopyWithImpl;
 @override @useResult
 $Res call({
- Goal goal, List<GoalContribution> contributions,@JsonKey(name: 'redeemable_products') List<Product> redeemableProducts
+ Goal goal, List<GoalContribution> contributions,@JsonKey(name: 'redeemable_products') List<Product> redeemableProducts, InstallmentLedger? installments
 });
 
 
-@override $GoalCopyWith<$Res> get goal;
+@override $GoalCopyWith<$Res> get goal;@override $InstallmentLedgerCopyWith<$Res>? get installments;
 
 }
 /// @nodoc
@@ -1793,12 +1809,13 @@ class __$GoalDetailResponseCopyWithImpl<$Res>
 
 /// Create a copy of GoalDetailResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? goal = null,Object? contributions = null,Object? redeemableProducts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? goal = null,Object? contributions = null,Object? redeemableProducts = null,Object? installments = freezed,}) {
   return _then(_GoalDetailResponse(
 goal: null == goal ? _self.goal : goal // ignore: cast_nullable_to_non_nullable
 as Goal,contributions: null == contributions ? _self._contributions : contributions // ignore: cast_nullable_to_non_nullable
 as List<GoalContribution>,redeemableProducts: null == redeemableProducts ? _self._redeemableProducts : redeemableProducts // ignore: cast_nullable_to_non_nullable
-as List<Product>,
+as List<Product>,installments: freezed == installments ? _self.installments : installments // ignore: cast_nullable_to_non_nullable
+as InstallmentLedger?,
   ));
 }
 
@@ -1810,6 +1827,18 @@ $GoalCopyWith<$Res> get goal {
   
   return $GoalCopyWith<$Res>(_self.goal, (value) {
     return _then(_self.copyWith(goal: value));
+  });
+}/// Create a copy of GoalDetailResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$InstallmentLedgerCopyWith<$Res>? get installments {
+    if (_self.installments == null) {
+    return null;
+  }
+
+  return $InstallmentLedgerCopyWith<$Res>(_self.installments!, (value) {
+    return _then(_self.copyWith(installments: value));
   });
 }
 }

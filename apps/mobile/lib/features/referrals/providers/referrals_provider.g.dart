@@ -96,7 +96,7 @@ final class ReferralCodeProvider
   }
 }
 
-String _$referralCodeHash() => r'44a4d129d2a2161a5166a81db21bf51115c0b431';
+String _$referralCodeHash() => r'418f2a48549dde207e1b63de8cdde5de61975202';
 
 @ProviderFor(referralHistory)
 const referralHistoryProvider = ReferralHistoryProvider._();
@@ -137,7 +137,7 @@ final class ReferralHistoryProvider
   }
 }
 
-String _$referralHistoryHash() => r'686262dc949f35449def24587989bbe751b0eb8e';
+String _$referralHistoryHash() => r'e02d19492d3f1d2368bc6e096d5e382572087197';
 
 @ProviderFor(ReferralActions)
 const referralActionsProvider = ReferralActionsProvider._();

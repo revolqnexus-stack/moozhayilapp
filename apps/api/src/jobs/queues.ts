@@ -114,6 +114,33 @@ export function getOperationsQueue(): Queue | null {
   return operationsQueue;
 }
 
+function jobRunner(): "inline" | "worker" {
+  try {
+    return loadEnv().JOB_RUNNER;
+  } catch {
+    return "inline";
+  }
+}
+
+/**
+ * Inline delivery never throws into the caller (e.g. payment completion).
+ * A failed push leaves the notification unsent; the cron sweep retries it.
+ */
+async function processNotificationSafely(notificationId: string): Promise<void> {
+  try {
+    await processNotification(notificationId);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        message: "Inline notification delivery failed; will retry on sweep",
+        notificationId,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
+}
+
 export async function enqueueNotificationSend(
   notificationId: string,
 ): Promise<void> {
@@ -122,9 +149,15 @@ export async function enqueueNotificationSend(
     return;
   }
 
+  // No background worker is deployed: deliver now (JOB_RUNNER=inline).
+  if (jobRunner() === "inline") {
+    await processNotificationSafely(notificationId);
+    return;
+  }
+
   const queue = getNotificationsQueue();
   if (!queue) {
-    await processNotification(notificationId);
+    await processNotificationSafely(notificationId);
     return;
   }
 

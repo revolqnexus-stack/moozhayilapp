@@ -46,6 +46,7 @@ import { notificationsAdminService } from "./notifications.admin.service";
 import { plansService } from "../plans/plans.service";
 import { adminPlanInterestListSchema } from "../plans/plans.schema";
 import { schemesAdminService } from "./schemes.admin.service";
+import { installmentsService } from "../installments/installments.service";
 import {
   saveAdminMediaUpload,
 } from "./uploads.admin.service";
@@ -549,6 +550,15 @@ export class AdminController {
     res.status(200).json(
       await schemesAdminService.listGoalContributions(goalId),
     );
+  }
+
+  async getGoalLedger(req: Request, res: Response): Promise<void> {
+    const goalId = z.string().uuid().parse(req.params.goalId);
+    res.status(200).json(await installmentsService.ledgerForGoal({ goalId }));
+  }
+
+  async getInstallmentsOverview(_req: Request, res: Response): Promise<void> {
+    res.status(200).json(await installmentsService.adminOverview());
   }
 
   async recordShowroomPayment(req: Request, res: Response): Promise<void> {

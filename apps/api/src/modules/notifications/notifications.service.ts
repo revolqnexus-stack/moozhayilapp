@@ -1,4 +1,4 @@
-import type { NotificationType, Prisma } from "@prisma/client";
+import { Prisma, type NotificationType } from "@prisma/client";
 import { enqueueNotificationSend } from "../../jobs/queues";
 import { prisma } from "../../db/prisma";
 import { AppError } from "../../middleware/error.middleware";
@@ -156,18 +156,35 @@ export class NotificationsService {
       input.variables,
     );
 
-    const notification = await prisma.notification.create({
-      data: {
-        userId: input.userId,
-        type: input.type,
-        title: rendered.title,
-        body: rendered.body,
-        deepLink: input.deepLink ?? null,
-        metadata: input.metadata ?? undefined,
-        scheduledFor: input.scheduledFor ?? null,
-        idempotencyKey: input.idempotencyKey ?? null,
-      },
-    });
+    let notification;
+    try {
+      notification = await prisma.notification.create({
+        data: {
+          userId: input.userId,
+          type: input.type,
+          title: rendered.title,
+          body: rendered.body,
+          deepLink: input.deepLink ?? null,
+          metadata: input.metadata ?? undefined,
+          scheduledFor: input.scheduledFor ?? null,
+          idempotencyKey: input.idempotencyKey ?? null,
+        },
+      });
+    } catch (error) {
+      // Two runs raced on the same idempotency key: the other one won.
+      if (
+        input.idempotencyKey &&
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        const existing = await prisma.notification.findUnique({
+          where: { idempotencyKey: input.idempotencyKey },
+          select: { id: true },
+        });
+        return existing as unknown as (NonNullable<typeof existing> & Record<string, unknown>);
+      }
+      throw error;
+    }
 
     const dueNow =
       !input.scheduledFor || input.scheduledFor.getTime() <= Date.now();
@@ -177,6 +194,52 @@ export class NotificationsService {
     }
 
     return notification;
+  }
+
+  /**
+   * Like enqueue, but tells the caller whether this call created the
+   * notification (false: preference off, or the idempotency key already
+   * exists). Used by reminder jobs so reruns never double-send.
+   */
+  async enqueueOnce(
+    input: EnqueueNotificationInput & { idempotencyKey: string },
+  ): Promise<{ created: boolean; skippedByPreference: boolean }> {
+    const before = await prisma.notification.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+      select: { id: true },
+    });
+    if (before) {
+      return { created: false, skippedByPreference: false };
+    }
+    const result = await this.enqueue(input);
+    if (result === null) {
+      return { created: false, skippedByPreference: true };
+    }
+    // enqueue returns only { id } when another run won the race.
+    const created = "title" in (result as Record<string, unknown>);
+    return { created, skippedByPreference: false };
+  }
+
+  /** Retry notifications whose push did not go out (sweep), oldest first. */
+  async retryUnsentNotifications(input: { olderThanMinutes: number; maxAgeHours: number; limit: number }) {
+    const now = Date.now();
+    const rows = await prisma.notification.findMany({
+      where: {
+        isSent: false,
+        createdAt: {
+          lte: new Date(now - input.olderThanMinutes * 60 * 1000),
+          gte: new Date(now - input.maxAgeHours * 60 * 60 * 1000),
+        },
+        OR: [{ scheduledFor: null }, { scheduledFor: { lte: new Date(now) } }],
+      },
+      orderBy: { createdAt: "asc" },
+      take: input.limit,
+      select: { id: true },
+    });
+    for (const row of rows) {
+      await enqueueNotificationSend(row.id);
+    }
+    return rows.length;
   }
 
   async processDueScheduledNotifications(limit = 100) {

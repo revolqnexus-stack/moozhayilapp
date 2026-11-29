@@ -96,7 +96,7 @@ final class UserAddressesProvider
   }
 }
 
-String _$userAddressesHash() => r'41737265eed5ef9edf1ddd0b40ee2341c9b4cc97';
+String _$userAddressesHash() => r'37e7da550fc0e398c891541400403f067fdd48d5';
 
 @ProviderFor(AddressActions)
 const addressActionsProvider = AddressActionsProvider._();

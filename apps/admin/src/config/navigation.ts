@@ -122,6 +122,12 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["support_agent", "order_manager"],
   },
   {
+    to: "/installments",
+    label: "Installments",
+    group: "operations",
+    roles: ["support_agent", "order_manager", "auditor", "finance_manager"],
+  },
+  {
     to: "/kyc",
     label: "KYC Reviews",
     group: "operations",

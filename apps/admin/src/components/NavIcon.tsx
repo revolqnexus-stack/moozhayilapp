@@ -156,6 +156,7 @@ export function getNavIconName(path: string): NavIconName {
     "/orders": "orders",
     "/users": "customers",
     "/plans": "schemes",
+    "/installments": "schemes",
     "/kyc": "kyc",
     "/gold-rates": "gold-rates",
     "/refunds": "refunds",

@@ -94,7 +94,7 @@ final class GoldBalanceProvider
   }
 }
 
-String _$goldBalanceHash() => r'0b6539b87705ab3c64787409d3ad3cecac43a0c3';
+String _$goldBalanceHash() => r'5445ec2dd30e2fec729b396bbd40daa1544d2c5f';
 
 @ProviderFor(goldLedger)
 const goldLedgerProvider = GoldLedgerProvider._();
@@ -135,7 +135,7 @@ final class GoldLedgerProvider
   }
 }
 
-String _$goldLedgerHash() => r'd84ea28b2bebb3156af3c94cbb94f0ea886028fd';
+String _$goldLedgerHash() => r'aa0830be4fa0130bbfc6191a385db44e3f292541';
 
 @ProviderFor(redeemableProducts)
 const redeemableProductsProvider = RedeemableProductsProvider._();
@@ -175,7 +175,7 @@ final class RedeemableProductsProvider
 }
 
 String _$redeemableProductsHash() =>
-    r'732c9e6d7797b825b301736bdcfdc298a97b2e59';
+    r'2f16544154ecb8907197df6fcde0bf6c17fd21e9';
 
 @ProviderFor(pendingContributions)
 const pendingContributionsProvider = PendingContributionsProvider._();
@@ -217,4 +217,4 @@ final class PendingContributionsProvider
 }
 
 String _$pendingContributionsHash() =>
-    r'1b1366caa9c956c859853625dc14385ea69d21ab';
+    r'6f588c4d58f67544b09ba7c3deacf6c672680eeb';

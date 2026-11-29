@@ -23,6 +23,7 @@ import { cmsRouter } from "./modules/cms/cms.routes";
 import { contributionsRouter } from "./modules/contributions/contributions.routes";
 import { goalsRouter } from "./modules/goals/goals.routes";
 import { goldRatesRouter } from "./modules/gold_rates/gold_rates.routes";
+import { cronRouter } from "./modules/scheduler/cron.routes";
 import { goldBalanceRouter } from "./modules/gold_ledger/gold_ledger.routes";
 import { kycRouter } from "./modules/kyc/kyc.routes";
 import { productsRouter } from "./modules/products/products.routes";
@@ -102,6 +103,8 @@ export function createApp(options: CreateAppOptions = {}) {
     void healthHandler(req, res).catch(next);
   });
 
+  // Scheduled jobs (cron-job.org). Secret-protected; see cron.routes.ts.
+  app.use("/v1/internal/cron", cronRouter);
   app.use("/v1/auth", authRouter);
   app.use("/v1/user", usersRouter);
   app.use("/v1/kyc", kycRouter);

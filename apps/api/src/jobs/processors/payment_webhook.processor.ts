@@ -41,6 +41,7 @@ export async function processPaymentWebhookEvent(eventId: string): Promise<void>
             order_id?: string;
             id?: string;
             status?: string;
+            amount?: number;
           };
         };
         refund?: {
@@ -106,9 +107,15 @@ export async function processPaymentWebhookEvent(eventId: string): Promise<void>
       const providerPaymentId = payload.payload?.payment?.entity?.id;
 
       if (providerOrderId) {
+        const amount = payload.payload?.payment?.entity?.amount;
         await applyPaymentCaptureByProviderOrder({
           providerOrderId,
           providerPaymentId,
+          // Razorpay amounts are already in paise.
+          providerAmountPaise:
+            typeof amount === "number" && Number.isFinite(amount)
+              ? Math.round(amount)
+              : undefined,
           finalStatus: "captured",
         });
       }

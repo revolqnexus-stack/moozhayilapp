@@ -41,6 +41,7 @@ import {
   productInclude,
 } from "../products/product.mapper";
 import { contributionsService } from "../contributions/contributions.service";
+import { installmentsService } from "../installments/installments.service";
 import { mapGoalToDto } from "./goal.mapper";
 import type {
   ContributeInput,
@@ -418,6 +419,8 @@ export class GoalsService {
         completed_at: row.completedAt?.toISOString() ?? null,
       })),
       redeemable_products: redeemable.slice(0, 10),
+      // Month-by-month schedule built from this goal's DB rows.
+      installments: await installmentsService.ledgerForGoal({ goalId, userId }),
     };
   }
 

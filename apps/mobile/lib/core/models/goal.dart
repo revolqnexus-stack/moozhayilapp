@@ -2,6 +2,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'installment_ledger.dart';
 import 'product.dart';
 
 part 'goal.freezed.dart';
@@ -109,6 +110,8 @@ abstract class GoalDetailResponse with _$GoalDetailResponse {
     required List<GoalContribution> contributions,
     @JsonKey(name: 'redeemable_products')
     required List<Product> redeemableProducts,
+    // Null when talking to an older API without the ledger.
+    InstallmentLedger? installments,
   }) = _GoalDetailResponse;
 
   factory GoalDetailResponse.fromJson(Map<String, dynamic> json) =>

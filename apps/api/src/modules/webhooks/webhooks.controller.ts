@@ -14,8 +14,13 @@ export class WebhooksController {
     res.status(200).json(
       await webhooksService.ingestPaymentWebhook({
         rawBody,
-        signature: req.header("x-webhook-signature"),
+        // Razorpay signs with X-Razorpay-Signature; Cashfree uses x-webhook-*.
+        signature:
+          req.header("x-razorpay-signature") ?? req.header("x-webhook-signature"),
         timestamp: req.header("x-webhook-timestamp"),
+        // Razorpay puts the event id in a header, not in the body. It stays
+        // the same across retries, so it is the dedupe key.
+        eventId: req.header("x-razorpay-event-id") ?? undefined,
         payload,
       }),
     );

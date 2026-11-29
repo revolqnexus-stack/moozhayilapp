@@ -39,10 +39,14 @@ import { formatGoldGrams } from "../../utils/gold";
 import { paymentProviderClient } from "../payments/payment_provider.client";
 import { withIdempotency } from "../../utils/idempotency";
 
+// payment_failed is completable: Razorpay lets a customer retry the same order
+// after a failed attempt, and the later capture is verified server-side
+// (signature or webhook). Refusing it would take money without crediting gold.
 const COMPLETABLE_STATUSES = [
   "pending_payment",
   "processing",
   "scheduled",
+  "payment_failed",
 ] as const;
 
 export class ContributionsService {
@@ -127,17 +131,13 @@ export class ContributionsService {
       ? toDateOnly(goal.nextContributionDate)
       : toDateOnly(new Date());
 
-    const contribution = await prisma.contribution.create({
-      data: {
-        goalId: goal.id,
-        userId: input.userId,
-        amountPaise: input.amountPaise,
-        goldRatePerGramPaise: creditRatePaise,
-        contributionMonth,
-        type: "manual",
-        status: "pending_payment",
-        paymentMethodId: input.paymentMethodId ?? null,
-      },
+    const contribution = await this.upsertManualContributionForRetry({
+      goalId: goal.id,
+      userId: input.userId,
+      amountPaise: input.amountPaise,
+      goldRatePerGramPaise: creditRatePaise,
+      contributionMonth,
+      paymentMethodId: input.paymentMethodId ?? null,
     });
 
     const env = loadEnv();
@@ -174,6 +174,120 @@ export class ContributionsService {
       cashfree_order_id: paymentSession.providerOrderId,
       cashfree_app_id: env.CASHFREE_APP_ID ?? null,
     };
+  }
+
+  /**
+   * One manual contribution row exists per goal + period (unique key). A
+   * customer who abandons checkout or has a failed attempt must be able to pay
+   * again, so reuse the existing unpaid row instead of inserting a duplicate.
+   * Same amount: keep the existing Razorpay order (Razorpay accepts retries on
+   * an order). Different amount: retire the old order and create a new one.
+   */
+  private async upsertManualContributionForRetry(input: {
+    goalId: string;
+    userId: string;
+    amountPaise: number;
+    goldRatePerGramPaise: number;
+    contributionMonth: Date;
+    paymentMethodId: string | null;
+  }): Promise<Contribution> {
+    const existing = await prisma.contribution.findFirst({
+      where: {
+        goalId: input.goalId,
+        contributionMonth: input.contributionMonth,
+        type: "manual",
+      },
+      include: { paymentTransaction: true },
+    });
+
+    if (!existing) {
+      return prisma.contribution.create({
+        data: {
+          goalId: input.goalId,
+          userId: input.userId,
+          amountPaise: input.amountPaise,
+          goldRatePerGramPaise: input.goldRatePerGramPaise,
+          contributionMonth: input.contributionMonth,
+          type: "manual",
+          status: "pending_payment",
+          paymentMethodId: input.paymentMethodId,
+        },
+      });
+    }
+
+    if (existing.status === "completed") {
+      throw new AppError(
+        409,
+        "CONFLICT",
+        "This installment is already paid",
+      );
+    }
+
+    const paymentTx = existing.paymentTransaction;
+    if (
+      paymentTx &&
+      (paymentTx.status === "pending" || paymentTx.status === "authorized")
+    ) {
+      throw new AppError(
+        409,
+        "CONFLICT",
+        "Your previous payment is still being confirmed. Please check again in a few minutes.",
+      );
+    }
+
+    const sameAmount = existing.amountPaise === input.amountPaise;
+    const keepOrder =
+      sameAmount &&
+      paymentTx !== null &&
+      (paymentTx.status === "created" || paymentTx.status === "failed");
+
+    if (keepOrder && paymentTx) {
+      return prisma.$transaction(async (tx) => {
+        if (paymentTx.status === "failed") {
+          await tx.paymentTransaction.update({
+            where: { id: paymentTx.id },
+            data: { status: "created" },
+          });
+        }
+        return tx.contribution.update({
+          where: { id: existing.id },
+          data: {
+            status: "pending_payment",
+            failedAt: null,
+            failureReason: null,
+            paymentMethodId: input.paymentMethodId,
+          },
+        });
+      });
+    }
+
+    return prisma.$transaction(async (tx) => {
+      if (paymentTx) {
+        // Free the idempotency key so a fresh order can be created, and keep
+        // the old order traceable for reconciliation.
+        await tx.paymentTransaction.update({
+          where: { id: paymentTx.id },
+          data: {
+            status: "failed",
+            failureCode: "superseded",
+            failureMessage: "Replaced by a new payment attempt",
+            idempotencyKey: `contribution_payment:${existing.id}:superseded:${paymentTx.id}`,
+          },
+        });
+      }
+      return tx.contribution.update({
+        where: { id: existing.id },
+        data: {
+          amountPaise: input.amountPaise,
+          goldRatePerGramPaise: input.goldRatePerGramPaise,
+          status: "pending_payment",
+          failedAt: null,
+          failureReason: null,
+          paymentTransactionId: null,
+          paymentMethodId: input.paymentMethodId,
+        },
+      });
+    });
   }
 
   async initiateContributionPayment(contributionId: string) {
@@ -338,6 +452,7 @@ export class ContributionsService {
       goalName: contribution.goal.name,
       gramsDisplay: formatGoldGrams(gramsCredited),
       contributionId: contribution.id,
+      amountDisplay: formatPaise(contribution.amountPaise),
     });
 
     await referralsService.processRewardForFirstContribution(contribution.userId);
@@ -360,6 +475,8 @@ export class ContributionsService {
       goalId: contribution.goalId,
       goalName: contribution.goal.name,
       amountDisplay: formatPaise(contribution.amountPaise),
+      contributionId: contribution.id,
+      paymentTransactionId: contribution.paymentTransactionId,
     });
 
     return contribution;

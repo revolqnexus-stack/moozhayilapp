@@ -77,6 +77,14 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(["error", "warn", "info", "http", "verbose", "debug", "silly"])
     .default("info"),
+  /** Shared secret for POST /v1/internal/cron/* (cron-job.org). Min 32 chars. */
+  CRON_SECRET: z.string().min(32).optional(),
+  /**
+   * inline: send notifications in the request process and run scheduled
+   * jobs via the cron HTTP endpoint (no background worker needed).
+   * worker: hand work to BullMQ and the separate worker process.
+   */
+  JOB_RUNNER: z.enum(["inline", "worker"]).default("inline"),
   MOOZHAYIL_STAGING_DATABASE_HOST: z.string().min(1).optional(),
   MOOZHAYIL_STAGING_REDIS_HOST: z.string().min(1).optional(),
   MOOZHAYIL_PRELAUNCH: z

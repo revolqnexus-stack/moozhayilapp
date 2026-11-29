@@ -87,7 +87,7 @@ final class ProfileUserProvider
   }
 }
 
-String _$profileUserHash() => r'5328f9e4ab8b41ea408eda9d481f6bb3fe14321d';
+String _$profileUserHash() => r'b035e6ed63db97732ceb163b5b83909a429caa47';
 
 @ProviderFor(ProfileActions)
 const profileActionsProvider = ProfileActionsProvider._();

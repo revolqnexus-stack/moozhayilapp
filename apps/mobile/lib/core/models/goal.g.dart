@@ -150,6 +150,11 @@ _GoalDetailResponse _$GoalDetailResponseFromJson(Map<String, dynamic> json) =>
       redeemableProducts: (json['redeemable_products'] as List<dynamic>)
           .map((e) => Product.fromJson(e as Map<String, dynamic>))
           .toList(),
+      installments: json['installments'] == null
+          ? null
+          : InstallmentLedger.fromJson(
+              json['installments'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$GoalDetailResponseToJson(_GoalDetailResponse instance) =>
@@ -157,6 +162,7 @@ Map<String, dynamic> _$GoalDetailResponseToJson(_GoalDetailResponse instance) =>
       'goal': instance.goal,
       'contributions': instance.contributions,
       'redeemable_products': instance.redeemableProducts,
+      'installments': instance.installments,
     };
 
 _GoalContribution _$GoalContributionFromJson(Map<String, dynamic> json) =>

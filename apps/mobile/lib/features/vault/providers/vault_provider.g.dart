@@ -90,7 +90,7 @@ final class VaultItemsProvider
   }
 }
 
-String _$vaultItemsHash() => r'59b918761c6e13e741266400ff62909becd69c54';
+String _$vaultItemsHash() => r'b402421529ce436d53a578d0bdf8ca1888b63cfd';
 
 @ProviderFor(vaultProductIds)
 const vaultProductIdsProvider = VaultProductIdsProvider._();
@@ -214,7 +214,7 @@ final class EffectiveVaultProductIdsProvider
 }
 
 String _$effectiveVaultProductIdsHash() =>
-    r'9aa05d7ca886f8da01aae33884c10bfa2c7f2931';
+    r'247a1de6134b1e53431e7af2e31e00255bf56657';
 
 @ProviderFor(VaultActions)
 const vaultActionsProvider = VaultActionsProvider._();

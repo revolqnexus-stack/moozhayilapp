@@ -89,7 +89,7 @@ final class AuraInsightProvider
   }
 }
 
-String _$auraInsightHash() => r'004bc050faba49e87130a799d8e9ed850693a3dc';
+String _$auraInsightHash() => r'01a7e140989131e31331e0ec3590d74a424c8c95';
 
 @ProviderFor(AuraConversation)
 const auraConversationProvider = AuraConversationFamily._();

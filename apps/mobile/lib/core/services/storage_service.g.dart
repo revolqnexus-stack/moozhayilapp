@@ -54,7 +54,7 @@ final class SecureStorageProvider
   }
 }
 
-String _$secureStorageHash() => r'd236803f715ed93447aac62dad02fd72721571b1';
+String _$secureStorageHash() => r'd33c469b1742b0c3d23c6daa51367fefb9f6ee5f';
 
 @ProviderFor(storageService)
 const storageServiceProvider = StorageServiceProvider._();
@@ -95,4 +95,4 @@ final class StorageServiceProvider
   }
 }
 
-String _$storageServiceHash() => r'e5c556aee98a6032ce1ff43469e04db23a265e28';
+String _$storageServiceHash() => r'ec4604f7eaa6cf6f9b3e27067a7038ebc8ca1ec7';

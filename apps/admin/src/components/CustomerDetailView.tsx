@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Link } from "react-router-dom";
 import type { CustomerDetail } from "../api/customers";
 import { formatSchemeLabel } from "../config/schemes";
 import { Button } from "./Button";
+import { GoalLedgerTable } from "./GoalLedgerTable";
 import { Panel } from "./Panel";
 import { SchemeEnrollPanel } from "./SchemeEnrollPanel";
 import { SchemePaymentPanel } from "./SchemePaymentPanel";
@@ -16,6 +17,7 @@ interface CustomerDetailViewProps {
 export function CustomerDetailView({ detail, onRefresh }: CustomerDetailViewProps) {
   const { user } = detail;
   const [paymentGoalId, setPaymentGoalId] = useState<string | null>(null);
+  const [scheduleGoalId, setScheduleGoalId] = useState<string | null>(null);
 
   return (
     <div className="customer-detail">
@@ -103,7 +105,8 @@ export function CustomerDetailView({ detail, onRefresh }: CustomerDetailViewProp
             </thead>
             <tbody>
               {detail.active_schemes.map((scheme) => (
-                <tr key={scheme.id}>
+                <Fragment key={scheme.id}>
+                <tr>
                   <td>
                     {formatSchemeLabel(scheme.scheme_type, scheme.scheme_display)}
                   </td>
@@ -122,9 +125,28 @@ export function CustomerDetailView({ detail, onRefresh }: CustomerDetailViewProp
                       }
                     >
                       {paymentGoalId === scheme.id ? "Hide payment" : "Record payment"}
+                    </Button>{" "}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() =>
+                        setScheduleGoalId(
+                          scheduleGoalId === scheme.id ? null : scheme.id,
+                        )
+                      }
+                    >
+                      {scheduleGoalId === scheme.id ? "Hide schedule" : "Schedule"}
                     </Button>
                   </td>
                 </tr>
+                {scheduleGoalId === scheme.id ? (
+                  <tr>
+                    <td colSpan={6}>
+                      <GoalLedgerTable goalId={scheme.id} />
+                    </td>
+                  </tr>
+                ) : null}
+                </Fragment>
               ))}
             </tbody>
           </table>

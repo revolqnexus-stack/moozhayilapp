@@ -129,6 +129,11 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
             );
 
         if (!mounted || !captured) return;
+
+        // Server has verified the payment: reload so the schedule shows Paid.
+        ref.invalidate(goalDetailProvider(widget.goalId));
+        ref.invalidate(goalsListProvider);
+        ref.invalidate(goldBalanceProvider);
       }
 
       AppHaptics.light();

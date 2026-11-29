@@ -7,6 +7,8 @@ import { goldLedgerService } from "../gold_ledger/gold_ledger.service";
 import { goldBalanceService } from "../gold_ledger/gold_balance.service";
 import { notifyOrderConfirmed } from "../notifications/notifications.triggers";
 import { formatPaise } from "../../utils/money";
+import { logger } from "../../utils/logger";
+import { writeAuditLog } from "../../utils/audit";
 
 export async function applyPaymentCapture(input: {
   paymentTransactionId: string;
@@ -131,6 +133,27 @@ async function completePaymentSideEffects(
     if (contribution && contribution.status !== "completed") {
       await contributionsService.completeContribution({
         contributionId: contribution.id,
+      });
+    }
+
+    if (!contribution) {
+      // Money was captured on an order that no longer backs a contribution
+      // (e.g. a retired retry order). Never credit blindly; flag for admin.
+      logger.error("Captured contribution payment has no contribution", {
+        paymentTransactionId: paymentTx.id,
+        providerOrderId: paymentTx.providerOrderId,
+      });
+      await writeAuditLog({
+        actorType: "system",
+        action: "orphan_contribution_payment",
+        entityType: "payment_transaction",
+        entityId: paymentTx.id,
+        after: {
+          provider_order_id: paymentTx.providerOrderId,
+          provider_payment_id: paymentTx.providerPaymentId,
+          amount_paise: paymentTx.amountPaise,
+          user_id: paymentTx.userId,
+        },
       });
     }
   }

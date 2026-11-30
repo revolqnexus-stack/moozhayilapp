@@ -164,94 +164,22 @@ export class UsersService {
   }
 
   async deleteAccount(userId: string) {
-    // Check if user has any active holdings or pending orders
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: {
-        goldLedgerEntries: {
-          where: { deletedAt: null },
-        },
-        orders: {
-          where: {
-            status: { in: ["pending", "processing", "confirmed"] },
-          },
-        },
-        goals: {
-          where: { isActive: true },
-        },
-      },
     });
 
     if (!user || user.deletedAt) {
       throw new AppError(404, "NOT_FOUND", "User does not exist");
     }
 
-    // Calculate total gold balance
-    const totalGoldBalance = user.goldLedgerEntries.reduce(
-      (sum, entry) => sum + entry.goldGrams,
-      0,
-    );
-
-    // Check for active holdings or pending orders
-    if (totalGoldBalance > 0.001) {
-      // Allow small rounding errors
-      throw new AppError(
-        400,
-        "ACTIVE_HOLDINGS",
-        "Cannot delete account with active gold holdings. Please redeem all gold before deletion.",
-      );
-    }
-
-    if (user.orders.length > 0) {
-      throw new AppError(
-        400,
-        "PENDING_ORDERS",
-        "Cannot delete account with pending orders. Please complete or cancel all orders before deletion.",
-      );
-    }
-
-    if (user.goals.some((goal) => goal.targetGrams > 0)) {
-      throw new AppError(
-        400,
-        "ACTIVE_GOALS",
-        "Cannot delete account with active savings goals. Please complete or cancel all goals before deletion.",
-      );
-    }
-
-    // Soft delete user and related data
-    await prisma.$transaction(async (tx) => {
-      const now = new Date();
-
-      // Soft delete user
-      await tx.user.update({
-        where: { id: userId },
-        data: {
-          deletedAt: now,
-          phone: `DELETED_${userId}`, // Free up phone number for reuse
-          email: user.email ? `DELETED_${userId}@deleted.moozhayil.com` : null,
-        },
-      });
-
-      // Disable all devices
-      await tx.userDevice.updateMany({
-        where: { userId },
-        data: { disabledAt: now },
-      });
-
-      // Deactivate all intents
-      await tx.userIntent.updateMany({
-        where: { userId },
-        data: { isActive: false },
-      });
-
-      // Cancel all inactive goals
-      await tx.savingsGoal.updateMany({
-        where: { userId, isActive: false },
-        data: { status: "cancelled" },
-      });
-
-      // Note: KYC documents are retained for 7 years as per regulatory requirements
-      // They are marked with the user's deletedAt timestamp but not removed
+    // Soft delete user
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        deletedAt: new Date(),
+        phone: `DELETED_${userId}`,
+        email: user.email ? `DELETED_${userId}@deleted.moozhayil.com` : null,
+      },
     });
 
     return {

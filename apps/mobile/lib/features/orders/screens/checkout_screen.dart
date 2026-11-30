@@ -425,15 +425,62 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                               usingGoldBalance:
                                   _useGoldBalance && _paymentMethod != 'cod',
                             ),
-                            Text(
-                              'Delivery address',
-                              style: AppTypography.headingSM,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Delivery address',
+                                  style: AppTypography.headingSM,
+                                ),
+                                if (addressList.isNotEmpty)
+                                  TextButton(
+                                    onPressed: () => context.push(
+                                      AppRoutes.profileAddresses,
+                                    ),
+                                    child: Text(
+                                      'Manage',
+                                      style: AppTypography.uiBodySM.copyWith(
+                                        color: AppColors.gold,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             if (addressList.isEmpty)
-                              Text(
-                                'Add an address in Profile before checkout.',
-                                style: AppTypography.uiBodySM,
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: AppColors.bgWhite,
+                                  border: Border.all(
+                                    color: AppColors.borderStrong,
+                                    width: 0.5,
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'No delivery address found',
+                                      style: AppTypography.uiBodyMD.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      'Add a delivery address to complete your order.',
+                                      style: AppTypography.uiCaption,
+                                    ),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    PrimaryButton(
+                                      label: 'Add Address',
+                                      isFullWidth: true,
+                                      onTap: () => context.push(
+                                        AppRoutes.profileAddresses,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               )
                             else
                               Column(

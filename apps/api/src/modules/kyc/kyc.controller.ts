@@ -105,16 +105,6 @@ export class KycController {
   }
 
   async generateDocumentUploadUrl(req: Request, res: Response): Promise<void> {
-    // TODO: Re-enable when @aws-sdk/s3-request-presigner is installed
-    // Temporarily disabled due to deployment issues
-    res.status(503).json({
-      error: {
-        code: "SERVICE_UNAVAILABLE",
-        message: "Document upload temporarily unavailable. Please try again later.",
-      },
-    });
-    
-    /* 
     const input = z.object({
       content_type: z.enum(["image/jpeg", "image/jpg", "image/png", "application/pdf"]),
       file_size_bytes: z.number().int().positive().max(10 * 1024 * 1024),
@@ -129,20 +119,9 @@ export class KycController {
         fileSizeBytes: input.file_size_bytes,
       }),
     );
-    */
   }
 
   async submitWithNominee(req: Request, res: Response): Promise<void> {
-    // TODO: Re-enable when document upload is working
-    // Temporarily disabled due to deployment issues
-    res.status(503).json({
-      error: {
-        code: "SERVICE_UNAVAILABLE",
-        message: "KYC with nominee submission temporarily unavailable. Please complete basic KYC for now.",
-      },
-    });
-    
-    /*
     const input = z.object({
       nominee_name: z.string().min(2).max(255).transform((val) => val.trim()),
       nominee_relationship: z.string().min(2).max(100).transform((val) => val.trim()),
@@ -151,7 +130,6 @@ export class KycController {
     }).parse(req.body);
 
     res.status(200).json(await kycService.submitWithNominee(requireUserId(req), input));
-    */
   }
 }
 

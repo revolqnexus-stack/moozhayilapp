@@ -235,8 +235,7 @@ class _PanScreenState extends ConsumerState<PanScreen> {
               PrimaryButton(
                 label: 'Continue',
                 isFullWidth: true,
-                // PAN verification now completes KYC; no selfie step.
-                onTap: () => context.go(AppRoutes.profileKyc),
+                onTap: () => context.go(AppRoutes.profileKycNominee),
               ),
             ],
             const SizedBox(height: AppSpacing.sm),

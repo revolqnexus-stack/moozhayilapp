@@ -69,6 +69,7 @@ abstract final class AppRoutes {
   static const profileKycBank = '/profile/kyc/bank';
   static const profileKycSelfie = '/profile/kyc/selfie';
   static const profileKycReview = '/profile/kyc/review';
+  static const profileKycNominee = '/profile/kyc/nominee';
   static const profileKycPending = '/profile/kyc/pending';
   static const profileAddresses = '/profile/addresses';
   static const profilePaymentMethods = '/profile/payment-methods';

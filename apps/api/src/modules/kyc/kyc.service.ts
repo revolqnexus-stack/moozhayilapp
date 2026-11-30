@@ -725,6 +725,83 @@ export class KycService {
       "Insufficient verified documents for approval",
     );
   }
+
+  /**
+   * Submit KYC with nominee and additional document.
+   * This sets status to in_review for manual admin approval.
+   */
+  async submitWithNominee(
+    userId: string,
+    input: {
+      nominee_name: string;
+      nominee_relationship: string;
+      additional_document_s3_key: string;
+      additional_document_type: string;
+    },
+  ) {
+    const doc = await ensureKycDocument(userId);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { kycStatus: true },
+    });
+
+    if (!user) {
+      throw new AppError(404, "NOT_FOUND", "User does not exist");
+    }
+
+    if (user.kycStatus === "in_review") {
+      throw new AppError(409, "CONFLICT", "KYC is already submitted for review");
+    }
+
+    // Require PAN verification before submission
+    if (!doc.panVerified) {
+      throw new AppError(
+        422,
+        "UNPROCESSABLE",
+        "PAN verification is required before submission",
+      );
+    }
+
+    const now = new Date();
+
+    await prisma.$transaction(async (tx) => {
+      await tx.kycDocument.update({
+        where: { userId },
+        data: {
+          nomineeName: input.nominee_name,
+          nomineeRelationship: input.nominee_relationship,
+          additionalDocumentS3Key: input.additional_document_s3_key,
+          additionalDocumentType: input.additional_document_type,
+          additionalDocumentVerified: false,
+          submittedAt: now,
+        },
+      });
+
+      await tx.user.update({
+        where: { id: userId },
+        data: { kycStatus: "in_review" },
+      });
+    });
+
+    await writeAuditLog({
+      actorType: "user",
+      actorId: userId,
+      action: "kyc_submitted_with_nominee",
+      entityType: "user",
+      entityId: userId,
+      after: {
+        submitted_at: now.toISOString(),
+        nominee_name: input.nominee_name,
+        nominee_relationship: input.nominee_relationship,
+        document_type: input.additional_document_type,
+      },
+    });
+
+    return {
+      status: "in_review",
+      message: "KYC submitted successfully for admin review",
+    };
+  }
 }
 
 export const kycService = new KycService();

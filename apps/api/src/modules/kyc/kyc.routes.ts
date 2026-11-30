@@ -53,3 +53,14 @@ kycRouter.post("/selfie", uploadSelfieMiddleware, (req, res, next) => {
 kycRouter.post("/submit", (req, res, next) => {
   void kycController.submit(req, res).catch(next);
 });
+
+// Document upload presigned URL
+kycRouter.post("/document/upload-url", (req, res, next) => {
+  void kycController.generateDocumentUploadUrl(req, res).catch(next);
+});
+
+// Submit KYC with nominee and document
+kycRouter.post("/submit-with-nominee", (req, res, next) => {
+  void kycController.submitWithNominee(req, res).catch(next);
+});
+

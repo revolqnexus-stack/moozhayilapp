@@ -74,3 +74,31 @@ export const verifyBankAccountSchema = z.object({
 });
 
 export type VerifyBankAccountInput = z.infer<typeof verifyBankAccountSchema>;
+
+// Document upload
+export const generateDocumentUploadUrlSchema = z.object({
+  content_type: z.enum(["image/jpeg", "image/jpg", "image/png", "application/pdf"]),
+  file_size_bytes: z.number().int().positive().max(10 * 1024 * 1024), // 10MB
+});
+
+export type GenerateDocumentUploadUrlInput = z.infer<
+  typeof generateDocumentUploadUrlSchema
+>;
+
+// Submit KYC with nominee and document
+export const submitKycWithNomineeSchema = z.object({
+  nominee_name: z
+    .string()
+    .min(2, "Nominee name must be at least 2 characters")
+    .max(255, "Nominee name must be 255 characters or fewer")
+    .transform((val) => val.trim()),
+  nominee_relationship: z
+    .string()
+    .min(2, "Relationship must be at least 2 characters")
+    .max(100, "Relationship must be 100 characters or fewer")
+    .transform((val) => val.trim()),
+  additional_document_s3_key: z.string().min(1, "Document upload required"),
+  additional_document_type: z.enum(["address_proof", "identity_proof", "other"]),
+});
+
+export type SubmitKycWithNomineeInput = z.infer<typeof submitKycWithNomineeSchema>;

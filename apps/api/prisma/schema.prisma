@@ -729,26 +729,36 @@ model AdminUser {
 }
 
 model KycDocument {
-  id                      String    @id @default(uuid()) @db.Uuid
-  userId                  String    @unique @map("user_id") @db.Uuid
-  aadhaarNumberEncrypted  String?   @map("aadhaar_number_encrypted")
-  aadhaarVerified         Boolean   @default(false) @map("aadhaar_verified")
-  panNumberEncrypted      String?   @map("pan_number_encrypted")
-  panHmac                 String?   @map("pan_hmac") @db.VarChar(64)
-  panVerified             Boolean   @default(false) @map("pan_verified")
-  panReferenceId          String?   @map("pan_reference_id") @db.VarChar(64)
-  panValid                Boolean?  @map("pan_valid")
-  panCheckedAt            DateTime? @map("pan_checked_at") @db.Timestamptz(6)
-  selfieS3Key             String?   @map("selfie_s3_key") @db.VarChar(1000)
-  selfieVerified          Boolean   @default(false) @map("selfie_verified")
-  nameOnAadhaarEncrypted  String?   @map("name_on_aadhaar_encrypted")
-  nameOnPanEncrypted      String?   @map("name_on_pan_encrypted")
-  submittedAt             DateTime? @map("submitted_at") @db.Timestamptz(6)
-  reviewedAt              DateTime? @map("reviewed_at") @db.Timestamptz(6)
-  rejectionReason         String?   @map("rejection_reason")
-  reviewerId              String?   @map("reviewer_id") @db.Uuid
-  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt               DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                         String    @id @default(uuid()) @db.Uuid
+  userId                     String    @unique @map("user_id") @db.Uuid
+  aadhaarNumberEncrypted     String?   @map("aadhaar_number_encrypted")
+  aadhaarVerified            Boolean   @default(false) @map("aadhaar_verified")
+  panNumberEncrypted         String?   @map("pan_number_encrypted")
+  panHmac                    String?   @map("pan_hmac") @db.VarChar(64)
+  panVerified                Boolean   @default(false) @map("pan_verified")
+  panReferenceId             String?   @map("pan_reference_id") @db.VarChar(64)
+  panValid                   Boolean?  @map("pan_valid")
+  panCheckedAt               DateTime? @map("pan_checked_at") @db.Timestamptz(6)
+  selfieS3Key                String?   @map("selfie_s3_key") @db.VarChar(1000)
+  selfieVerified             Boolean   @default(false) @map("selfie_verified")
+  nameOnAadhaarEncrypted     String?   @map("name_on_aadhaar_encrypted")
+  nameOnPanEncrypted         String?   @map("name_on_pan_encrypted")
+  
+  // Nominee information
+  nomineeName                String?   @map("nominee_name") @db.VarChar(255)
+  nomineeRelationship        String?   @map("nominee_relationship") @db.VarChar(100)
+  
+  // Additional document upload (address proof, etc.)
+  additionalDocumentS3Key    String?   @map("additional_document_s3_key") @db.VarChar(1000)
+  additionalDocumentType     String?   @map("additional_document_type") @db.VarChar(50)
+  additionalDocumentVerified Boolean   @default(false) @map("additional_document_verified")
+  
+  submittedAt                DateTime? @map("submitted_at") @db.Timestamptz(6)
+  reviewedAt                 DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  rejectionReason            String?   @map("rejection_reason")
+  reviewerId                 String?   @map("reviewer_id") @db.Uuid
+  createdAt                  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   reviewer AdminUser? @relation("KycReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
@@ -758,6 +768,7 @@ model KycDocument {
   @@index([reviewedAt], map: "idx_kyc_documents_reviewed_at")
   @@index([reviewerId], map: "idx_kyc_documents_reviewer_id")
   @@index([panHmac], map: "idx_kyc_documents_pan_hmac")
+  @@index([additionalDocumentS3Key], map: "idx_kyc_documents_additional_doc")
   @@map("kyc_documents")
 }
 

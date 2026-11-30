@@ -252,4 +252,49 @@ class KycFlowActions extends _$KycFlowActions {
     await ref.read(authControllerProvider.notifier).refreshMe();
     return result;
   }
+
+  Future<Map<String, String>> generateDocumentUploadUrl({
+    required String contentType,
+    required int fileSizeBytes,
+  }) async {
+    try {
+      final response = await ref.read(apiServiceProvider).client.post<Map<String, dynamic>>(
+        '/kyc/document/upload-url',
+        data: {
+          'content_type': contentType,
+          'file_size_bytes': fileSizeBytes,
+        },
+      );
+      return {
+        'upload_url': response.data!['upload_url'] as String,
+        's3_key': response.data!['s3_key'] as String,
+      };
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
+  Future<void> submitWithNominee({
+    required String nomineeName,
+    required String nomineeRelationship,
+    required String additionalDocumentS3Key,
+    required String additionalDocumentType,
+  }) async {
+    try {
+      await ref.read(apiServiceProvider).client.post<Map<String, dynamic>>(
+        '/kyc/submit-with-nominee',
+        data: {
+          'nominee_name': nomineeName,
+          'nominee_relationship': nomineeRelationship,
+          'additional_document_s3_key': additionalDocumentS3Key,
+          'additional_document_type': additionalDocumentType,
+        },
+      );
+      ref.invalidate(kycStatusProvider);
+      ref.invalidate(profileUserProvider);
+      await ref.read(authControllerProvider.notifier).refreshMe();
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
 }

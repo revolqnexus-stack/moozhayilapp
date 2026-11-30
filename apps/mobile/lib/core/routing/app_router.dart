@@ -34,6 +34,7 @@ import '../../features/profile/screens/bank_account_screen.dart';
 import '../../features/profile/screens/pan_screen.dart';
 import '../../features/profile/screens/selfie_screen.dart';
 import '../../features/profile/screens/kyc_review_screen.dart';
+import '../../features/profile/screens/kyc_nominee_screen.dart';
 import '../../features/profile/screens/kyc_pending_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/shop/screens/collection_screen.dart';
@@ -278,6 +279,10 @@ GoRouter createAppRouter({
                       builder: (context, state) => KycReviewScreen(
                         returnRoute: state.uri.queryParameters['from'],
                       ),
+                    ),
+                    GoRoute(
+                      path: 'nominee',
+                      builder: (context, state) => const KycNomineeScreen(),
                     ),
                     GoRoute(
                       path: 'pending',

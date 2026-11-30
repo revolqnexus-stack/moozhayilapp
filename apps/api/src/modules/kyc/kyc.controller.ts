@@ -103,6 +103,34 @@ export class KycController {
     z.object({}).parse(req.body ?? {});
     res.status(200).json(await kycService.submit(requireUserId(req)));
   }
+
+  async generateDocumentUploadUrl(req: Request, res: Response): Promise<void> {
+    const input = z.object({
+      content_type: z.enum(["image/jpeg", "image/jpg", "image/png", "application/pdf"]),
+      file_size_bytes: z.number().int().positive().max(10 * 1024 * 1024),
+    }).parse(req.body);
+
+    const { kycDocumentUploadService } = await import("./kyc_document_upload.service");
+    
+    res.status(200).json(
+      await kycDocumentUploadService.generatePresignedUploadUrl({
+        userId: requireUserId(req),
+        contentType: input.content_type,
+        fileSizeBytes: input.file_size_bytes,
+      }),
+    );
+  }
+
+  async submitWithNominee(req: Request, res: Response): Promise<void> {
+    const input = z.object({
+      nominee_name: z.string().min(2).max(255).transform((val) => val.trim()),
+      nominee_relationship: z.string().min(2).max(100).transform((val) => val.trim()),
+      additional_document_s3_key: z.string().min(1),
+      additional_document_type: z.enum(["address_proof", "identity_proof", "other"]),
+    }).parse(req.body);
+
+    res.status(200).json(await kycService.submitWithNominee(requireUserId(req), input));
+  }
 }
 
 export const kycController = new KycController();

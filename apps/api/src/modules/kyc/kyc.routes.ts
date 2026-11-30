@@ -4,6 +4,8 @@ import {
   kycController,
   uploadSelfieMiddleware,
 } from "./kyc.controller";
+import { isPanMaintenanceMode } from "./kyc.maintenance";
+import type { Request, Response, NextFunction } from "express";
 
 export const kycRouter = Router();
 
@@ -21,8 +23,23 @@ kycRouter.post("/aadhaar/verify", (req, res, next) => {
   void kycController.verifyAadhaarOtp(req, res).catch(next);
 });
 
-kycRouter.post("/pan/verify", (req, res, next) => {
-  void kycController.verifyPan(req, res).catch(next);
+// PAN verification with runtime maintenance mode check
+kycRouter.post("/pan/verify", (req: Request, res: Response, next: NextFunction) => {
+  void (async () => {
+    const inMaintenance = await isPanMaintenanceMode();
+    
+    if (inMaintenance) {
+      res.status(503).json({
+        error: {
+          code: "MAINTENANCE",
+          message: "PAN verification is temporarily unavailable for security maintenance. Please try again later.",
+        },
+      });
+      return;
+    }
+
+    await kycController.verifyPan(req, res);
+  })().catch(next);
 });
 
 kycRouter.post("/bank-account/verify", (req, res, next) => {

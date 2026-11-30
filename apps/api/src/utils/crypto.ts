@@ -2,6 +2,7 @@ import {
   createCipheriv,
   createDecipheriv,
   createHash,
+  createHmac,
   randomBytes,
   timingSafeEqual,
 } from "crypto";
@@ -59,4 +60,13 @@ export function decryptSensitive(payload: string, secret: string): string {
     decipher.update(encrypted),
     decipher.final(),
   ]).toString("utf8");
+}
+
+/**
+ * Compute HMAC-SHA256 of a PAN (normalized, uppercased) using the
+ * PAN_HMAC_SECRET. This is used to enforce PAN uniqueness across accounts.
+ */
+export function panHmac(pan: string, secret: string): string {
+  const normalized = pan.trim().toUpperCase().replace(/\s/g, "");
+  return createHmac("sha256", secret).update(normalized).digest("hex");
 }

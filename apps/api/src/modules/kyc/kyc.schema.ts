@@ -24,25 +24,24 @@ export const verifyPanSchema = z.object({
     ),
   name: z
     .string()
-    .optional()
-    .transform((value) => {
-      const trimmed = value?.trim() ?? "";
-      return trimmed.length > 0 ? trimmed : undefined;
-    })
+    .min(1, "Name is required for PAN verification")
+    .transform((value) => value.trim())
     .pipe(
       z
         .string()
-        .max(256, "Name must be 256 characters or fewer")
-        .optional(),
+        .min(2, "Name must be at least 2 characters")
+        .max(256, "Name must be 256 characters or fewer"),
     ),
 });
 
 export function isPanNameMismatch(
-  name: string | undefined,
+  _name: string,
   nameMatchResult: string | null,
+  registeredName: string | null,
 ): boolean {
-  if (!name || !nameMatchResult) {
-    return false;
+  // Fail closed: if provider didn't return a name or match result, reject
+  if (!nameMatchResult || !registeredName) {
+    return true;
   }
 
   return nameMatchResult.toUpperCase() !== "MATCH";

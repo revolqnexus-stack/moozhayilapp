@@ -19,6 +19,7 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32).optional(),
   OTP_HASH_SECRET: z.string().min(32).optional(),
   PII_ENCRYPTION_SECRET: z.string().min(32).optional(),
+  PAN_HMAC_SECRET: z.string().min(32).optional(),
   ADMIN_JWT_SECRET: z.string().min(32).optional(),
   KYC_PROVIDER_MODE: z.enum(["mock", "live"]).default("mock"),
   KYC_PROVIDER_BASE_URL: z.string().url().optional(),
@@ -104,12 +105,14 @@ export type Env = Omit<
   | "JWT_REFRESH_SECRET"
   | "OTP_HASH_SECRET"
   | "PII_ENCRYPTION_SECRET"
+  | "PAN_HMAC_SECRET"
   | "ADMIN_JWT_SECRET"
 > & {
   JWT_SECRET: string;
   JWT_REFRESH_SECRET: string;
   OTP_HASH_SECRET: string;
   PII_ENCRYPTION_SECRET: string;
+  PAN_HMAC_SECRET: string;
   ADMIN_JWT_SECRET: string;
 };
 
@@ -118,6 +121,7 @@ const developmentSecrets = {
   JWT_REFRESH_SECRET: "dev_refresh_secret_change_before_prod_32_chars",
   OTP_HASH_SECRET: "dev_otp_hash_secret_change_before_prod_32_chars",
   PII_ENCRYPTION_SECRET: "dev_pii_encryption_secret_change_prod_32",
+  PAN_HMAC_SECRET: "dev_pan_hmac_secret_change_in_prod_min32chars",
   ADMIN_JWT_SECRET: "dev_admin_jwt_secret_change_before_prod_32",
 };
 
@@ -340,6 +344,7 @@ export function loadEnv(input: NodeJS.ProcessEnv = process.env): Env {
       data.JWT_REFRESH_SECRET ? null : "JWT_REFRESH_SECRET",
       data.OTP_HASH_SECRET ? null : "OTP_HASH_SECRET",
       data.PII_ENCRYPTION_SECRET ? null : "PII_ENCRYPTION_SECRET",
+      data.PAN_HMAC_SECRET ? null : "PAN_HMAC_SECRET",
       data.ADMIN_JWT_SECRET ? null : "ADMIN_JWT_SECRET",
     ].filter(Boolean);
 
@@ -365,6 +370,7 @@ export function loadEnv(input: NodeJS.ProcessEnv = process.env): Env {
       data.JWT_REFRESH_SECRET ? null : "JWT_REFRESH_SECRET",
       data.OTP_HASH_SECRET ? null : "OTP_HASH_SECRET",
       data.PII_ENCRYPTION_SECRET ? null : "PII_ENCRYPTION_SECRET",
+      data.PAN_HMAC_SECRET ? null : "PAN_HMAC_SECRET",
       data.ADMIN_JWT_SECRET ? null : "ADMIN_JWT_SECRET",
     ].filter(Boolean);
 
@@ -403,6 +409,7 @@ export function loadEnv(input: NodeJS.ProcessEnv = process.env): Env {
       !data.JWT_REFRESH_SECRET && "JWT_REFRESH_SECRET",
       !data.OTP_HASH_SECRET && "OTP_HASH_SECRET",
       !data.PII_ENCRYPTION_SECRET && "PII_ENCRYPTION_SECRET",
+      !data.PAN_HMAC_SECRET && "PAN_HMAC_SECRET",
       !data.ADMIN_JWT_SECRET && "ADMIN_JWT_SECRET",
     ].filter(Boolean);
 
@@ -422,6 +429,8 @@ export function loadEnv(input: NodeJS.ProcessEnv = process.env): Env {
     OTP_HASH_SECRET: data.OTP_HASH_SECRET ?? developmentSecrets.OTP_HASH_SECRET,
     PII_ENCRYPTION_SECRET:
       data.PII_ENCRYPTION_SECRET ?? developmentSecrets.PII_ENCRYPTION_SECRET,
+    PAN_HMAC_SECRET:
+      data.PAN_HMAC_SECRET ?? developmentSecrets.PAN_HMAC_SECRET,
     ADMIN_JWT_SECRET:
       data.ADMIN_JWT_SECRET ?? developmentSecrets.ADMIN_JWT_SECRET,
   };

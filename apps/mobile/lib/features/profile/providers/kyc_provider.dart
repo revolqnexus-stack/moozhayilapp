@@ -88,16 +88,22 @@ class KycRepository {
 
   Future<PanVerificationResult> verifyPan({
     required String panNumber,
-    String? name,
+    required String name,
   }) async {
-    final trimmedName = name?.trim();
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      throw ApiException(
+        message: 'Name is required for PAN verification',
+        statusCode: 400,
+      );
+    }
+
     try {
       final response = await _apiService.client.post<Map<String, dynamic>>(
         '/kyc/pan/verify',
         data: {
           'pan_number': panNumber,
-          if (trimmedName != null && trimmedName.isNotEmpty)
-            'name': trimmedName,
+          'name': trimmedName,
         },
       );
       return PanVerificationResult.fromJson(response.data!);

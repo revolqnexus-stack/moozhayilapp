@@ -1,0 +1,190 @@
+import request from "supertest";
+import dotenv from "dotenv";
+
+dotenv.config({ path: ".env.test" });
+
+function stripEmptyEnv(keys: string[]) {
+  for (const key of keys) {
+    if (process.env[key] === "") {
+      delete process.env[key];
+    }
+  }
+}
+
+stripEmptyEnv([
+  "KYC_PROVIDER_BASE_URL",
+  "KYC_PROVIDER_API_KEY",
+  "S3_ENDPOINT",
+  "S3_BUCKET",
+  "S3_ACCESS_KEY_ID",
+  "S3_SECRET_ACCESS_KEY",
+  "S3_PUBLIC_BASE_URL",
+  "MSG91_AUTH_KEY",
+  "CASHFREE_APP_ID",
+  "CASHFREE_SECRET_KEY",
+  "FIREBASE_PROJECT_ID",
+  "FIREBASE_CLIENT_EMAIL",
+  "FIREBASE_PRIVATE_KEY",
+  "SENTRY_DSN",
+]);
+
+import { createApp } from "../src/app";
+import { prisma } from "../src/db/prisma";
+import {
+  signAdminStepUpToken,
+  signAdminToken,
+} from "../src/modules/admin/admin.middleware";
+import type { AdminRole } from "@prisma/client";
+
+async function cleanupKyc() {
+  await prisma.auditLog.deleteMany();
+  await prisma.kycDocument.deleteMany();
+  await prisma.adminUser.deleteMany();
+  await prisma.authSession.deleteMany();
+  await prisma.otpSession.deleteMany();
+  await prisma.userIntent.deleteMany();
+  await prisma.userDevice.deleteMany();
+  await prisma.user.deleteMany();
+}
+
+async function signIn(app: ReturnType<typeof createApp>, phone: string) {
+  const sendResponse = await request(app)
+    .post("/v1/auth/send-otp")
+    .send({ phone });
+
+  const verifyResponse = await request(app)
+    .post("/v1/auth/verify-otp")
+    .send({
+      otp_session_id: sendResponse.body.otp_session_id,
+      otp: "123456",
+    });
+
+  return {
+    accessToken: verifyResponse.body.access_token as string,
+    userId: verifyResponse.body.user.id as string,
+  };
+}
+
+async function seedAdmin() {
+  return prisma.adminUser.create({
+    data: {
+      email: "kyc.reviewer@moozhayil.com",
+      name: "KYC Reviewer",
+      role: "kyc_reviewer",
+    },
+  });
+}
+
+function adminAuthHeaders(adminId: string, role: AdminRole) {
+  return {
+    Authorization: `Bearer ${signAdminToken(adminId, role)}`,
+    "x-admin-step-up": signAdminStepUpToken(adminId),
+  };
+}
+
+describe("KYC Admin Approval Bypass Prevention", () => {
+  let app: ReturnType<typeof createApp>;
+
+  beforeAll(() => {
+    process.env.NODE_ENV = "test";
+    process.env.TEST_OTP_CODE = "123456";
+    process.env.SMS_PROVIDER_MODE = "mock";
+    process.env.KYC_PROVIDER_MODE = "mock";
+    process.env.KYC_PAN_MAINTENANCE = "false";
+    app = createApp();
+  });
+
+  beforeAll(async () => {
+    await cleanupKyc();
+  });
+
+  afterAll(async () => {
+    await cleanupKyc();
+    await prisma.$disconnect();
+  });
+
+  it("admin cannot approve PAN-only account", async () => {
+    const admin = await seedAdmin();
+    const { userId } = await signIn(app, "+919000000201");
+
+    // User verifies PAN only (no Aadhaar)
+    await prisma.kycDocument.create({
+      data: {
+        userId,
+        panVerified: true,
+        aadhaarVerified: false,
+      },
+    });
+
+    // User submits for review
+    await prisma.user.update({
+      where: { id: userId },
+      data: { kycStatus: "in_review" },
+    });
+
+    await prisma.kycDocument.update({
+      where: { userId },
+      data: { submittedAt: new Date() },
+    });
+
+    // Admin tries to approve
+    const response = await request(app)
+      .post(`/v1/admin/kyc/${userId}/approve`)
+      .set(adminAuthHeaders(admin.id, "kyc_reviewer"))
+      .expect(422);
+
+    expect(response.body.error.message).toMatch(
+      /PAN verification alone is insufficient/i
+    );
+    expect(response.body.error.message).toMatch(/Aadhaar/i);
+
+    // User should still be in_review
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { kycStatus: true },
+    });
+
+    expect(user?.kycStatus).toBe("in_review");
+  });
+
+  it("admin can approve when both PAN and Aadhaar are verified", async () => {
+    const admin = await seedAdmin();
+    const { userId } = await signIn(app, "+919000000202");
+
+    // User has both PAN and Aadhaar verified
+    await prisma.kycDocument.create({
+      data: {
+        userId,
+        panVerified: true,
+        aadhaarVerified: true,
+        nameOnPanEncrypted: "encrypted_name",
+        nameOnAadhaarEncrypted: "encrypted_name",
+      },
+    });
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { kycStatus: "in_review" },
+    });
+
+    await prisma.kycDocument.update({
+      where: { userId },
+      data: { submittedAt: new Date() },
+    });
+
+    // Admin approves
+    const response = await request(app)
+      .post(`/v1/admin/kyc/${userId}/approve`)
+      .set(adminAuthHeaders(admin.id, "kyc_reviewer"))
+      .expect(200);
+
+    expect(response.body.kyc_status).toBe("enhanced_verified");
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { kycStatus: true },
+    });
+
+    expect(user?.kycStatus).toBe("enhanced_verified");
+  });
+});

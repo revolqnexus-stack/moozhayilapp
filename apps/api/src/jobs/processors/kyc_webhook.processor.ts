@@ -1,12 +1,51 @@
 import { prisma } from "../../db/prisma";
-import { kycService } from "../../modules/kyc/kyc.service";
 
+/**
+ * Process KYC webhook events.
+ * 
+ * IMPORTANT: This processor is currently DISABLED because:
+ * 1. The webhook route is commented out in webhooks.routes.ts
+ * 2. No KYC provider currently sends webhook events
+ * 3. The PAN-only approval path has been removed
+ * 
+ * This processor will only be re-enabled after:
+ * 1. A real KYC provider (Aadhaar/DigiLocker) is integrated
+ * 2. Webhook signature verification is tested end-to-end
+ * 3. The webhook route is re-enabled
+ * 
+ * If this processor somehow runs (from an old queued job), it will
+ * safely mark the event as failed rather than modifying KYC status.
+ */
 export async function processKycWebhookEvent(eventId: string): Promise<void> {
   const event = await prisma.webhookEvent.findUnique({
     where: { id: eventId },
   });
 
-  if (!event || !event.signatureValid) {
+  if (!event) {
+    return;
+  }
+
+  // Safety: Reject processing if webhook route is disabled
+  await prisma.webhookEvent.update({
+    where: { id: eventId },
+    data: {
+      status: "failed",
+      processedAt: new Date(),
+      errorMessage:
+        "KYC webhook processor is disabled. Re-enable after provider integration.",
+    },
+  });
+
+  console.warn(
+    `[kyc_webhook.processor] Rejected webhook event ${eventId}. ` +
+    "KYC webhook processing is disabled until a real provider is integrated."
+  );
+
+  return;
+
+  /* ORIGINAL PROCESSOR CODE - DISABLED
+  
+  if (!event.signatureValid) {
     return;
   }
 
@@ -92,4 +131,6 @@ export async function processKycWebhookEvent(eventId: string): Promise<void> {
     });
     throw error;
   }
+  
+  END DISABLED CODE */
 }

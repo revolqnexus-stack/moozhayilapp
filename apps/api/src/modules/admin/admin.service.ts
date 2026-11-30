@@ -1,3 +1,4 @@
+import type { KycStatus } from "@prisma/client";
 import { prisma } from "../../db/prisma";
 import { AppError } from "../../middleware/error.middleware";
 import { writeAuditLog } from "../../utils/audit";
@@ -117,7 +118,25 @@ export class AdminService {
       throw new AppError(409, "CONFLICT", "KYC is not pending review");
     }
 
-    const nextStatus = kycService.resolveVerifiedTier(user.kycDocument);
+    // Admin approval does NOT bypass the ownership verification requirement.
+    // resolveVerifiedTier will throw if PAN is verified but Aadhaar is not.
+    let nextStatus: KycStatus;
+    try {
+      nextStatus = kycService.resolveVerifiedTier(user.kycDocument);
+    } catch (error) {
+      if (error instanceof AppError && error.statusCode === 422) {
+        // Re-throw with admin-specific guidance
+        throw new AppError(
+          422,
+          "UNPROCESSABLE",
+          "Cannot approve: PAN verification alone is insufficient. " +
+            "User must complete Aadhaar verification for identity ownership proof, " +
+            "or admin must verify identity through an alternative documented process.",
+        );
+      }
+      throw error;
+    }
+
     const now = new Date();
     const before = { kyc_status: user.kycStatus };
 

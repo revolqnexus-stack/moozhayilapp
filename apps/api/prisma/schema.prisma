@@ -734,6 +734,7 @@ model KycDocument {
   aadhaarNumberEncrypted  String?   @map("aadhaar_number_encrypted")
   aadhaarVerified         Boolean   @default(false) @map("aadhaar_verified")
   panNumberEncrypted      String?   @map("pan_number_encrypted")
+  panHmac                 String?   @map("pan_hmac") @db.VarChar(64)
   panVerified             Boolean   @default(false) @map("pan_verified")
   panReferenceId          String?   @map("pan_reference_id") @db.VarChar(64)
   panValid                Boolean?  @map("pan_valid")
@@ -756,6 +757,7 @@ model KycDocument {
   @@index([submittedAt], map: "idx_kyc_documents_submitted_at")
   @@index([reviewedAt], map: "idx_kyc_documents_reviewed_at")
   @@index([reviewerId], map: "idx_kyc_documents_reviewer_id")
+  @@index([panHmac], map: "idx_kyc_documents_pan_hmac")
   @@map("kyc_documents")
 }
 

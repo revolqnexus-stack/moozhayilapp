@@ -92,3 +92,8 @@ apps/mobile/*.iml
 apps/web/dist/
 apps/web/.next/
 apps/web/out/
+
+# KYC audit outputs (contain PII - never commit)
+*pan-auto-approved*.csv
+*pan_hmac_backfill*.csv
+*duplicates*.csv

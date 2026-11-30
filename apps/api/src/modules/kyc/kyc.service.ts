@@ -14,10 +14,12 @@ import { writeAuditLog } from "../../utils/audit";
 import {
   decryptSensitive,
   encryptSensitive,
+  panHmac,
   randomOtp,
   safeCompare,
   sha256,
 } from "../../utils/crypto";
+import { checkPanRateLimit } from "../../utils/pan_rate_limit";
 import { storeKycSelfie } from "../../utils/kyc_storage";
 import { namesMatch } from "../../utils/name_match";
 import { maskName, maskPan } from "../../utils/pii";
@@ -40,6 +42,17 @@ function piiSecret(): string {
   if (!secret || secret.length < 32) {
     throw new Error(
       "PII_ENCRYPTION_SECRET is not configured or is too short (min 32 chars). " +
+        "Set it in the Render dashboard env vars for moozhayilapp-prod.",
+    );
+  }
+  return secret;
+}
+
+function panHmacSecret(): string {
+  const secret = loadEnv().PAN_HMAC_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error(
+      "PAN_HMAC_SECRET is not configured or is too short (min 32 chars). " +
         "Set it in the Render dashboard env vars for moozhayilapp-prod.",
     );
   }
@@ -257,29 +270,8 @@ export class KycService {
 
     const doc = user.kycDocument;
 
-    // Customers who verified PAN before PAN auto-approval shipped are stuck
-    // at in_progress. Promote them the first time they open the app.
-    let kycStatus = user.kycStatus;
-    if (
-      doc?.panVerified &&
-      (kycStatus === "not_started" ||
-        kycStatus === "in_progress" ||
-        kycStatus === "basic_verified")
-    ) {
-      await prisma.user.update({
-        where: { id: userId },
-        data: { kycStatus: "enhanced_verified", kycVerifiedAt: new Date() },
-      });
-      await writeAuditLog({
-        actorType: "system",
-        action: "kyc_approved",
-        entityType: "user",
-        entityId: userId,
-        before: { kyc_status: kycStatus },
-        after: { kyc_status: "enhanced_verified", method: "pan_backfill" },
-      });
-      kycStatus = "enhanced_verified";
-    }
+    // PAN auto-approval removed: users need manual review or Aadhaar verification
+    const kycStatus = user.kycStatus;
 
     return {
       kyc_status: kycStatus,
@@ -408,13 +400,14 @@ export class KycService {
   async verifyPan(userId: string, input: VerifyPanInput) {
     await assertCanStartKyc(userId);
     await markInProgress(userId);
+    await checkPanRateLimit(userId);
 
     let providerResult;
     try {
-      providerResult = await stampMitraClient.verifyPan({
-        pan: input.pan_number,
-        name: input.name,
-      });
+      providerResult = await kycProviderClient.verifyPan(
+        input.pan_number,
+        input.name,
+      );
     } catch (error) {
       if (error instanceof StampMitraError) {
         throw mapPanProviderError(error);
@@ -424,10 +417,10 @@ export class KycService {
 
     // StampMitra's boolean `nameMatch` returned false for an exact name, so
     // compare against the registered name ourselves when we have it.
-    if (input.name && providerResult.registeredName) {
+    if (input.name && providerResult.nameOnPan) {
       providerResult = {
         ...providerResult,
-        nameMatchResult: namesMatch(input.name, providerResult.registeredName)
+        nameMatchResult: namesMatch(input.name, providerResult.nameOnPan)
           ? "MATCH"
           : "NO_MATCH",
       };
@@ -436,16 +429,37 @@ export class KycService {
     const nameMismatch = isPanNameMismatch(
       input.name,
       providerResult.nameMatchResult,
+      providerResult.nameOnPan,
     );
-    const accepted = providerResult.valid && !nameMismatch;
+    const accepted = providerResult.verified && !nameMismatch;
     const checkedAt = new Date();
+
+    // Enforce PAN uniqueness: check if another account already used this PAN
+    const computedHmac = panHmac(input.pan_number, panHmacSecret());
+    const existingPan = await prisma.kycDocument.findFirst({
+      where: {
+        panHmac: computedHmac,
+        userId: { not: userId },
+      },
+      select: { userId: true },
+    });
+
+    if (existingPan) {
+      throw new AppError(
+        409,
+        "CONFLICT",
+        "This PAN is already associated with another account",
+      );
+    }
+
     const acceptedFields = accepted
       ? {
           panNumberEncrypted: encryptSensitive(input.pan_number, piiSecret()),
-          ...(providerResult.registeredName
+          panHmac: computedHmac,
+          ...(providerResult.nameOnPan
             ? {
                 nameOnPanEncrypted: encryptSensitive(
-                  providerResult.registeredName,
+                  providerResult.nameOnPan,
                   piiSecret(),
                 ),
               }
@@ -453,46 +467,27 @@ export class KycService {
         }
       : {
           panVerified: false,
+          panHmac: null,
         };
 
     const docData = {
       panReferenceId: providerResult.referenceId,
-      panValid: providerResult.valid,
+      panValid: providerResult.verified,
       panCheckedAt: checkedAt,
       panVerified: accepted,
       ...acceptedFields,
     };
 
-    // A valid PAN with a matching name fully verifies the customer straight
-    // away (schemes, contributions, checkout). No selfie or admin review step.
+    // PAN verification alone no longer grants enhanced_verified.
+    // User remains in_progress and must complete additional verification
+    // (Aadhaar, DigiLocker) or submit for manual admin review.
     await prisma.$transaction(async (tx) => {
       await tx.kycDocument.upsert({
         where: { userId },
         create: { userId, ...docData },
         update: docData,
       });
-
-      if (accepted) {
-        await tx.user.update({
-          where: { id: userId },
-          data: { kycStatus: "enhanced_verified", kycVerifiedAt: checkedAt },
-        });
-      }
     });
-
-    if (accepted) {
-      await writeAuditLog({
-        actorType: "system",
-        action: "kyc_approved",
-        entityType: "user",
-        entityId: userId,
-        after: {
-          kyc_status: "enhanced_verified",
-          method: "pan_auto",
-          reference_id: providerResult.referenceId,
-        },
-      });
-    }
 
     await writeAuditLog({
       actorType: "user",
@@ -502,7 +497,7 @@ export class KycService {
       entityId: userId,
       after: {
         reference_id: providerResult.referenceId,
-        valid: providerResult.valid,
+        valid: providerResult.verified,
         name_mismatch: nameMismatch,
         checked_at: checkedAt.toISOString(),
       },
@@ -510,16 +505,16 @@ export class KycService {
 
     return {
       reference_id: providerResult.referenceId,
-      valid: providerResult.valid,
-      registered_name: providerResult.registeredName
-        ? maskName(providerResult.registeredName)
+      valid: providerResult.verified,
+      registered_name: providerResult.nameOnPan
+        ? maskName(providerResult.nameOnPan)
         : null,
       pan_status: providerResult.panStatus,
       name_match_result: providerResult.nameMatchResult,
       message: providerResult.message,
       pan_masked: maskPan(input.pan_number),
       name_mismatch: nameMismatch,
-      kyc_status: accepted ? "enhanced_verified" : "in_progress",
+      kyc_status: "in_progress",
     };
   }
 
@@ -710,9 +705,14 @@ export class KycService {
       return "enhanced_verified";
     }
 
-    // Selfie is no longer part of KYC. A verified PAN is full verification.
-    if (hasPan) {
-      return "enhanced_verified";
+    // PAN-only approval removed: a verified PAN alone is not sufficient.
+    // Require Aadhaar OTP or DigiLocker for identity ownership proof.
+    if (hasPan && !hasAadhaar) {
+      throw new AppError(
+        422,
+        "UNPROCESSABLE",
+        "PAN verification alone is insufficient. Aadhaar verification required for approval.",
+      );
     }
 
     if (hasAadhaar) {

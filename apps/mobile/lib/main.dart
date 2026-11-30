@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:moozhayil/app.dart';
+import 'package:moozhayil/core/services/api_service.dart';
 import 'package:moozhayil/core/widgets/app_error_widget.dart';
 import 'package:moozhayil/firebase_options.dart';
 
@@ -44,5 +45,16 @@ Future<void> main() async {
     return AppErrorWidget(details: details);
   };
 
-  runApp(const ProviderScope(child: MoozhayilApp()));
+  runApp(const ProviderScope(retry: providerRetry, child: MoozhayilApp()));
+}
+
+/// Riverpod 3 retries every failed provider up to 10 times by default, and
+/// screens show their loading shimmer the whole time, so a failing request
+/// looked like an endless blank screen. Retry only transient failures, briefly.
+Duration? providerRetry(int retryCount, Object error) {
+  if (retryCount >= 3) return null;
+  if (error is ApiException && error.isTransient) {
+    return Duration(seconds: 1 << retryCount); // 1s, 2s, 4s
+  }
+  return null;
 }

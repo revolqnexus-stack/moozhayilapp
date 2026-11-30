@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -111,10 +112,14 @@ VaultRepository vaultRepository(Ref ref) {
 @riverpod
 Future<VaultListResponse> vaultItems(Ref ref) async {
   if (watchSignedInUserId(ref) == null) {
+    debugPrint('[VAULT] vaultItems: User not signed in, returning empty');
     return const VaultListResponse(items: [], count: 0);
   }
 
-  return ref.watch(vaultRepositoryProvider).list();
+  debugPrint('[VAULT] vaultItems: Fetching from API');
+  final result = await ref.watch(vaultRepositoryProvider).list();
+  debugPrint('[VAULT] vaultItems: Received ${result.count} items from API');
+  return result;
 }
 
 @riverpod
@@ -187,18 +192,28 @@ class VaultActions extends _$VaultActions {
 
   Future<AddVaultResponse?> saveProduct(String productId) async {
     final auth = ref.read(authControllerProvider).value;
+    debugPrint('[VAULT] saveProduct called: $productId');
+    debugPrint('[VAULT] Auth state: ${auth?.step}');
+    
     if (auth?.step != AuthFlowStep.signedIn) {
+      debugPrint('[VAULT] Guest mode - saving to local Hive store');
       await ref.read(guestVaultStoreProvider.notifier).add(productId);
       return null;
     }
 
     try {
+      debugPrint('[VAULT] Calling API POST /vault');
       final response = await ref.read(vaultRepositoryProvider).add(productId);
+      debugPrint('[VAULT] API success - vault item ID: ${response.vaultItem.id}');
+      debugPrint('[VAULT] Invalidating vaultItemsProvider and vaultProductIdsProvider');
+      
       ref.invalidate(vaultItemsProvider);
       ref.invalidate(vaultProductIdsProvider);
       return response;
     } on ApiException catch (error) {
+      debugPrint('[VAULT] API error: ${error.code} - ${error.message}');
       if (error.code == 'CONFLICT') {
+        debugPrint('[VAULT] CONFLICT - product already in vault, invalidating providers');
         ref.invalidate(vaultItemsProvider);
         return null;
       }

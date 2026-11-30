@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'vault_provider.dart';
@@ -7,9 +8,15 @@ class VaultProductIdsOverride extends Notifier<Set<String>?> {
   @override
   Set<String>? build() => null;
 
-  void setIds(Set<String> ids) => state = Set<String>.unmodifiable(ids);
+  void setIds(Set<String> ids) {
+    debugPrint('[VAULT DISPLAY] Override set to ${ids.length} products: $ids');
+    state = Set<String>.unmodifiable(ids);
+  }
 
-  void clear() => state = null;
+  void clear() {
+    debugPrint('[VAULT DISPLAY] Override cleared');
+    state = null;
+  }
 }
 
 final vaultProductIdsOverrideProvider =
@@ -34,6 +41,7 @@ final vaultProductIdsCacheProvider =
 final displayVaultProductIdsProvider = Provider<Set<String>>((ref) {
   ref.listen(effectiveVaultProductIdsProvider, (_, next) {
     next.whenData((ids) {
+      debugPrint('[VAULT DISPLAY] New server data received: ${ids.length} products');
       ref.read(vaultProductIdsCacheProvider.notifier).remember(ids);
       ref.read(vaultProductIdsOverrideProvider.notifier).clear();
     });
@@ -41,14 +49,26 @@ final displayVaultProductIdsProvider = Provider<Set<String>>((ref) {
 
   final override = ref.watch(vaultProductIdsOverrideProvider);
   if (override != null) {
+    debugPrint('[VAULT DISPLAY] Returning override: ${override.length} products');
     return override;
   }
 
   final async = ref.watch(effectiveVaultProductIdsProvider);
   return async.when(
-    data: (ids) => ids,
-    loading: () => ref.watch(vaultProductIdsCacheProvider),
-    error: (_, _) => ref.watch(vaultProductIdsCacheProvider),
+    data: (ids) {
+      debugPrint('[VAULT DISPLAY] Returning server data: ${ids.length} products');
+      return ids;
+    },
+    loading: () {
+      final cached = ref.watch(vaultProductIdsCacheProvider);
+      debugPrint('[VAULT DISPLAY] Loading, returning cache: ${cached.length} products');
+      return cached;
+    },
+    error: (_, _) {
+      final cached = ref.watch(vaultProductIdsCacheProvider);
+      debugPrint('[VAULT DISPLAY] Error, returning cache: ${cached.length} products');
+      return cached;
+    },
   );
 });
 

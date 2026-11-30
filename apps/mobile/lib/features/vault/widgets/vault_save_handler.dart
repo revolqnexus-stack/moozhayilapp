@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,17 +24,23 @@ Future<void> handleVaultSave(
   WidgetRef ref,
   String productId,
 ) async {
+  debugPrint('[VAULT HANDLER] handleVaultSave called for product: $productId');
+  
   final ids = ref.read(displayVaultProductIdsProvider);
   final wasSaved = ids.contains(productId);
+  debugPrint('[VAULT HANDLER] Product ${wasSaved ? "already" : "not"} in vault');
 
   if (wasSaved) {
+    debugPrint('[VAULT HANDLER] Removing product from vault');
     applyOptimisticVaultToggle(ref, productId: productId, saving: false);
     try {
       await ref.read(vaultActionsProvider.notifier).removeProduct(productId);
       forgetVaultProductInCache(ref, productId);
       ref.invalidate(vaultItemsProvider);
       ref.invalidate(effectiveVaultProductIdsProvider);
+      debugPrint('[VAULT HANDLER] Remove successful');
     } on ApiException catch (error) {
+      debugPrint('[VAULT HANDLER] Remove failed: ${error.code}');
       revertOptimisticVaultToggle(ref, productId: productId, wasSaving: false);
       if (context.mounted) {
         showPremiumSnackBar(
@@ -46,6 +53,7 @@ Future<void> handleVaultSave(
     return;
   }
 
+  debugPrint('[VAULT HANDLER] Adding product to vault');
   applyOptimisticVaultToggle(ref, productId: productId, saving: true);
 
   final auth = ref.read(authControllerProvider).value;
@@ -54,9 +62,12 @@ Future<void> handleVaultSave(
     response = await ref
         .read(vaultActionsProvider.notifier)
         .saveProduct(productId);
+    debugPrint('[VAULT HANDLER] Save successful, response: ${response != null ? "received" : "null"}');
+    
     ref.invalidate(vaultItemsProvider);
     ref.invalidate(effectiveVaultProductIdsProvider);
   } on ApiException catch (error) {
+    debugPrint('[VAULT HANDLER] Save failed: ${error.code}');
     revertOptimisticVaultToggle(ref, productId: productId, wasSaving: true);
     if (context.mounted) {
       showPremiumSnackBar(
@@ -69,10 +80,12 @@ Future<void> handleVaultSave(
   }
 
   if (!context.mounted) {
+    debugPrint('[VAULT HANDLER] Context not mounted, skipping UI updates');
     return;
   }
 
   if (auth?.step != AuthFlowStep.signedIn) {
+    debugPrint('[VAULT HANDLER] Guest mode, showing sign-in prompt');
     await showGuestVaultPrompt(
       context: context,
       onSignIn: () => context.push(
@@ -86,6 +99,7 @@ Future<void> handleVaultSave(
   }
 
   if (response != null) {
+    debugPrint('[VAULT HANDLER] Showing goal start bottom sheet');
     rememberVaultItemInCache(ref, response.vaultItem);
     await showGoalStartBottomSheet(
       context: context,
@@ -93,5 +107,6 @@ Future<void> handleVaultSave(
       item: response.vaultItem,
       goalSuggestion: response.goalSuggestion,
     );
+    debugPrint('[VAULT HANDLER] Goal sheet dismissed');
   }
 }

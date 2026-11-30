@@ -9,6 +9,7 @@ import {
 
 export class VaultService {
   async list(userId: string) {
+    console.log('[VAULT SERVICE] list() called for user:', userId);
     const items = await prisma.dreamVaultItem.findMany({
       where: { userId, removedAt: null },
       include: {
@@ -16,6 +17,7 @@ export class VaultService {
       },
       orderBy: { addedAt: "desc" },
     });
+    console.log('[VAULT SERVICE] Found', items.length, 'vault items in database');
 
     const mapped = await Promise.all(
       items.map(async (item) => {
@@ -40,12 +42,15 @@ export class VaultService {
   }
 
   async add(userId: string, productId: string) {
+    console.log('[VAULT SERVICE] add() called - User:', userId, 'Product:', productId);
+    
     const product = await prisma.product.findFirst({
       where: { id: productId, isPublished: true, deletedAt: null },
       include: productInclude(),
     });
 
     if (!product) {
+      console.log('[VAULT SERVICE] Product not found or not published:', productId);
       throw new AppError(404, "NOT_FOUND", "Product does not exist");
     }
 
@@ -54,6 +59,7 @@ export class VaultService {
     });
 
     if (existingActive) {
+      console.log('[VAULT SERVICE] Product already in vault (CONFLICT):', existingActive.id);
       throw new AppError(409, "CONFLICT", "Product is already in Dream Vault");
     }
 
@@ -72,6 +78,8 @@ export class VaultService {
           data: { userId, productId },
           include: { product: { include: productInclude() } },
         });
+
+    console.log('[VAULT SERVICE] Vault item saved:', vaultItem.id, restored ? '(restored)' : '(new)');
 
     const productDto = await mapProductToDto(vaultItem.product, {
       vaultProductIds: new Set([productId]),

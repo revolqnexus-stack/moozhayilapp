@@ -237,12 +237,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
         return;
       }
 
+      debugPrint('[CHECKOUT] Order placed: ${response.order.orderNumber}');
+      debugPrint('[CHECKOUT] Payment required: ${response.paymentRequired}');
+      debugPrint('[CHECKOUT] Razorpay key ID: ${response.razorpayKeyId}');
+      debugPrint('[CHECKOUT] Razorpay order ID: ${response.razorpayOrderId}');
+      debugPrint('[CHECKOUT] Payment session ID: ${response.paymentSessionId}');
+
       if (response.paymentRequired) {
         final keyId = response.razorpayKeyId;
         final rzpOrderId = response.razorpayOrderId;
         final sessionId = response.paymentSessionId;
 
         if (keyId == null || rzpOrderId == null || sessionId == null) {
+          debugPrint('[CHECKOUT] ERROR: Missing payment credentials');
+          debugPrint('[CHECKOUT] keyId: $keyId');
+          debugPrint('[CHECKOUT] rzpOrderId: $rzpOrderId');
+          debugPrint('[CHECKOUT] sessionId: $sessionId');
           showPremiumSnackBar(
             context,
             'Payment configuration error. Please contact support.',
@@ -251,6 +261,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
           return;
         }
 
+        debugPrint('[CHECKOUT] Opening Razorpay checkout...');
         final captured = await ref
             .read(razorpayServiceProvider)
             .pay(
@@ -263,6 +274,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
               description: 'Order ${response.order.orderNumber}',
             );
 
+        debugPrint('[CHECKOUT] Payment captured: $captured');
         if (!mounted || !captured) return;
       }
 

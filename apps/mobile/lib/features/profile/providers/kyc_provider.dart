@@ -92,10 +92,7 @@ class KycRepository {
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      throw ApiException(
-        message: 'Name is required for PAN verification',
-        statusCode: 400,
-      );
+      throw ApiException('Name is required for PAN verification', statusCode: 400);
     }
 
     try {
@@ -219,7 +216,7 @@ class KycFlowActions extends _$KycFlowActions {
 
   Future<PanVerificationResult> verifyPan({
     required String panNumber,
-    String? name,
+    required String name,
   }) async {
     final result = await ref
         .read(kycRepositoryProvider)

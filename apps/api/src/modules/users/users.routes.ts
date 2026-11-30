@@ -25,3 +25,7 @@ usersRouter.post("/devices", (req, res, next) => {
 usersRouter.delete("/devices/:deviceId", (req, res, next) => {
   void usersController.deleteDevice(req, res).catch(next);
 });
+
+usersRouter.delete("/me", (req, res, next) => {
+  void usersController.deleteAccount(req, res).catch(next);
+});

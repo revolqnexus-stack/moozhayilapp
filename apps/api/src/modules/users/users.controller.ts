@@ -53,6 +53,13 @@ export class UsersController {
     const result = await usersService.deleteDevice(requireUserId(req), deviceId);
     res.status(200).json(result);
   }
+
+  async deleteAccount(req: Request, res: Response): Promise<void> {
+    console.log('🗑️  DELETE /user/me - User ID:', req.user?.userId);
+    const result = await usersService.deleteAccount(requireUserId(req));
+    console.log('🗑️  DELETE /user/me - Success:', JSON.stringify(result));
+    res.status(200).json(result);
+  }
 }
 
 export const usersController = new UsersController();

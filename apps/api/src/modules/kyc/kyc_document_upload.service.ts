@@ -24,6 +24,10 @@ export class KycDocumentUploadService {
       throw new Error("S3 storage backend required for KYC documents");
     }
 
+    if (!env.S3_BUCKET || !env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY) {
+      throw new Error("S3 credentials not configured");
+    }
+
     this.bucket = env.S3_BUCKET;
     this.client = new S3Client({
       region: env.S3_REGION,
@@ -32,7 +36,7 @@ export class KycDocumentUploadService {
         accessKeyId: env.S3_ACCESS_KEY_ID,
         secretAccessKey: env.S3_SECRET_ACCESS_KEY,
       },
-      forcePathStyle: env.S3_FORCE_PATH_STYLE === "true",
+      forcePathStyle: env.S3_FORCE_PATH_STYLE === true,
     });
   }
 
@@ -51,7 +55,7 @@ export class KycDocumentUploadService {
     if (!ALLOWED_DOCUMENT_TYPES.includes(contentType as any)) {
       throw new AppError(
         400,
-        "INVALID_FILE_TYPE",
+        "BAD_REQUEST",
         `Document must be JPG, PNG, or PDF. Got: ${contentType}`,
       );
     }
@@ -60,7 +64,7 @@ export class KycDocumentUploadService {
     if (fileSizeBytes > MAX_DOCUMENT_SIZE_BYTES) {
       throw new AppError(
         400,
-        "FILE_TOO_LARGE",
+        "BAD_REQUEST",
         `Document size must be under 10MB. Got: ${(fileSizeBytes / 1024 / 1024).toFixed(2)}MB`,
       );
     }

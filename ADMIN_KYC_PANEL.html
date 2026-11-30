@@ -337,8 +337,8 @@
                         <th>Phone</th>
                         <th>Submitted</th>
                         <th>PAN</th>
-                        <th>Aadhaar</th>
-                        <th>Selfie</th>
+                        <th>Nominee</th>
+                        <th>Document</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -500,13 +500,14 @@
                         </span>
                     </td>
                     <td>
-                        <span class="verified-icon ${review.aadhaar_verified ? 'verified-yes' : 'verified-no'}">
-                            ${review.aadhaar_verified ? '✓' : '✗'}
-                        </span>
+                        ${review.nominee_name ? 
+                            `<strong>${review.nominee_name}</strong><br><small>${review.nominee_relationship}</small>` :
+                            'N/A'
+                        }
                     </td>
                     <td>
-                        ${review.selfie_preview_available ? 
-                            `<button class="btn btn-view" onclick="viewSelfie('${review.user_id}')">View</button>` :
+                        ${review.additional_document_s3_key ? 
+                            `<button class="btn btn-view" onclick="viewDocument('${review.user_id}')">View ${review.additional_document_type || 'Doc'}</button>` :
                             'N/A'
                         }
                     </td>
@@ -640,6 +641,10 @@
 
         function viewSelfie(userId) {
             window.open(`${API_URL}/kyc/${userId}/selfie`, '_blank');
+        }
+
+        function viewDocument(userId) {
+            window.open(`${API_URL}/kyc/${userId}/document`, '_blank');
         }
 
         function showMessage(text, type) {

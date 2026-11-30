@@ -23,6 +23,10 @@ export class AdminService {
             panVerified: true,
             selfieVerified: true,
             selfieS3Key: true,
+            nomineeName: true,
+            nomineeRelationship: true,
+            additionalDocumentS3Key: true,
+            additionalDocumentType: true,
           },
         },
       },
@@ -66,6 +70,10 @@ export class AdminService {
         pan_verified: user.kycDocument?.panVerified ?? false,
         selfie_verified: user.kycDocument?.selfieVerified ?? false,
         selfie_preview_available: Boolean(user.kycDocument?.selfieS3Key),
+        nominee_name: user.kycDocument?.nomineeName ?? null,
+        nominee_relationship: user.kycDocument?.nomineeRelationship ?? null,
+        additional_document_s3_key: user.kycDocument?.additionalDocumentS3Key ?? null,
+        additional_document_type: user.kycDocument?.additionalDocumentType ?? null,
       })),
     };
   }
@@ -97,6 +105,43 @@ export class AdminService {
       stream,
       contentType: selfieKey.endsWith(".png") ? "image/png" : "image/jpeg",
     };
+  }
+
+  async getKycDocumentStream(userId: string): Promise<{
+    stream: NodeJS.ReadableStream;
+    contentType: string;
+  }> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        kycDocument: {
+          select: { additionalDocumentS3Key: true },
+        },
+      },
+    });
+
+    const docKey = user?.kycDocument?.additionalDocumentS3Key;
+    if (!docKey) {
+      throw new AppError(404, "NOT_FOUND", "Document not available");
+    }
+
+    // Use same S3 storage utility
+    const stream = await openKycSelfieStream(docKey);
+    if (!stream) {
+      throw new AppError(404, "NOT_FOUND", "Document file not found");
+    }
+
+    // Determine content type from file extension
+    let contentType = "application/octet-stream";
+    if (docKey.endsWith(".pdf")) {
+      contentType = "application/pdf";
+    } else if (docKey.endsWith(".png")) {
+      contentType = "image/png";
+    } else if (docKey.endsWith(".jpg") || docKey.endsWith(".jpeg")) {
+      contentType = "image/jpeg";
+    }
+
+    return { stream, contentType };
   }
 
   async approveKyc(

@@ -111,6 +111,13 @@ export class AdminController {
     stream.pipe(res);
   }
 
+  async getKycDocument(req: Request, res: Response): Promise<void> {
+    const userId = z.string().uuid().parse(req.params.userId);
+    const { stream, contentType } = await adminService.getKycDocumentStream(userId);
+    res.setHeader("Content-Type", contentType);
+    stream.pipe(res);
+  }
+
   async uploadMedia(req: Request, res: Response): Promise<void> {
     if (!req.file) {
       throw new AppError(400, "BAD_REQUEST", "Image file is required");

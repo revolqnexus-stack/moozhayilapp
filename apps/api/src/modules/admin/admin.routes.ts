@@ -63,6 +63,14 @@ adminRouter.get(
   },
 );
 
+adminRouter.get(
+  "/kyc/:userId/document",
+  requireAdminRoles("kyc_reviewer", "auditor"),
+  (req, res, next) => {
+    void adminController.getKycDocument(req, res).catch(next);
+  },
+);
+
 adminRouter.post(
   "/uploads",
   requireAdminRoles("catalog_manager"),

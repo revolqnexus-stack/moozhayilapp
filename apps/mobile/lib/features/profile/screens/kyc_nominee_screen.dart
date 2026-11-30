@@ -116,7 +116,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
       }
 
       final uploadData = await ref
-          .read(kycActionsProvider.notifier)
+          .read(kycFlowActionsProvider.notifier)
           .generateDocumentUploadUrl(
             contentType: contentType,
             fileSizeBytes: fileSizeBytes,
@@ -125,7 +125,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
       // 2. Upload file to S3
       final client = HttpClient();
       try {
-        final request = await client.putUrl(Uri.parse(uploadData['upload_url']));
+        final request = await client.putUrl(Uri.parse(uploadData['upload_url']!));
         request.headers.set('Content-Type', contentType);
         request.headers.set('Content-Length', fileSizeBytes.toString());
         request.add(fileBytes);
@@ -139,10 +139,10 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
       }
 
       // 3. Submit KYC with nominee
-      await ref.read(kycActionsProvider.notifier).submitWithNominee(
+      await ref.read(kycFlowActionsProvider.notifier).submitWithNominee(
             nomineeName: _nomineeNameController.text.trim(),
             nomineeRelationship: _relationshipController.text.trim(),
-            additionalDocumentS3Key: uploadData['s3_key'],
+            additionalDocumentS3Key: uploadData['s3_key']!,
             additionalDocumentType: _documentType,
           );
 
@@ -194,7 +194,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
             const SizedBox(height: AppSpacing.xl),
             
             // Nominee name
-            Text('Nominee Name', style: AppTypography.labelMD),
+            Text('Nominee Name', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
             InputField(
               controller: _nomineeNameController,
@@ -214,7 +214,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
             const SizedBox(height: AppSpacing.lg),
             
             // Relationship
-            Text('Relationship', style: AppTypography.labelMD),
+            Text('Relationship', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
             InputField(
               controller: _relationshipController,
@@ -234,7 +234,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
             const SizedBox(height: AppSpacing.xl),
             
             // Document type
-            Text('Document Type', style: AppTypography.labelMD),
+            Text('Document Type', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
             DropdownButtonFormField<String>(
               value: _documentType,
@@ -273,7 +273,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
             const SizedBox(height: AppSpacing.lg),
             
             // Document upload
-            Text('Upload Document', style: AppTypography.labelMD),
+            Text('Upload Document', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Upload a clear photo of your document (JPG, PNG, or PDF, max 10MB)',

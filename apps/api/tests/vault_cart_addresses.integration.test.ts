@@ -206,12 +206,21 @@ describe("Phase 5 vault cart and addresses", () => {
     await seedProduct();
     const auth = await signIn("+919876543213");
 
+    // Pincodes cannot start with 0.
     const invalidPincode = await request(app)
       .post("/v1/addresses/validate-pincode")
-      .send({ pincode: "999999" });
+      .send({ pincode: "012345" });
 
     expect(invalidPincode.status).toBe(200);
     expect(invalidPincode.body.serviceable).toBe(false);
+
+    // Any other valid pincode is deliverable with the default estimate.
+    const anyPincode = await request(app)
+      .post("/v1/addresses/validate-pincode")
+      .send({ pincode: "110001" });
+
+    expect(anyPincode.body.serviceable).toBe(true);
+    expect(anyPincode.body.estimated_delivery_days).toBe(7);
 
     const validPincode = await request(app)
       .post("/v1/addresses/validate-pincode")
@@ -245,7 +254,7 @@ describe("Phase 5 vault cart and addresses", () => {
         line1: "123 MG Road",
         city: "Unknown",
         state: "Unknown",
-        pincode: "999999",
+        pincode: "012345",
       });
 
     expect(rejectResponse.status).toBe(400);

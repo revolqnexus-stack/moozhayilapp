@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma";
+import { DEFAULT_DELIVERY_DAYS } from "../../config/orders.constants";
 import { AppError } from "../../middleware/error.middleware";
 import type { CreateAddressInput, UpdateAddressInput } from "./addresses.schema";
 
@@ -203,25 +204,45 @@ export class AddressesService {
   }
 
   async validatePincode(pincode: string) {
+    const unserviceable = {
+      serviceable: false,
+      city: null,
+      state: null,
+      estimated_delivery_days: null,
+      pickup_available: false,
+    };
+
+    // Indian pincodes are 6 digits and never start with 0.
+    if (!/^[1-9]\d{5}$/.test(pincode)) {
+      return unserviceable;
+    }
+
     const record = await prisma.serviceablePincode.findUnique({
       where: { pincode },
     });
 
-    if (!record || !record.serviceable) {
+    // No override row: deliverable with the default estimate.
+    if (!record) {
       return {
-        serviceable: false,
+        serviceable: true,
         city: null,
         state: null,
-        estimated_delivery_days: null,
+        estimated_delivery_days: DEFAULT_DELIVERY_DAYS,
         pickup_available: false,
       };
+    }
+
+    // Explicit block from the admin pincode list.
+    if (!record.serviceable) {
+      return unserviceable;
     }
 
     return {
       serviceable: true,
       city: record.city,
       state: record.state,
-      estimated_delivery_days: record.estimatedDeliveryDays,
+      estimated_delivery_days:
+        record.estimatedDeliveryDays ?? DEFAULT_DELIVERY_DAYS,
       pickup_available: record.pickupAvailable,
     };
   }

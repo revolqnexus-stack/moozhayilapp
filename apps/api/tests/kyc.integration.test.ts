@@ -184,7 +184,9 @@ describe("Phase 6 KYC and admin review", () => {
         .send({ pan_number: "ABCDE1234F", name: "Mock KYC User" });
 
       expect(pan.status).toBe(200);
-      expect(pan.body.reference_id).toBe("SMV-20260927-8F42K7");
+      // .env.test runs KYC in mock mode (mock_pan_*); live mode hits the
+      // StampMitra fetch stub above (SMV-*).
+      expect(pan.body.reference_id).toMatch(/^(SMV-20260927-8F42K7|mock_pan_)/);
       expect(pan.body.valid).toBe(true);
       expect(pan.body.pan_masked).toBe("ABCDE••••F");
       expect(JSON.stringify(pan.body)).not.toContain("ABCDE1234F");

@@ -67,9 +67,13 @@ async function signIn(app: ReturnType<typeof createApp>, phone: string) {
   };
 }
 
+// Several tests seed the same reviewer and the DB is cleaned once per file,
+// so reuse the row instead of tripping the unique email constraint.
 async function seedAdmin() {
-  return prisma.adminUser.create({
-    data: {
+  return prisma.adminUser.upsert({
+    where: { email: "kyc.reviewer@moozhayil.com" },
+    update: {},
+    create: {
       email: "kyc.reviewer@moozhayil.com",
       name: "KYC Reviewer",
       role: "kyc_reviewer",

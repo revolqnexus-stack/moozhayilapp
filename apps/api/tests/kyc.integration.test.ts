@@ -181,7 +181,7 @@ describe("Phase 6 KYC and admin review", () => {
       const pan = await request(app)
         .post("/v1/kyc/pan/verify")
         .set("Authorization", `Bearer ${auth.accessToken}`)
-        .send({ pan_number: "ABCDE1234F" });
+        .send({ pan_number: "ABCDE1234F", name: "Mock KYC User" });
 
       expect(pan.status).toBe(200);
       expect(pan.body.reference_id).toBe("SMV-20260927-8F42K7");

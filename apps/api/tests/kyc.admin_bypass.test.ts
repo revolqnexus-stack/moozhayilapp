@@ -35,6 +35,8 @@ import {
   signAdminToken,
 } from "../src/modules/admin/admin.middleware";
 import type { AdminRole } from "@prisma/client";
+import { loadEnv } from "../src/config/env";
+import { encryptSensitive } from "../src/utils/crypto";
 
 async function cleanupKyc() {
   await prisma.auditLog.deleteMany();
@@ -157,8 +159,14 @@ describe("KYC Admin Approval Bypass Prevention", () => {
         userId,
         panVerified: true,
         aadhaarVerified: true,
-        nameOnPanEncrypted: "encrypted_name",
-        nameOnAadhaarEncrypted: "encrypted_name",
+        nameOnPanEncrypted: encryptSensitive(
+          "Mock KYC User",
+          loadEnv().PII_ENCRYPTION_SECRET,
+        ),
+        nameOnAadhaarEncrypted: encryptSensitive(
+          "Mock KYC User",
+          loadEnv().PII_ENCRYPTION_SECRET,
+        ),
       },
     });
 

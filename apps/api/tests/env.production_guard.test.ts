@@ -6,6 +6,7 @@ const productionSecrets = {
   OTP_HASH_SECRET: "prod_otp_hash_secret_at_least_32_chars",
   PII_ENCRYPTION_SECRET: "prod_pii_encryption_secret_32_chars",
   ADMIN_JWT_SECRET: "prod_admin_jwt_secret_at_least_32_chars",
+  PAN_HMAC_SECRET: "prod_pan_hmac_secret_at_least_32_characters",
 };
 
 const productionBase = {

@@ -227,12 +227,15 @@ describe("PAN validation", () => {
     }
   });
 
-  it("uppercases the PAN and drops a blank name", () => {
+  it("uppercases the PAN and requires a name (security: no PAN-only checks)", () => {
     const parsed = verifyPanSchema.parse({
       pan_number: " abcde1234f ",
-      name: "   ",
+      name: "Rahul Kumar",
     });
-    expect(parsed).toEqual({ pan_number: "ABCDE1234F", name: undefined });
+    expect(parsed.pan_number).toBe("ABCDE1234F");
+    expect(() =>
+      verifyPanSchema.parse({ pan_number: "ABCDE1234F", name: "   " }),
+    ).toThrow();
   });
 
   it("keeps a trimmed name", () => {
@@ -243,10 +246,12 @@ describe("PAN validation", () => {
     expect(parsed.name).toBe("Rahul Kumar");
   });
 
-  it("treats a non-matching name result as a mismatch only when a name was sent", () => {
-    expect(isPanNameMismatch("Rahul", "NO_MATCH")).toBe(true);
-    expect(isPanNameMismatch("Rahul", "MATCH")).toBe(false);
-    expect(isPanNameMismatch(undefined, "NO_MATCH")).toBe(false);
+  it("flags a PAN name mismatch and fails closed when the provider omits data", () => {
+    expect(isPanNameMismatch("Rahul", "NO_MATCH", "RAHUL KUMAR")).toBe(true);
+    expect(isPanNameMismatch("Rahul", "MATCH", "RAHUL KUMAR")).toBe(false);
+    // No match result or registered name from the provider: reject.
+    expect(isPanNameMismatch("Rahul", null, "RAHUL KUMAR")).toBe(true);
+    expect(isPanNameMismatch("Rahul", "MATCH", null)).toBe(true);
   });
 });
 

@@ -72,7 +72,10 @@ describe("Phase 10 admin platform", () => {
     expect(response.status).toBe(401);
   });
 
-  it("accepts signed KYC webhook", async () => {
+  // The KYC webhook was disabled on purpose (security fix cc21feb): it was an
+  // alternative approval path with no provider using it. Even a correctly
+  // signed request must not reach it.
+  it("keeps the KYC webhook disabled, even for signed requests", async () => {
     const payload = {
       id: "kyc_evt_1",
       event: "aadhaar.verified",
@@ -89,8 +92,7 @@ describe("Phase 10 admin platform", () => {
       .set("x-kyc-signature", signature)
       .send(rawBody);
 
-    expect(response.status).toBe(200);
-    expect(response.body.received).toBe(true);
+    expect(response.status).toBe(404);
   });
 
   it("deduplicates webhook events", async () => {

@@ -100,7 +100,7 @@ final class CartActionsProvider
         argument: null,
         retry: null,
         name: r'cartActionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -113,7 +113,7 @@ final class CartActionsProvider
   CartActions create() => CartActions();
 }
 
-String _$cartActionsHash() => r'8250f2d994f23a3f8d1e79ed176760a241fe64b9';
+String _$cartActionsHash() => r'cd2997510a31571e4129cb785a3b658190264ffb';
 
 abstract class _$CartActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

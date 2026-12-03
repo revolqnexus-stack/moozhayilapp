@@ -100,7 +100,8 @@ Future<OrderDetailResponse> orderDetail(Ref ref, String orderId) async {
   return ref.watch(ordersRepositoryProvider).detail(orderId);
 }
 
-@riverpod
+// keepAlive: methods use ref after awaiting network calls.
+@Riverpod(keepAlive: true)
 class OrderActions extends _$OrderActions {
   @override
   FutureOr<void> build() {}

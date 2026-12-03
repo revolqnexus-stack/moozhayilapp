@@ -187,7 +187,7 @@ final class NotificationActionsProvider
         argument: null,
         retry: null,
         name: r'notificationActionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -201,7 +201,7 @@ final class NotificationActionsProvider
 }
 
 String _$notificationActionsHash() =>
-    r'583b0f52215d9c0e71c83e982b5a01cde6383658';
+    r'22c0aedbf214e625b6e55c876edc8bcd83fbef79';
 
 abstract class _$NotificationActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

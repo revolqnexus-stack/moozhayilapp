@@ -150,7 +150,7 @@ final class ReferralActionsProvider
         argument: null,
         retry: null,
         name: r'referralActionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -163,7 +163,7 @@ final class ReferralActionsProvider
   ReferralActions create() => ReferralActions();
 }
 
-String _$referralActionsHash() => r'd4f1f051cdb0457dc9610a9187781ebd58a36a7e';
+String _$referralActionsHash() => r'34c7cb26b1ee6979deace272ab2eba866a8db9c8';
 
 abstract class _$ReferralActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

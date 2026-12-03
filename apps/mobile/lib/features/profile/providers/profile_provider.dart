@@ -62,7 +62,8 @@ Future<User> profileUser(Ref ref) async {
   return ref.watch(profileRepositoryProvider).me();
 }
 
-@riverpod
+// keepAlive: methods use ref after awaiting network calls.
+@Riverpod(keepAlive: true)
 class ProfileActions extends _$ProfileActions {
   @override
   FutureOr<void> build() {}

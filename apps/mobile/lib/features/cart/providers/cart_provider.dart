@@ -132,7 +132,8 @@ Future<CartSummary> cartSummary(Ref ref) async {
   return ref.read(cartRepositoryProvider).getCart();
 }
 
-@riverpod
+// keepAlive for the same reason as AddressActions: refreshes after awaits.
+@Riverpod(keepAlive: true)
 class CartActions extends _$CartActions {
   @override
   FutureOr<void> build() {}

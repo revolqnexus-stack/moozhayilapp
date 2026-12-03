@@ -227,7 +227,7 @@ final class VaultActionsProvider
         argument: null,
         retry: null,
         name: r'vaultActionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -240,7 +240,7 @@ final class VaultActionsProvider
   VaultActions create() => VaultActions();
 }
 
-String _$vaultActionsHash() => r'1279144abd24fe6eeafb89f4203818d972931405';
+String _$vaultActionsHash() => r'174a82c148b874b7025725416a92f0dcf40fe8fd';
 
 abstract class _$VaultActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

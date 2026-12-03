@@ -220,7 +220,7 @@ final class OrderActionsProvider
         argument: null,
         retry: null,
         name: r'orderActionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -233,7 +233,7 @@ final class OrderActionsProvider
   OrderActions create() => OrderActions();
 }
 
-String _$orderActionsHash() => r'716dd4a91ca93601d5788dca73192eb0f1b94c5a';
+String _$orderActionsHash() => r'd5344a43f0fd8b50d16b77f74e5863300303aa9f';
 
 abstract class _$OrderActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

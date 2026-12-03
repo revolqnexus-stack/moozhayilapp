@@ -185,7 +185,8 @@ Future<Set<String>> effectiveVaultProductIds(Ref ref) async {
   return ref.watch(guestVaultStoreProvider.future);
 }
 
-@riverpod
+// keepAlive: methods use ref after awaiting network calls.
+@Riverpod(keepAlive: true)
 class VaultActions extends _$VaultActions {
   @override
   FutureOr<void> build() {}

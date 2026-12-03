@@ -100,7 +100,7 @@ final class ProfileActionsProvider
         argument: null,
         retry: null,
         name: r'profileActionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -113,7 +113,7 @@ final class ProfileActionsProvider
   ProfileActions create() => ProfileActions();
 }
 
-String _$profileActionsHash() => r'de1883cf9804db7a809c3bdfd3f07cff8c7b813c';
+String _$profileActionsHash() => r'8e2eae2809352f7051b2c67f59d143f8639629de';
 
 abstract class _$ProfileActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

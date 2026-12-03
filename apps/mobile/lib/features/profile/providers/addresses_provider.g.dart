@@ -216,7 +216,7 @@ final class AddressActionsProvider
         argument: null,
         retry: null,
         name: r'addressActionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -229,7 +229,7 @@ final class AddressActionsProvider
   AddressActions create() => AddressActions();
 }
 
-String _$addressActionsHash() => r'9efb12f760cde9beb3af44a325b7372220227e30';
+String _$addressActionsHash() => r'b6d4ad445a025fb7069b286cbd3bd293e38939dc';
 
 abstract class _$AddressActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

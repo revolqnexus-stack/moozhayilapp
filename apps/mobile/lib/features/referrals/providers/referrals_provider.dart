@@ -70,7 +70,8 @@ Future<ReferralHistoryResponse> referralHistory(Ref ref) async {
   return ref.watch(referralsRepositoryProvider).history();
 }
 
-@riverpod
+// keepAlive: methods use ref after awaiting network calls.
+@Riverpod(keepAlive: true)
 class ReferralActions extends _$ReferralActions {
   @override
   FutureOr<void> build() {}

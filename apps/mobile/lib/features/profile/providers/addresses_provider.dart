@@ -166,7 +166,10 @@ Future<PincodeValidation> pincodeServiceability(Ref ref, String pincode) {
   return ref.watch(addressesRepositoryProvider).validatePincode(pincode);
 }
 
-@riverpod
+// keepAlive: these methods await network calls and then refresh the shared
+// address list. An auto-dispose notifier can be disposed mid-await (nothing
+// watches it), making the post-save refresh throw even though the save worked.
+@Riverpod(keepAlive: true)
 class AddressActions extends _$AddressActions {
   @override
   FutureOr<void> build() {}

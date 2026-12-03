@@ -120,7 +120,8 @@ Future<NotificationPreferences> notificationPreferences(Ref ref) async {
   return ref.watch(notificationsRepositoryProvider).getPreferences();
 }
 
-@riverpod
+// keepAlive: methods use ref after awaiting network calls.
+@Riverpod(keepAlive: true)
 class NotificationActions extends _$NotificationActions {
   @override
   FutureOr<void> build() {}

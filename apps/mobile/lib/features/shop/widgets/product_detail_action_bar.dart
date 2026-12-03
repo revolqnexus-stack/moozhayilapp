@@ -70,9 +70,11 @@ class ProductDetailActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // SafeArea below already adds the system inset; only add breathing room
+    // (plus nav clearance when shown above the tab bar).
     final bottomPadding = includeShellNavClearance
-        ? bottomInset(context, includeNav: true)
-        : MediaQuery.paddingOf(context).bottom;
+        ? AppSpacing.shellBottomNavHeight + AppSpacing.sm
+        : AppSpacing.sm;
 
     return DecoratedBox(
       decoration: BoxDecoration(

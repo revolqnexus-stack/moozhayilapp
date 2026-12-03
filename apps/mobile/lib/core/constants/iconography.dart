@@ -4,16 +4,16 @@ import 'colors.dart';
 
 /// Shared icon sizing and colour tokens for the Moozhayil icon system.
 abstract final class AppIconography {
-  static const double sizeSm = 18;
-  static const double sizeMd = 20;
-  static const double sizeLg = 22;
+  static const double sizeSm = 20;
+  static const double sizeMd = 22;
+  static const double sizeLg = 24;
 
-  /// Top-bar utility controls (menu, search) — lighter than brand lockup.
-  static const double sizeNavUtility = 16;
+  /// Top-bar utility controls (search, wishlist, bag).
+  static const double sizeNavUtility = 22;
 
   static const Color active = AppColors.brandBurgundy;
-  static const Color inactive = Color(0xFF5C5651);
-  static const Color subtle = AppColors.textMuted;
-  static const Color navUtility = Color(0xFFABA49C);
+  static const Color inactive = AppColors.textSecondary;
+  static const Color subtle = AppColors.textPrimary;
+  static const Color navUtility = AppColors.textPrimary;
   static const Color accent = AppColors.gold;
 }

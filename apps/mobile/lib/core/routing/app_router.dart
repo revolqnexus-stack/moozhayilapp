@@ -1,11 +1,6 @@
 import 'package:go_router/go_router.dart';
 
 import '../../components/navigation/navigation_shell.dart';
-import '../../features/aura/screens/aura_conversation_screen.dart';
-import '../../features/aura/screens/aura_gold_insights_screen.dart';
-import '../../features/aura/screens/aura_goal_planning_screen.dart';
-import '../../features/aura/screens/aura_product_discovery_screen.dart';
-import '../../features/aura/screens/aura_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/auth_screen.dart';
 import '../../features/auth/screens/otp_screen.dart';
@@ -43,6 +38,7 @@ import '../../features/shop/screens/search_screen.dart';
 import '../../features/shop/screens/new_arrivals_screen.dart';
 import '../../features/shop/screens/shop_screen.dart';
 import '../../features/cart/screens/cart_screen.dart';
+import '../../features/profile/screens/address_form_screen.dart';
 import '../../features/profile/screens/addresses_screen.dart';
 import '../../features/vault/screens/dream_vault_screen.dart';
 import '../../features/orders/screens/checkout_screen.dart';
@@ -60,12 +56,11 @@ import 'app_routes.dart';
 /// The application's GoRouter instance.
 ///
 /// Structure:
-///   [StatefulShellRoute.indexedStack] — wraps the 6 persistent tab branches.
+///   [StatefulShellRoute.indexedStack] — wraps the 4 persistent tab branches.
 ///     Branch 0: /home
 ///     Branch 1: /shop  (+ sub-routes)
 ///     Branch 2: /golden-wish  (Schemes tab)
-///     Branch 3: /aura  (AI Advisor — customer label only)
-///     Branch 4: /profile (+ sub-routes)
+///     Branch 3: /profile (+ sub-routes)
 ///
 ///   Top-level routes (no shell — no bottom tab bar):
 ///     /onboarding, /auth, /dream-vault, /my-gold, /my-plans, /goals, /orders,
@@ -84,6 +79,12 @@ GoRouter createAppRouter({
   redirect: (context, state) {
     final authState = readAuthState();
     final location = state.uri.path;
+
+    // The AI advisor was retired. Old push notifications may still carry
+    // /aura/* deep links, so send them home instead of a "page not found".
+    if (location == '/aura' || location.startsWith('/aura/')) {
+      return AppRoutes.home;
+    }
     final atBoot = location == AppRoutes.splash;
 
     // Session is still being restored — hold on the boot screen so the Home
@@ -208,38 +209,7 @@ GoRouter createAppRouter({
           ],
         ),
 
-        // Branch 3 — AI Advisor (/aura internally)
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.aura,
-              builder: (context, state) => const AuraScreen(),
-              routes: [
-                GoRoute(
-                  path: 'conversation/:sessionId',
-                  builder: (context, state) => AuraConversationScreen(
-                    sessionId: state.pathParameters['sessionId']!,
-                  ),
-                ),
-                GoRoute(
-                  path: 'goal-planning',
-                  builder: (context, state) => const AuraGoalPlanningScreen(),
-                ),
-                GoRoute(
-                  path: 'product-discovery',
-                  builder: (context, state) =>
-                      const AuraProductDiscoveryScreen(),
-                ),
-                GoRoute(
-                  path: 'gold-insights',
-                  builder: (context, state) => const AuraGoldInsightsScreen(),
-                ),
-              ],
-            ),
-          ],
-        ),
-
-        // Branch 4 — Profile
+        // Branch 3 — Profile
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -444,6 +414,7 @@ GoRouter createAppRouter({
           path: 'confirmation/:orderId',
           builder: (context, state) => OrderConfirmationScreen(
             orderId: state.pathParameters['orderId']!,
+            etaDays: int.tryParse(state.uri.queryParameters['eta'] ?? ''),
           ),
         ),
         GoRoute(
@@ -460,6 +431,16 @@ GoRouter createAppRouter({
         final redeemWithGold = state.uri.queryParameters['redeem'] == '1';
         return CheckoutScreen(redeemWithGold: redeemWithGold);
       },
+    ),
+
+    GoRoute(
+      path: AppRoutes.addressNew,
+      builder: (context, state) => const AddressFormScreen(),
+    ),
+    GoRoute(
+      path: '/address/:addressId/edit',
+      builder: (context, state) =>
+          AddressFormScreen(addressId: state.pathParameters['addressId']),
     ),
 
     GoRoute(

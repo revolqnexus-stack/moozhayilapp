@@ -57,7 +57,7 @@ class ShopMasthead extends StatelessWidget {
                       style: AppTypography.headingLG.copyWith(
                         fontSize: 32,
                         fontWeight: FontWeight.w300,
-                        height: 1.05,
+                        height: 1.2,
                         color: AppColors.textPrimary,
                       ),
                     ),

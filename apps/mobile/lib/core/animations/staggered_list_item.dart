@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/motion.dart';
 import 'fade_slide_in.dart';
 
-/// Staggered list/row entrance for Profile, AI Advisor, and similar screens.
+/// Staggered list/row entrance for Profile and similar screens.
 class StaggeredListItem extends StatelessWidget {
   const StaggeredListItem({
     super.key,

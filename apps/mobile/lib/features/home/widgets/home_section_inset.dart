@@ -81,7 +81,7 @@ class HomeSectionHeader extends StatelessWidget {
                 title,
                 style: AppTypography.headingLG.copyWith(
                   fontSize: 29,
-                  height: 1.08,
+                  height: 1.2,
                 ),
               ),
             ],

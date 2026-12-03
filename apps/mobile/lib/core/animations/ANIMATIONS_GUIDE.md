@@ -158,29 +158,6 @@ KycVerifiedSeal(
 
 ---
 
-### 8. **aura_thinking_animation.dart**
-**Elegant flowing gold line (not bouncing dots)**
-
-**Use cases:**
-- Aura processing request
-- AI generating recommendations
-- Search loading
-
-```dart
-// Primary: Flowing line
-AuraThinkingAnimation(
-  width: 120,
-  height: 40,
-)
-
-// Alternative: Typing dots
-AuraTypingAnimation(
-  dotSize: 8,
-)
-```
-
----
-
 ### 9. **wishlist_heart_animation.dart**
 **Heart fills with molten gold effect**
 

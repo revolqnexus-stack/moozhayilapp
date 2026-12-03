@@ -1,7 +1,6 @@
 import { Queue, Worker, type ConnectionOptions } from "bullmq";
 import { loadEnv } from "../config/env";
 import { processNotification } from "./processors/notification.processor";
-import { processAuraInsight } from "./processors/aura_insight.processor";
 import {
   processContributionReminders,
   processScheduledNotifications,
@@ -16,7 +15,6 @@ import { refreshBalanceSnapshots } from "./processors/balance_snapshot.processor
 
 export const QUEUE_NAMES = {
   notifications: "notifications",
-  aura: "aura",
   operations: "operations",
 } as const;
 
@@ -25,8 +23,6 @@ export type NotificationJobName =
   | "contribution_reminders"
   | "scheduled"
   | "gold_rate_alerts";
-
-export type AuraJobName = "insight";
 
 export type OperationsJobName =
   | "autopay"
@@ -54,7 +50,6 @@ export function getQueueConnection(): ConnectionOptions | null {
 }
 
 let notificationsQueue: Queue | null | undefined;
-let auraQueue: Queue | null | undefined;
 let operationsQueue: Queue | null | undefined;
 
 export function getNotificationsQueue(): Queue | null {
@@ -74,25 +69,6 @@ export function getNotificationsQueue(): Queue | null {
 
   notificationsQueue = new Queue(QUEUE_NAMES.notifications, { connection });
   return notificationsQueue;
-}
-
-export function getAuraQueue(): Queue | null {
-  if (isTestEnv()) {
-    return null;
-  }
-
-  if (auraQueue !== undefined) {
-    return auraQueue;
-  }
-
-  const connection = getQueueConnection();
-  if (!connection) {
-    auraQueue = null;
-    return null;
-  }
-
-  auraQueue = new Queue(QUEUE_NAMES.aura, { connection });
-  return auraQueue;
 }
 
 export function getOperationsQueue(): Queue | null {
@@ -168,29 +144,6 @@ export async function enqueueNotificationSend(
       jobId: `notification:send:${notificationId}`,
       removeOnComplete: true,
       removeOnFail: 100,
-    },
-  );
-}
-
-export async function enqueueAuraInsight(userId: string): Promise<void> {
-  if (isTestEnv()) {
-    await processAuraInsight(userId);
-    return;
-  }
-
-  const queue = getAuraQueue();
-  if (!queue) {
-    await processAuraInsight(userId);
-    return;
-  }
-
-  await queue.add(
-    "insight",
-    { userId },
-    {
-      jobId: `aura:insight:${userId}`,
-      removeOnComplete: true,
-      removeOnFail: 50,
     },
   );
 }
@@ -315,16 +268,6 @@ export function startWorkers(): Worker[] {
     { connection },
   );
 
-  const auraWorker = new Worker(
-    QUEUE_NAMES.aura,
-    async (job) => {
-      if (job.name === "insight") {
-        await processAuraInsight(job.data.userId as string);
-      }
-    },
-    { connection },
-  );
-
   const operationsWorker = new Worker(
     QUEUE_NAMES.operations,
     async (job) => {
@@ -348,7 +291,7 @@ export function startWorkers(): Worker[] {
     { connection },
   );
 
-  for (const worker of [notificationWorker, auraWorker, operationsWorker]) {
+  for (const worker of [notificationWorker, operationsWorker]) {
     worker.on("failed", (job, error) => {
       console.error(
         `[worker] job ${job?.queueName}:${job?.id ?? "unknown"} failed:`,
@@ -357,14 +300,12 @@ export function startWorkers(): Worker[] {
     });
   }
 
-  return [notificationWorker, auraWorker, operationsWorker];
+  return [notificationWorker, operationsWorker];
 }
 
 export async function closeQueues(): Promise<void> {
   await notificationsQueue?.close();
-  await auraQueue?.close();
   await operationsQueue?.close();
   notificationsQueue = undefined;
-  auraQueue = undefined;
   operationsQueue = undefined;
 }

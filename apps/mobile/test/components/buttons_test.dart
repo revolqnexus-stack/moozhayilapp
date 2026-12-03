@@ -52,25 +52,42 @@ void main() {
       expect(tapped, isFalse);
     });
 
-    testWidgets('loading: shows CircularProgressIndicator', (tester) async {
+    testWidgets('loading: shows spinner AND keeps the label', (tester) async {
+      var tapped = false;
       await tester.pumpWidget(
-        wrap(PrimaryButton(label: 'Go', onTap: () {}, isLoading: true)),
+        wrap(
+          PrimaryButton(
+            label: 'Go',
+            onTap: () => tapped = true,
+            isLoading: true,
+          ),
+        ),
       );
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      // Label not visible while loading
-      expect(find.text('Go'), findsNothing);
+      expect(find.text('Go'), findsOneWidget);
+      await tester.tap(find.text('Go'), warnIfMissed: false);
+      expect(tapped, isFalse);
     });
 
-    testWidgets('disabled: uses disabled background color', (tester) async {
+    testWidgets('enabled: solid maroon fill', (tester) async {
       await tester.pumpWidget(
-        wrap(PrimaryButton(label: 'Go', onTap: () {}, isDisabled: true)),
+        wrap(PrimaryButton(label: 'Go', onTap: () {})),
       );
-      // Find the AnimatedContainer that wraps the button body
       final container = tester
           .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
           .first;
       final decoration = container.decoration as BoxDecoration;
-      expect(decoration.color, AppColors.disabledBg);
+      expect(decoration.color, AppColors.brandBurgundy);
+    });
+
+    testWidgets('disabled: dimmed to 40% opacity', (tester) async {
+      await tester.pumpWidget(
+        wrap(PrimaryButton(label: 'Go', onTap: () {}, isDisabled: true)),
+      );
+      final opacity = tester.widget<AnimatedOpacity>(
+        find.byType(AnimatedOpacity).first,
+      );
+      expect(opacity.opacity, 0.4);
     });
   });
 

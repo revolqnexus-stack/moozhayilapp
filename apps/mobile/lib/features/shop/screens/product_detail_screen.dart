@@ -149,7 +149,7 @@ class _ProductDetailBodyState extends ConsumerState<_ProductDetailBody> {
                   style: AppTypography.headingLG.copyWith(
                     fontSize: 28,
                     fontWeight: FontWeight.w400,
-                    height: 1.12,
+                    height: 1.2,
                     color: AppColors.textPrimary,
                   ),
                 ),

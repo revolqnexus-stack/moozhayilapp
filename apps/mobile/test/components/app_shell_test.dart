@@ -12,11 +12,9 @@ import 'package:moozhayil/core/models/gold_balance.dart';
 import 'package:moozhayil/features/goals/providers/goals_provider.dart';
 import 'package:moozhayil/features/orders/providers/orders_provider.dart';
 import 'package:moozhayil/features/orders/providers/payments_provider.dart';
-import 'package:moozhayil/core/models/aura_session.dart';
 import 'package:moozhayil/core/models/notification.dart';
 import 'package:moozhayil/core/models/referral.dart';
 import 'package:moozhayil/core/models/store_location.dart';
-import 'package:moozhayil/features/aura/providers/aura_provider.dart';
 import 'package:moozhayil/features/notifications/providers/notifications_provider.dart';
 import 'package:moozhayil/features/referrals/providers/referrals_provider.dart';
 import 'package:moozhayil/features/store/providers/stores_provider.dart';
@@ -124,13 +122,6 @@ void main() {
           goldRateAlertEnabled: false,
         ),
       ),
-      auraInsightProvider.overrideWith(
-        (ref) async => const AuraInsightResponse(
-          insightText: 'Explore Golden Wish to begin your jewellery journey.',
-          insightType: 'onboarding',
-          linkRoute: '/golden-wish',
-        ),
-      ),
       referralCodeProvider.overrideWith(
         (ref) async => const ReferralCodeResponse(
           referralCode: 'PRIYA2026',
@@ -165,14 +156,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }
 
-  Future<void> openDrawer(WidgetTester tester) async {
-    await tester.tap(find.bySemanticsLabel('Open navigation menu'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-  }
-
-  Future<void> navigateViaDrawer(WidgetTester tester, String label) async {
-    await openDrawer(tester);
+  Future<void> tapTab(WidgetTester tester, String label) async {
     await tester.tap(find.text(label).last);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
@@ -184,89 +168,48 @@ void main() {
       expect(find.byType(MaterialApp), findsOneWidget);
     });
 
-    testWidgets('drawer exposes primary navigation links', (tester) async {
+    testWidgets('bottom tab bar shows exactly four tabs', (tester) async {
       await pumpAppShell(tester);
-      await openDrawer(tester);
 
       expect(find.text('Home'), findsWidgets);
       expect(find.text('Shop'), findsWidgets);
       expect(find.text('Schemes'), findsWidgets);
-      expect(find.text('Dream Vault'), findsWidgets);
-      expect(find.text('My Gold'), findsWidgets);
-      expect(find.text('AI Advisor'), findsWidgets);
       expect(find.text('Profile'), findsWidgets);
+      expect(find.text('Advisor'), findsNothing);
+      expect(find.text('AI Advisor'), findsNothing);
     });
 
-    testWidgets('drawer navigates to Shop branch', (tester) async {
-      await pumpAppShell(tester);
-      await navigateViaDrawer(tester, 'Shop');
-
-      expect(find.text('Browse by occasion'), findsOneWidget);
-    });
-
-    testWidgets('drawer navigates to Schemes branch', (tester) async {
-      await pumpAppShell(tester);
-      await navigateViaDrawer(tester, 'Schemes');
-
-      expect(find.text('Moozhayil purchase plans'), findsOneWidget);
-    });
-
-    testWidgets('drawer navigates to advisor branch', (tester) async {
-      await pumpAppShell(tester);
-      await navigateViaDrawer(tester, 'AI Advisor');
-
-      expect(find.text('Help me choose a plan'), findsOneWidget);
-    });
-
-    testWidgets('bottom tab bar shows five primary tabs', (tester) async {
+    testWidgets('header has no hamburger menu', (tester) async {
       await pumpAppShell(tester);
 
-      expect(find.text('HOME'), findsOneWidget);
-      expect(find.text('SHOP'), findsOneWidget);
-      expect(find.text('SCHEMES'), findsWidgets);
-      expect(find.text('ADVISOR'), findsOneWidget);
-      expect(find.text('PROFILE'), findsOneWidget);
-      expect(find.text('WISHLIST'), findsNothing);
+      expect(find.bySemanticsLabel('Open navigation menu'), findsNothing);
+      expect(find.bySemanticsLabel('Search'), findsOneWidget);
+      expect(find.bySemanticsLabel('Wishlist'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bag'), findsOneWidget);
     });
 
     testWidgets('tapping Schemes tab navigates to Schemes branch', (
       tester,
     ) async {
       await pumpAppShell(tester);
-
-      await tester.tap(find.text('SCHEMES').last);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 2));
+      await tapTab(tester, 'Schemes');
 
       expect(find.text('Moozhayil purchase plans'), findsOneWidget);
     });
 
-    testWidgets('tapping AI tab navigates to advisor branch', (tester) async {
-      await pumpAppShell(tester);
-
-      await tester.tap(find.text('ADVISOR'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 2));
-
-      expect(find.text('Help me choose a plan'), findsOneWidget);
-    });
-
     testWidgets('tapping Shop tab navigates to Shop branch', (tester) async {
       await pumpAppShell(tester);
-
-      await tester.tap(find.text('SHOP'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 2));
+      await tapTab(tester, 'Shop');
 
       expect(find.text('Browse by occasion'), findsOneWidget);
     });
 
-    testWidgets('top bar Dream Vault icon opens Dream Vault screen', (
+    testWidgets('header wishlist icon opens Dream Vault screen', (
       tester,
     ) async {
       await pumpAppShell(tester);
 
-      await tester.tap(find.bySemanticsLabel('Dream Vault'));
+      await tester.tap(find.bySemanticsLabel('Wishlist'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
 
@@ -277,17 +220,7 @@ void main() {
       tester,
     ) async {
       await pumpAppShell(tester);
-
-      await tester.tap(find.text('PROFILE'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 2));
-
-      expect(find.text('Nikita Liby'), findsOneWidget);
-    });
-
-    testWidgets('drawer navigates to Profile branch', (tester) async {
-      await pumpAppShell(tester);
-      await navigateViaDrawer(tester, 'Profile');
+      await tapTab(tester, 'Profile');
 
       expect(find.text('Nikita Liby'), findsOneWidget);
     });

@@ -1,46 +1,40 @@
 import 'package:flutter/material.dart';
-import '../../../core/utils/customer_error_copy.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:go_router/go_router.dart';
-
-import '../../../components/icons/app_icons.dart';
-import '../../../core/animations/fade_slide_in.dart';
-import '../../../core/animations/staggered_list_item.dart';
-import '../../../core/constants/motion.dart';
-import '../../../components/editorial/editorial_panel.dart';
-
-import '../../../components/editorial/section_header.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../components/feedback/empty_state.dart';
-
 import '../../../components/feedback/error_state.dart';
-
-import '../../../components/feedback/loading_shimmer.dart';
-
+import '../../../components/feedback/skeletons.dart';
+import '../../../components/icons/app_icons.dart';
+import '../../../components/overlays/confirmation_bottom_sheet.dart';
+import '../../../components/surfaces/menu_group.dart';
 import '../../../core/constants/app_info.dart';
-
 import '../../../core/constants/colors.dart';
-
-import '../../../core/constants/customer_copy.dart';
-
 import '../../../core/constants/kyc_thresholds.dart';
-
+import '../../../core/constants/legal_urls.dart';
+import '../../../core/constants/radii.dart';
+import '../../../core/constants/showroom_contact.dart';
 import '../../../core/constants/spacing.dart';
-
 import '../../../core/constants/typography.dart';
-
 import '../../../core/models/kyc_status.dart';
-
+import '../../../core/models/user.dart';
 import '../../../core/routing/app_routes.dart';
-
+import '../../../core/utils/contact_launcher.dart';
+import '../../../core/utils/customer_error_copy.dart';
+import '../../../core/utils/phone_utils.dart';
 import '../../auth/providers/auth_provider.dart';
-
+import '../../vault/providers/vault_product_ids_display.dart';
 import '../providers/kyc_provider.dart';
-
 import '../providers/profile_provider.dart';
 
+/// Profile tab.
+///
+/// Renders immediately from the signed-in user held in auth state, then
+/// refreshes from /user/me in the background. KYC status only decorates the
+/// header chip, so a slow or failing /kyc/status can no longer blank the tab.
+/// A skeleton shows while the session itself is restoring, and an error state
+/// with Retry appears only when there is no user to show at all.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -48,433 +42,411 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
 
-    final profile = ref.watch(profileUserProvider);
-
-    final kyc = ref.watch(kycStatusProvider);
-
     return ColoredBox(
       color: AppColors.paper,
-
-      child: SafeArea(
-        child: auth.when(
-          data: (state) {
-            if (state.step != AuthFlowStep.signedIn) {
-              return EmptyState(
+      child: auth.when(
+        loading: () => const ProfileSkeleton(),
+        error: (error, _) => Center(
+          child: ErrorState(
+            headline: 'We couldn\u2019t load your profile',
+            body: CustomerErrorCopy.message(error),
+            onRetry: () => ref.invalidate(authControllerProvider),
+          ),
+        ),
+        data: (state) {
+          if (state.step != AuthFlowStep.signedIn) {
+            return Center(
+              child: EmptyState(
                 icon: AppIcons.person,
-
                 headline: 'Your profile',
-
-                body:
-                    'Sign in to manage verification, addresses, and account details.',
-
+                body: 'Sign in to see your orders, addresses and schemes.',
                 ctaLabel: 'Sign in',
-
                 onCtaTap: () => context.push(
                   Uri(
                     path: AppRoutes.auth,
-
                     queryParameters: {'from': AppRoutes.profile},
                   ).toString(),
                 ),
-              );
-            }
+              ),
+            );
+          }
+          return _ProfileBody(sessionUser: state.user);
+        },
+      ),
+    );
+  }
+}
 
-            return profile.when(
-              data: (user) {
-                return kyc.when(
-                  data: (kycStatus) => RefreshIndicator(
-                    onRefresh: () async {
-                      ref.invalidate(profileUserProvider);
-                      ref.invalidate(kycStatusProvider);
-                      await ref.read(profileUserProvider.future);
+class _ProfileBody extends ConsumerWidget {
+  const _ProfileBody({required this.sessionUser});
+
+  final User? sessionUser;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileUserProvider);
+    final kyc = ref.watch(kycStatusProvider);
+    final wishlistCount = ref.watch(displayVaultProductIdsProvider).length;
+
+    final user = profile.value ?? sessionUser;
+    if (user == null) {
+      return profile.when(
+        data: (_) => const ProfileSkeleton(),
+        loading: () => const ProfileSkeleton(),
+        error: (error, _) => Center(
+          child: ErrorState(
+            headline: 'We couldn\u2019t load your profile',
+            body: CustomerErrorCopy.message(error),
+            onRetry: () => ref.invalidate(profileUserProvider),
+          ),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      color: AppColors.brandBurgundy,
+      onRefresh: () async {
+        ref.invalidate(profileUserProvider);
+        ref.invalidate(kycStatusProvider);
+        await ref.read(profileUserProvider.future).catchError((_) => user);
+      },
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.xl,
+        ),
+        children: [
+          _ProfileHeaderCard(
+            user: user,
+            kyc: kyc,
+            onKycTap: () => context.push(AppRoutes.profileKyc),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          MenuGroup(
+            children: [
+              MenuRow(
+                icon: AppIcons.orders,
+                title: 'My Orders',
+                subtitle: 'Track, return or exchange',
+                onTap: () => context.push(AppRoutes.orders),
+              ),
+              MenuRow(
+                icon: AppIcons.addresses,
+                title: 'Saved Addresses',
+                subtitle: 'Delivery addresses',
+                onTap: () => context.push(AppRoutes.profileAddresses),
+              ),
+              MenuRow(
+                icon: AppIcons.myPlans,
+                title: 'My Schemes',
+                subtitle: 'Savings plans and instalments',
+                onTap: () => context.push(AppRoutes.myPlans),
+              ),
+              MenuRow(
+                icon: AppIcons.heart,
+                title: 'Wishlist',
+                subtitle: wishlistCount == 0
+                    ? 'Pieces you save appear here'
+                    : '$wishlistCount saved',
+                onTap: () => context.push(AppRoutes.dreamVault),
+              ),
+              MenuRow(
+                icon: AppIcons.store,
+                title: 'Store Locator',
+                subtitle: 'Showrooms, hours and directions',
+                onTap: () => context.push(AppRoutes.storeLocator),
+              ),
+              MenuRow(
+                icon: AppIcons.help,
+                title: 'Help & Support',
+                subtitle: 'Call or WhatsApp our team',
+                onTap: () => _showHelp(context),
+              ),
+              MenuRow(
+                icon: AppIcons.terms,
+                title: 'Terms & Privacy',
+                onTap: () => _showLegal(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          MenuGroup(
+            title: 'Account',
+            children: [
+              MenuRow(
+                icon: AppIcons.myGold,
+                title: 'My Gold',
+                subtitle: 'Gold accumulated from your schemes',
+                onTap: () => context.push(AppRoutes.myGold),
+              ),
+              MenuRow(
+                icon: AppIcons.notifications,
+                title: 'Notifications',
+                onTap: () => context.push(AppRoutes.notifications),
+              ),
+              MenuRow(
+                icon: AppIcons.paymentMethods,
+                title: 'Payment Methods',
+                onTap: () => context.push(AppRoutes.profilePaymentMethods),
+              ),
+              MenuRow(
+                icon: AppIcons.referrals,
+                title: 'Refer a friend',
+                onTap: () => context.push(AppRoutes.referrals),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          MenuGroup(
+            children: [
+              MenuRow(
+                icon: AppIcons.logout,
+                title: 'Log out',
+                destructive: true,
+                onTap: () => _confirmLogout(context, ref),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Version ${AppInfo.version} (${AppInfo.buildNumber})',
+            style: AppTypography.uiCaption,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    await showConfirmationSheet(
+      context: context,
+      title: 'Log out?',
+      body: 'You can sign in again any time with your mobile number.',
+      confirmLabel: 'Log out',
+      cancelLabel: 'Stay signed in',
+      isDestructive: true,
+      onConfirm: () => ref.read(authControllerProvider.notifier).logout(),
+    );
+  }
+
+  void _showHelp(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Help & Support', style: AppTypography.headingMD),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                '${ShowroomContact.hoursLine} \u00b7 ${ShowroomContact.cityLine}',
+                style: AppTypography.uiBodySM,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              MenuGroup(
+                children: [
+                  MenuRow(
+                    icon: AppIcons.phone,
+                    title: 'Call us',
+                    subtitle: ShowroomContact.phoneDisplay,
+                    onTap: () async {
+                      final ok = await ContactLauncher.callShowroom();
+                      if (!ok && sheetContext.mounted) {
+                        ContactLauncher.showLaunchError(sheetContext);
+                      }
                     },
-                    child: ListView(
-                      padding: EdgeInsets.zero,
+                  ),
+                  MenuRow(
+                    icon: AppIcons.help,
+                    title: 'WhatsApp',
+                    subtitle: 'Usually replies within an hour',
+                    onTap: () async {
+                      final ok = await ContactLauncher.openWhatsApp(
+                        message: 'Hello Moozhayil, I need help with ',
+                      );
+                      if (!ok && sheetContext.mounted) {
+                        ContactLauncher.showLaunchError(sheetContext);
+                      }
+                    },
+                  ),
+                  MenuRow(
+                    icon: AppIcons.store,
+                    title: 'Visit a showroom',
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push(AppRoutes.storeLocator);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showLegal(BuildContext context) {
+    Future<void> open(String url) =>
+        launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: MenuGroup(
+            children: [
+              MenuRow(
+                icon: AppIcons.terms,
+                title: 'Terms of Service',
+                onTap: () => open(LegalUrls.terms),
+              ),
+              MenuRow(
+                icon: AppIcons.shield,
+                title: 'Privacy Policy',
+                onTap: () => open(LegalUrls.privacy),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileHeaderCard extends StatelessWidget {
+  const _ProfileHeaderCard({
+    required this.user,
+    required this.kyc,
+    required this.onKycTap,
+  });
+
+  final User user;
+  final AsyncValue<KycStatusResponse> kyc;
+  final VoidCallback onKycTap;
+
+  String get _initials {
+    final name = user.name?.trim() ?? '';
+    if (name.isEmpty) return 'M';
+    final parts = name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = kyc.value?.kycStatus ?? user.kycStatus;
+    final verified = isKycVerified(status);
+    final chipLabel = switch (status) {
+      _ when verified => 'KYC verified',
+      'in_review' || 'in_progress' => 'KYC in review',
+      'rejected' => 'KYC needs attention',
+      _ => 'Complete KYC',
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.bgWhite,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A1F1A17),
+            blurRadius: 12,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.brandBurgundy,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              _initials,
+              style: AppTypography.headingMD.copyWith(color: AppColors.cream),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  (user.name?.trim().isNotEmpty ?? false)
+                      ? user.name!.trim()
+                      : 'Moozhayil member',
+                  style: AppTypography.headingMD,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  displayIndianPhone(user.phone),
+                  style: AppTypography.uiBodyMD,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                GestureDetector(
+                  onTap: onKycTap,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: verified
+                          ? AppColors.successSurface
+                          : AppColors.warningSurface,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        FadeSlideIn(
-                          duration: AppMotion.slow,
-                          child: _ProfileHeader(
-                            name: user.name ?? 'Member',
-                            phone: user.phone,
-                            kycLabel: _kycSubtitle(kycStatus),
-                            isVerified: isKycVerified(kycStatus.kycStatus),
-                          ),
+                        Icon(
+                          verified ? AppIcons.shield : AppIcons.info,
+                          size: 14,
+                          color: verified
+                              ? AppColors.success
+                              : AppColors.warning,
                         ),
-
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.xl,
-                            AppSpacing.lg,
-                            AppSpacing.x3l + 56,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _ProfileSection(
-                                title: 'Gold & plans',
-                                subtitle: 'Savings and enrollments',
-                                startIndex: 0,
-                                children: [
-                                  EditorialListTile(
-                                    icon: AppIcons.myGold,
-                                    title: 'My Gold',
-                                    subtitle: 'View your accumulated gold',
-                                    onTap: () => context.push(AppRoutes.myGold),
-                                  ),
-                                  EditorialListTile(
-                                    icon: AppIcons.myPlans,
-                                    title: 'My Plans',
-                                    subtitle: 'Moozhayil scheme enrollments',
-                                    onTap: () =>
-                                        context.push(AppRoutes.myPlans),
-                                  ),
-                                ],
-                              ),
-                              _ProfileSection(
-                                title: 'Shopping',
-                                subtitle: 'Purchases and saved pieces',
-                                startIndex: 2,
-                                children: [
-                                  EditorialListTile(
-                                    icon: AppIcons.orders,
-                                    title: 'Orders',
-                                    subtitle: 'Track your purchases',
-                                    onTap: () => context.push(AppRoutes.orders),
-                                  ),
-                                  EditorialListTile(
-                                    icon: AppIcons.dreamVault,
-                                    title: 'Dream Vault',
-                                    subtitle: 'Saved pieces you love',
-                                    onTap: () =>
-                                        context.push(AppRoutes.dreamVault),
-                                  ),
-                                ],
-                              ),
-                              _ProfileSection(
-                                title: 'Account',
-                                subtitle: 'Settings and verification',
-                                startIndex: 4,
-                                children: [
-                                  EditorialListTile(
-                                    icon: AppIcons.addresses,
-                                    title: 'Addresses',
-                                    subtitle: 'Delivery addresses',
-                                    onTap: () => context.push(
-                                      AppRoutes.profileAddresses,
-                                    ),
-                                  ),
-                                  EditorialListTile(
-                                    icon: AppIcons.paymentMethods,
-                                    title: 'Payment Methods',
-                                    subtitle: 'UPI and saved methods',
-                                    onTap: () => context.push(
-                                      AppRoutes.profilePaymentMethods,
-                                    ),
-                                  ),
-                                  EditorialListTile(
-                                    icon: AppIcons.notifications,
-                                    title: 'Notifications',
-                                    subtitle: 'Updates and milestones',
-                                    onTap: () =>
-                                        context.push(AppRoutes.notifications),
-                                  ),
-                                  EditorialListTile(
-                                    icon: AppIcons.referrals,
-                                    title: 'Referrals',
-                                    subtitle:
-                                        'Invite someone into the Moozhayil family',
-                                    onTap: () =>
-                                        context.push(AppRoutes.referrals),
-                                  ),
-                                  EditorialListTile(
-                                    icon: AppIcons.kyc,
-                                    title: user.kycDisplay ?? 'Complete KYC',
-                                    subtitle: _kycSubtitle(kycStatus),
-                                    onTap: () =>
-                                        context.push(AppRoutes.profileKyc),
-                                  ),
-                                ],
-                              ),
-                              _ProfileSection(
-                                title: 'Support',
-                                subtitle: 'Visit us or get in touch',
-                                startIndex: 9,
-                                children: [
-                                  EditorialListTile(
-                                    icon: AppIcons.help,
-                                    title: 'Help & Contact',
-                                    subtitle: 'Call, WhatsApp, or visit Pala',
-                                    onTap: () =>
-                                        context.push(AppRoutes.storeLocator),
-                                  ),
-                                ],
-                              ),
-
-                              if (kycStatus.kycStatus == 'rejected' &&
-                                  kycStatus.rejectionReason != null) ...[
-                                const SizedBox(height: AppSpacing.md),
-
-                                EditorialPanel(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-
-                                    children: [
-                                      Text(
-                                        'Verification note',
-
-                                        style: AppTypography.uiBodyMD.copyWith(
-                                          fontWeight: FontWeight.w500,
-
-                                          color: AppColors.textPrimary,
-                                        ),
-                                      ),
-
-                                      const SizedBox(height: AppSpacing.xs),
-
-                                      Text(
-                                        kycStatus.rejectionReason!,
-
-                                        style: AppTypography.uiBodySM.copyWith(
-                                          color: AppColors.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-
-                              const SizedBox(height: AppSpacing.xl),
-
-                              Text(
-                                'App ${AppInfo.version} (${AppInfo.buildNumber})',
-
-                                style: AppTypography.uiCaption.copyWith(
-                                  color: AppColors.textMuted,
-                                ),
-
-                                textAlign: TextAlign.center,
-                              ),
-
-                              const SizedBox(height: AppSpacing.lg),
-
-                              EditorialPrimaryCta(
-                                label: 'Sign out',
-
-                                onTap: () => ref
-                                    .read(authControllerProvider.notifier)
-                                    .logout(),
-                              ),
-                            ],
+                        const SizedBox(width: AppSpacing.xxs),
+                        Text(
+                          chipLabel,
+                          style: AppTypography.uiLabel.copyWith(
+                            color: verified
+                                ? AppColors.success
+                                : AppColors.warning,
                           ),
                         ),
                       ],
                     ),
                   ),
-
-                  loading: () => const Center(
-                    child: LoadingShimmer(
-                      width: double.infinity,
-
-                      height: AppSpacing.x3l,
-                    ),
-                  ),
-
-                  error: (error, _) => ErrorState(
-                    body: CustomerErrorCopy.message(error),
-
-                    onRetry: () => ref.invalidate(kycStatusProvider),
-                  ),
-                );
-              },
-
-              loading: () => const Center(
-                child: LoadingShimmer(
-                  width: double.infinity,
-
-                  height: AppSpacing.x3l,
                 ),
-              ),
-
-              error: (error, _) => ErrorState(
-                body: CustomerErrorCopy.message(error),
-
-                onRetry: () => ref.invalidate(profileUserProvider),
-              ),
-            );
-          },
-
-          loading: () => const Center(
-            child: LoadingShimmer(
-              width: double.infinity,
-
-              height: AppSpacing.x3l,
-            ),
-          ),
-
-          error: (error, _) =>
-              ErrorState(body: CustomerErrorCopy.message(error)),
-        ),
-      ),
-    );
-  }
-
-  String _kycSubtitle(KycStatusResponse kyc) {
-    if (isKycVerified(kyc.kycStatus)) {
-      return 'Verified member';
-    }
-
-    if (kyc.kycStatus == 'in_review') {
-      return 'Review in progress';
-    }
-
-    if (kyc.kycStatus == 'rejected') {
-      return kyc.resubmissionAllowedAt == null
-          ? 'Ready to resubmit'
-          : '${KycThresholds.resubmissionCooldownHours}h cooldown active';
-    }
-
-    return CustomerCopy.kycUnlockSchemes;
-  }
-}
-
-class _ProfileSection extends StatelessWidget {
-  const _ProfileSection({
-    required this.title,
-
-    required this.subtitle,
-
-    required this.startIndex,
-
-    required this.children,
-  });
-
-  final String title;
-
-  final String subtitle;
-
-  final int startIndex;
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-
-      children: [
-        SectionHeader(eyebrow: title, title: subtitle),
-
-        const SizedBox(height: AppSpacing.md),
-
-        for (var i = 0; i < children.length; i++) ...[
-          StaggeredListItem(index: startIndex + i, child: children[i]),
-
-          if (i < children.length - 1) const SizedBox(height: AppSpacing.sm),
-        ],
-
-        const SizedBox(height: AppSpacing.xl),
-      ],
-    );
-  }
-}
-
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({
-    required this.name,
-
-    required this.phone,
-
-    required this.kycLabel,
-
-    required this.isVerified,
-  });
-
-  final String name;
-
-  final String phone;
-
-  final String kycLabel;
-
-  final bool isVerified;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-
-        AppSpacing.xl,
-
-        AppSpacing.lg,
-
-        AppSpacing.lg,
-      ),
-
-      decoration: const BoxDecoration(
-        color: AppColors.burgundyDeep,
-
-        border: Border(
-          bottom: BorderSide(color: AppColors.borderGold, width: 0.5),
-        ),
-      ),
-
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-
-        children: [
-          Text(
-            name,
-
-            style: AppTypography.screenTitle.copyWith(
-              fontSize: 28,
-
-              color: AppColors.cream,
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.xxs),
-
-          Text(
-            phone,
-
-            style: AppTypography.uiBodySM.copyWith(
-              color: AppColors.cream.withValues(alpha: 0.72),
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.md),
-
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-
-              vertical: 6,
-            ),
-
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: isVerified
-                    ? AppColors.gold.withValues(alpha: 0.6)
-                    : AppColors.cream.withValues(alpha: 0.35),
-              ),
-            ),
-
-            child: Text(
-              kycLabel.toUpperCase(),
-
-              style: AppTypography.uiMicro.copyWith(
-                color: isVerified ? AppColors.goldLight : AppColors.cream,
-
-                letterSpacing: 9 * 0.12,
-              ),
-
-              maxLines: 1,
-
-              overflow: TextOverflow.ellipsis,
+              ],
             ),
           ),
         ],

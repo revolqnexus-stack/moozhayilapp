@@ -117,7 +117,12 @@ class _CartPriceLockBannerState extends ConsumerState<CartPriceLockBanner> {
     return PriceValidityBanner(
       guard: guard,
       isRefreshing: _isRefreshing,
-      onRefresh: () => _syncQuote(forceRefresh: true),
+      onRefresh: () async {
+        // Re-lock at today's rate, then reload the bag so every line and the
+        // total show the repriced amounts.
+        await _syncQuote(forceRefresh: true);
+        ref.invalidate(cartSummaryProvider);
+      },
     );
   }
 }

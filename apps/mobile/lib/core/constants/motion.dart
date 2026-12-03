@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 abstract final class AppMotion {
   // ── Durations ─────────────────────────────────────────────────────────────
   static const Duration instant = Duration(milliseconds: 80);
-  static const Duration fast = Duration(milliseconds: 140);
+  static const Duration fast = Duration(milliseconds: 200);
   static const Duration normal = Duration(milliseconds: 220);
-  static const Duration slow = Duration(milliseconds: 380);
+  static const Duration slow = Duration(milliseconds: 300);
   static const Duration cinematic = Duration(milliseconds: 700);
   static const Duration hero = Duration(milliseconds: 1000);
 
@@ -42,7 +42,7 @@ abstract final class AppMotion {
   static const Duration buttonPress = Duration(milliseconds: 80);
 
   /// Button fill/border colour change between enabled, pressed and loading.
-  static const Duration buttonStateChange = Duration(milliseconds: 150);
+  static const Duration buttonStateChange = Duration(milliseconds: 200);
 
   /// Product card fade-up entrance in grids.
   static const Duration cardReveal = Duration(milliseconds: 200);
@@ -90,9 +90,6 @@ abstract final class AppMotion {
 
   /// One rotation of the payment processing ring.
   static const Duration paymentProcessingCycle = Duration(milliseconds: 1500);
-
-  /// One cycle of the Aura thinking line.
-  static const Duration auraThinking = Duration(milliseconds: 1200);
 
   /// Gold rate digit roll.
   static const Duration rateRoll = Duration(milliseconds: 300);

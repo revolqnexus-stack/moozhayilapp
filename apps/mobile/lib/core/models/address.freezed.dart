@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserAddress {
 
- String get id; String? get label;@JsonKey(name: 'full_name') String get fullName; String get phone; String get line1; String? get line2; String get city; String get state; String get pincode;@JsonKey(name: 'is_default') bool get isDefault;
+ String get id; String? get label;@JsonKey(name: 'full_name') String get fullName; String get phone; String get line1; String? get line2; String? get landmark; String get city; String? get district; String get state; String get pincode;@JsonKey(name: 'address_type') String? get addressType;@JsonKey(name: 'is_default') bool get isDefault;
 /// Create a copy of UserAddress
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UserAddressCopyWith<UserAddress> get copyWith => _$UserAddressCopyWithImpl<User
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserAddress&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.line1, line1) || other.line1 == line1)&&(identical(other.line2, line2) || other.line2 == line2)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.pincode, pincode) || other.pincode == pincode)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserAddress&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.line1, line1) || other.line1 == line1)&&(identical(other.line2, line2) || other.line2 == line2)&&(identical(other.landmark, landmark) || other.landmark == landmark)&&(identical(other.city, city) || other.city == city)&&(identical(other.district, district) || other.district == district)&&(identical(other.state, state) || other.state == state)&&(identical(other.pincode, pincode) || other.pincode == pincode)&&(identical(other.addressType, addressType) || other.addressType == addressType)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,label,fullName,phone,line1,line2,city,state,pincode,isDefault);
+int get hashCode => Object.hash(runtimeType,id,label,fullName,phone,line1,line2,landmark,city,district,state,pincode,addressType,isDefault);
 
 @override
 String toString() {
-  return 'UserAddress(id: $id, label: $label, fullName: $fullName, phone: $phone, line1: $line1, line2: $line2, city: $city, state: $state, pincode: $pincode, isDefault: $isDefault)';
+  return 'UserAddress(id: $id, label: $label, fullName: $fullName, phone: $phone, line1: $line1, line2: $line2, landmark: $landmark, city: $city, district: $district, state: $state, pincode: $pincode, addressType: $addressType, isDefault: $isDefault)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UserAddressCopyWith<$Res>  {
   factory $UserAddressCopyWith(UserAddress value, $Res Function(UserAddress) _then) = _$UserAddressCopyWithImpl;
 @useResult
 $Res call({
- String id, String? label,@JsonKey(name: 'full_name') String fullName, String phone, String line1, String? line2, String city, String state, String pincode,@JsonKey(name: 'is_default') bool isDefault
+ String id, String? label,@JsonKey(name: 'full_name') String fullName, String phone, String line1, String? line2, String? landmark, String city, String? district, String state, String pincode,@JsonKey(name: 'address_type') String? addressType,@JsonKey(name: 'is_default') bool isDefault
 });
 
 
@@ -65,7 +65,7 @@ class _$UserAddressCopyWithImpl<$Res>
 
 /// Create a copy of UserAddress
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = freezed,Object? fullName = null,Object? phone = null,Object? line1 = null,Object? line2 = freezed,Object? city = null,Object? state = null,Object? pincode = null,Object? isDefault = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = freezed,Object? fullName = null,Object? phone = null,Object? line1 = null,Object? line2 = freezed,Object? landmark = freezed,Object? city = null,Object? district = freezed,Object? state = null,Object? pincode = null,Object? addressType = freezed,Object? isDefault = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: freezed == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -73,10 +73,13 @@ as String?,fullName: null == fullName ? _self.fullName : fullName // ignore: cas
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,line1: null == line1 ? _self.line1 : line1 // ignore: cast_nullable_to_non_nullable
 as String,line2: freezed == line2 ? _self.line2 : line2 // ignore: cast_nullable_to_non_nullable
+as String?,landmark: freezed == landmark ? _self.landmark : landmark // ignore: cast_nullable_to_non_nullable
 as String?,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
-as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,district: freezed == district ? _self.district : district // ignore: cast_nullable_to_non_nullable
+as String?,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as String,pincode: null == pincode ? _self.pincode : pincode // ignore: cast_nullable_to_non_nullable
-as String,isDefault: null == isDefault ? _self.isDefault : isDefault // ignore: cast_nullable_to_non_nullable
+as String,addressType: freezed == addressType ? _self.addressType : addressType // ignore: cast_nullable_to_non_nullable
+as String?,isDefault: null == isDefault ? _self.isDefault : isDefault // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -162,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? label, @JsonKey(name: 'full_name')  String fullName,  String phone,  String line1,  String? line2,  String city,  String state,  String pincode, @JsonKey(name: 'is_default')  bool isDefault)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? label, @JsonKey(name: 'full_name')  String fullName,  String phone,  String line1,  String? line2,  String? landmark,  String city,  String? district,  String state,  String pincode, @JsonKey(name: 'address_type')  String? addressType, @JsonKey(name: 'is_default')  bool isDefault)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserAddress() when $default != null:
-return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_that.line2,_that.city,_that.state,_that.pincode,_that.isDefault);case _:
+return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_that.line2,_that.landmark,_that.city,_that.district,_that.state,_that.pincode,_that.addressType,_that.isDefault);case _:
   return orElse();
 
 }
@@ -183,10 +186,10 @@ return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? label, @JsonKey(name: 'full_name')  String fullName,  String phone,  String line1,  String? line2,  String city,  String state,  String pincode, @JsonKey(name: 'is_default')  bool isDefault)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? label, @JsonKey(name: 'full_name')  String fullName,  String phone,  String line1,  String? line2,  String? landmark,  String city,  String? district,  String state,  String pincode, @JsonKey(name: 'address_type')  String? addressType, @JsonKey(name: 'is_default')  bool isDefault)  $default,) {final _that = this;
 switch (_that) {
 case _UserAddress():
-return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_that.line2,_that.city,_that.state,_that.pincode,_that.isDefault);case _:
+return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_that.line2,_that.landmark,_that.city,_that.district,_that.state,_that.pincode,_that.addressType,_that.isDefault);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +206,10 @@ return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? label, @JsonKey(name: 'full_name')  String fullName,  String phone,  String line1,  String? line2,  String city,  String state,  String pincode, @JsonKey(name: 'is_default')  bool isDefault)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? label, @JsonKey(name: 'full_name')  String fullName,  String phone,  String line1,  String? line2,  String? landmark,  String city,  String? district,  String state,  String pincode, @JsonKey(name: 'address_type')  String? addressType, @JsonKey(name: 'is_default')  bool isDefault)?  $default,) {final _that = this;
 switch (_that) {
 case _UserAddress() when $default != null:
-return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_that.line2,_that.city,_that.state,_that.pincode,_that.isDefault);case _:
+return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_that.line2,_that.landmark,_that.city,_that.district,_that.state,_that.pincode,_that.addressType,_that.isDefault);case _:
   return null;
 
 }
@@ -218,7 +221,7 @@ return $default(_that.id,_that.label,_that.fullName,_that.phone,_that.line1,_tha
 @JsonSerializable()
 
 class _UserAddress implements UserAddress {
-  const _UserAddress({required this.id, this.label, @JsonKey(name: 'full_name') required this.fullName, required this.phone, required this.line1, this.line2, required this.city, required this.state, required this.pincode, @JsonKey(name: 'is_default') this.isDefault = false});
+  const _UserAddress({required this.id, this.label, @JsonKey(name: 'full_name') required this.fullName, required this.phone, required this.line1, this.line2, this.landmark, required this.city, this.district, required this.state, required this.pincode, @JsonKey(name: 'address_type') this.addressType, @JsonKey(name: 'is_default') this.isDefault = false});
   factory _UserAddress.fromJson(Map<String, dynamic> json) => _$UserAddressFromJson(json);
 
 @override final  String id;
@@ -227,9 +230,12 @@ class _UserAddress implements UserAddress {
 @override final  String phone;
 @override final  String line1;
 @override final  String? line2;
+@override final  String? landmark;
 @override final  String city;
+@override final  String? district;
 @override final  String state;
 @override final  String pincode;
+@override@JsonKey(name: 'address_type') final  String? addressType;
 @override@JsonKey(name: 'is_default') final  bool isDefault;
 
 /// Create a copy of UserAddress
@@ -245,16 +251,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserAddress&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.line1, line1) || other.line1 == line1)&&(identical(other.line2, line2) || other.line2 == line2)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.pincode, pincode) || other.pincode == pincode)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserAddress&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.line1, line1) || other.line1 == line1)&&(identical(other.line2, line2) || other.line2 == line2)&&(identical(other.landmark, landmark) || other.landmark == landmark)&&(identical(other.city, city) || other.city == city)&&(identical(other.district, district) || other.district == district)&&(identical(other.state, state) || other.state == state)&&(identical(other.pincode, pincode) || other.pincode == pincode)&&(identical(other.addressType, addressType) || other.addressType == addressType)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,label,fullName,phone,line1,line2,city,state,pincode,isDefault);
+int get hashCode => Object.hash(runtimeType,id,label,fullName,phone,line1,line2,landmark,city,district,state,pincode,addressType,isDefault);
 
 @override
 String toString() {
-  return 'UserAddress(id: $id, label: $label, fullName: $fullName, phone: $phone, line1: $line1, line2: $line2, city: $city, state: $state, pincode: $pincode, isDefault: $isDefault)';
+  return 'UserAddress(id: $id, label: $label, fullName: $fullName, phone: $phone, line1: $line1, line2: $line2, landmark: $landmark, city: $city, district: $district, state: $state, pincode: $pincode, addressType: $addressType, isDefault: $isDefault)';
 }
 
 
@@ -265,7 +271,7 @@ abstract mixin class _$UserAddressCopyWith<$Res> implements $UserAddressCopyWith
   factory _$UserAddressCopyWith(_UserAddress value, $Res Function(_UserAddress) _then) = __$UserAddressCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? label,@JsonKey(name: 'full_name') String fullName, String phone, String line1, String? line2, String city, String state, String pincode,@JsonKey(name: 'is_default') bool isDefault
+ String id, String? label,@JsonKey(name: 'full_name') String fullName, String phone, String line1, String? line2, String? landmark, String city, String? district, String state, String pincode,@JsonKey(name: 'address_type') String? addressType,@JsonKey(name: 'is_default') bool isDefault
 });
 
 
@@ -282,7 +288,7 @@ class __$UserAddressCopyWithImpl<$Res>
 
 /// Create a copy of UserAddress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = freezed,Object? fullName = null,Object? phone = null,Object? line1 = null,Object? line2 = freezed,Object? city = null,Object? state = null,Object? pincode = null,Object? isDefault = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = freezed,Object? fullName = null,Object? phone = null,Object? line1 = null,Object? line2 = freezed,Object? landmark = freezed,Object? city = null,Object? district = freezed,Object? state = null,Object? pincode = null,Object? addressType = freezed,Object? isDefault = null,}) {
   return _then(_UserAddress(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: freezed == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -290,10 +296,13 @@ as String?,fullName: null == fullName ? _self.fullName : fullName // ignore: cas
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,line1: null == line1 ? _self.line1 : line1 // ignore: cast_nullable_to_non_nullable
 as String,line2: freezed == line2 ? _self.line2 : line2 // ignore: cast_nullable_to_non_nullable
+as String?,landmark: freezed == landmark ? _self.landmark : landmark // ignore: cast_nullable_to_non_nullable
 as String?,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
-as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,district: freezed == district ? _self.district : district // ignore: cast_nullable_to_non_nullable
+as String?,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as String,pincode: null == pincode ? _self.pincode : pincode // ignore: cast_nullable_to_non_nullable
-as String,isDefault: null == isDefault ? _self.isDefault : isDefault // ignore: cast_nullable_to_non_nullable
+as String,addressType: freezed == addressType ? _self.addressType : addressType // ignore: cast_nullable_to_non_nullable
+as String?,isDefault: null == isDefault ? _self.isDefault : isDefault // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

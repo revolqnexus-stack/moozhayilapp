@@ -5,7 +5,7 @@ import 'sample_imagery.dart';
 abstract final class SampleBanners {
   static CmsBanner get hero => CmsBanner(
     id: 'sample-hero',
-    title: 'Elegance\nmeets mastery',
+    title: 'Kerala gold,\ncrafted in Pala',
     imageUrl: SampleImagery.hero(width: 1600),
     ctaLabel: 'Explore the collection',
     ctaRoute: '/shop',

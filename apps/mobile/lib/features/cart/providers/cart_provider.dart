@@ -70,6 +70,18 @@ class CartRepository {
     }
   }
 
+  Future<CartSummary> updateQuantity(String productId, int quantity) async {
+    try {
+      final response = await _apiService.client.patch<Map<String, dynamic>>(
+        '/cart/items/$productId',
+        data: {'quantity': quantity},
+      );
+      return _parseSummary(response.data!);
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
   Future<CartSummary> removeItem(String productId) async {
     try {
       final response = await _apiService.client.delete<Map<String, dynamic>>(
@@ -127,6 +139,16 @@ class CartActions extends _$CartActions {
 
   Future<CartSummary> addProduct(String productId) async {
     final summary = await ref.read(cartRepositoryProvider).addItem(productId);
+    ref.read(cartCountOverrideProvider.notifier).setCount(summary.itemCount);
+    ref.read(cartSummaryOverrideProvider.notifier).setSummary(summary);
+    ref.invalidate(cartSummaryProvider);
+    return summary;
+  }
+
+  Future<CartSummary> setQuantity(String productId, int quantity) async {
+    final summary = await ref
+        .read(cartRepositoryProvider)
+        .updateQuantity(productId, quantity);
     ref.read(cartCountOverrideProvider.notifier).setCount(summary.itemCount);
     ref.read(cartSummaryOverrideProvider.notifier).setSummary(summary);
     ref.invalidate(cartSummaryProvider);

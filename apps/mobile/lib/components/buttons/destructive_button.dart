@@ -1,66 +1,52 @@
 import 'package:flutter/material.dart';
-import '../../core/constants/motion.dart';
-import '../../core/constants/colors.dart';
-import '../../core/constants/radii.dart';
-import '../../core/constants/spacing.dart';
-import '../../core/constants/typography.dart';
 
-/// Destructive (outlined danger) button.
-/// Source: 02-design-system.md § Button System — Destructive Button
-///
-/// Same structure as [SecondaryButton] but uses [AppColors.blushClay]
-/// for border and text. Used for "Sign Out", "Remove from Vault", etc.
-/// Deliberately uses blush clay (not alarming red) to stay calm and premium.
-class DestructiveButton extends StatefulWidget {
+import '../../core/constants/colors.dart';
+import '../../core/constants/typography.dart';
+import 'primary_button.dart';
+
+/// Destructive (outlined) button — 1px red outline, red label.
+class DestructiveButton extends StatelessWidget {
   const DestructiveButton({
     super.key,
     required this.label,
     required this.onTap,
+    this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onTap;
-
-  @override
-  State<DestructiveButton> createState() => _DestructiveButtonState();
-}
-
-class _DestructiveButtonState extends State<DestructiveButton> {
-  bool _pressed = false;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: AnimatedContainer(
-        duration: AppMotion.buttonStateChange,
-        height: 48,
-        decoration: BoxDecoration(
-          color: _pressed ? AppColors.errorFill : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          border: Border.all(color: AppColors.blushClay, width: 1.5),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: widget.onTap,
-            onTapDown: (_) => setState(() => _pressed = true),
-            onTapUp: (_) => setState(() => _pressed = false),
-            onTapCancel: () => setState(() => _pressed = false),
-            borderRadius: BorderRadius.circular(AppRadius.button),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: Center(
-                child: Text(
-                  widget.label,
-                  style: AppTypography.buttonLabel.copyWith(
-                    color: AppColors.blushClay,
-                  ),
-                ),
+    return AppButtonBody(
+      onTap: isLoading ? null : onTap,
+      busy: isLoading,
+      semanticLabel: label,
+      background: Colors.transparent,
+      pressedBackground: AppColors.errorSurface,
+      elevated: false,
+      height: 48,
+      border: Border.all(color: AppColors.error),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isLoading) ...[
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.error),
               ),
             ),
+            const SizedBox(width: 12),
+          ],
+          Text(
+            label,
+            style: AppTypography.buttonLabel.copyWith(color: AppColors.error),
           ),
-        ),
+        ],
       ),
     );
   }

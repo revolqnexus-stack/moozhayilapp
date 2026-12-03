@@ -32,7 +32,6 @@ import { paymentsRouter } from "./modules/payments/payments.routes";
 import { ordersRouter } from "./modules/orders/orders.routes";
 import { quotesRouter } from "./modules/quotes/quote.routes";
 import { notificationsRouter } from "./modules/notifications/notifications.routes";
-import { auraRouter } from "./modules/aura/aura.routes";
 import { referralsRouter } from "./modules/referrals/referrals.routes";
 import { storesRouter } from "./modules/stores/stores.routes";
 import { usersRouter } from "./modules/users/users.routes";
@@ -123,7 +122,6 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/v1/payments", paymentsRouter);
   app.use("/v1/orders", ordersRouter);
   app.use("/v1/notifications", notificationsRouter);
-  app.use("/v1/aura", auraRouter);
   app.use("/v1/referrals", referralsRouter);
   app.use("/v1/stores", storesRouter);
   app.use("/v1/plans", plansRouter);

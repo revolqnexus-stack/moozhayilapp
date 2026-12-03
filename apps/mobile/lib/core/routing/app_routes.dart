@@ -55,12 +55,6 @@ abstract final class AppRoutes {
   static const myGold = '/my-gold';
   static const myGoldRedeem = '/my-gold/redeem';
 
-  static const aura = '/aura';
-  static const auraConversation = '/aura/conversation/:sessionId';
-  static const auraGoalPlanning = '/aura/goal-planning';
-  static const auraProductDiscovery = '/aura/product-discovery';
-  static const auraGoldInsights = '/aura/gold-insights';
-
   static const profile = '/profile';
   static const profileKyc = '/profile/kyc';
   static const profileKycAadhaar = '/profile/kyc/aadhaar';
@@ -72,6 +66,11 @@ abstract final class AppRoutes {
   static const profileKycNominee = '/profile/kyc/nominee';
   static const profileKycPending = '/profile/kyc/pending';
   static const profileAddresses = '/profile/addresses';
+
+  /// Full-screen address form (top-level, so Checkout can open it too).
+  /// Pops with the saved UserAddress.
+  static const addressNew = '/address/new';
+  static String addressEdit(String id) => '/address/$id/edit';
   static const profilePaymentMethods = '/profile/payment-methods';
 
   static const orders = '/orders';

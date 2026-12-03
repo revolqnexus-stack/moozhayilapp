@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/animations/gold_progress_ring.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/goal.dart';
-import '../../../components/progress/linear_progress_bar.dart';
-import '../../../core/animations/gold_progress_ring.dart';
+import 'goal_card.dart';
 
-/// Ink hero for active plan detail — mirrors [MyGoldHero] structure.
+/// Plan detail hero: one progress ring (no duplicate bar), status, paid/total
+/// and grams accumulated.
 class GoalDetailHero extends StatelessWidget {
   const GoalDetailHero({super.key, required this.goal});
 
@@ -17,44 +19,48 @@ class GoalDetailHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        0,
+      ),
       padding: const EdgeInsets.all(AppSpacing.lg),
-      color: AppColors.ink,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.brandBurgundy, AppColors.burgundyDark],
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            goal.statusLabel.toUpperCase(),
-            style: AppTypography.uiMicro.copyWith(
-              color: AppColors.gold,
-              letterSpacing: 9 * 0.28,
-            ),
+            goal.displayStatus.toUpperCase(),
+            style: AppTypography.uiMicro.copyWith(color: AppColors.goldLight),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             goal.name,
-            style: AppTypography.displayLG.copyWith(
-              color: AppColors.paper,
-              fontWeight: FontWeight.w300,
-              fontSize: 28,
-              height: 1.1,
-            ),
+            style: AppTypography.headingLG.copyWith(color: AppColors.cream),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               GoldProgressRing(
                 percent: goal.percentComplete / 100.0,
-                size: 72,
+                size: 76,
                 strokeWidth: 5,
-                trackColor: AppColors.paper.withValues(alpha: 0.15),
-                progressColor: AppColors.gold,
+                trackColor: AppColors.cream.withValues(alpha: 0.18),
+                progressColor: AppColors.goldLight,
                 showPercentage: false,
                 centerWidget: Text(
                   '${goal.percentComplete}%',
                   style: AppTypography.uiLabel.copyWith(
                     color: AppColors.cream,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -66,20 +72,21 @@ class GoalDetailHero extends StatelessWidget {
                     Text(
                       goal.currentGramsDisplay,
                       style: AppTypography.headingMD.copyWith(
-                        color: AppColors.paper,
+                        color: AppColors.cream,
                       ),
                     ),
                     Text(
-                      goal.currentValueDisplay,
-                      style: AppTypography.uiBodySM.copyWith(
-                        color: AppColors.paper.withValues(alpha: 0.55),
+                      'gold accumulated',
+                      style: AppTypography.uiCaption.copyWith(
+                        color: AppColors.cream.withValues(alpha: 0.8),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    LinearProgressBar(
-                      percent: goal.percentComplete,
-                      trackColor: AppColors.paper.withValues(alpha: 0.12),
-                      progressColor: AppColors.gold,
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      goal.paidOfTotal,
+                      style: AppTypography.uiBodySM.copyWith(
+                        color: AppColors.cream,
+                      ),
                     ),
                   ],
                 ),

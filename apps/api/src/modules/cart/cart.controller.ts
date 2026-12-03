@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { AppError } from "../../middleware/error.middleware";
-import { addCartItemSchema } from "./cart.schema";
+import { addCartItemSchema, updateCartItemSchema } from "./cart.schema";
 import { cartService } from "./cart.service";
 
 function requireUserId(req: Request): string {
@@ -22,6 +22,20 @@ export class CartController {
     res
       .status(201)
       .json(await cartService.addItem(requireUserId(req), input.product_id, input.quantity));
+  }
+
+  async updateQuantity(req: Request, res: Response): Promise<void> {
+    const productId = z.string().uuid().parse(req.params.productId);
+    const input = updateCartItemSchema.parse(req.body);
+    res
+      .status(200)
+      .json(
+        await cartService.updateQuantity(
+          requireUserId(req),
+          productId,
+          input.quantity,
+        ),
+      );
   }
 
   async removeItem(req: Request, res: Response): Promise<void> {

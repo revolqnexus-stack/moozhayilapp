@@ -19,30 +19,24 @@ import 'heart_icon.dart';
 /// Source: 03-component-library.md § TopAppBar
 ///
 /// Variants:
-///   [AppTopBar.main]    — hamburger + search + wordmark + Dream Vault + bag.
+///   [AppTopBar.main]    — search (left) · logo (centre) · wishlist + bag (right).
 ///   [AppTopBar.detail]  — back arrow + title + optional actions.
 ///   [AppTopBar.minimal] — back arrow only, no title.
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTopBar._({
     required this.variant,
     this.title,
-    this.onMenuPressed,
     this.cartCount = 0,
-    this.vaultHasSaved = false,
+    this.wishlistCount = 0,
     this.actions = const [],
   });
 
-  /// Main shell variant: hamburger + search + wordmark + Dream Vault + bag.
-  factory AppTopBar.main({
-    VoidCallback? onMenuPressed,
-    int cartCount = 0,
-    bool vaultHasSaved = false,
-  }) {
+  /// Main shell variant: search · centred logo · wishlist + bag.
+  factory AppTopBar.main({int cartCount = 0, int wishlistCount = 0}) {
     return AppTopBar._(
       variant: _AppTopBarVariant.main,
-      onMenuPressed: onMenuPressed,
       cartCount: cartCount,
-      vaultHasSaved: vaultHasSaved,
+      wishlistCount: wishlistCount,
     );
   }
 
@@ -69,9 +63,10 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   // ignore: library_private_types_in_public_api
   final _AppTopBarVariant variant;
   final String? title;
-  final VoidCallback? onMenuPressed;
   final int cartCount;
-  final bool vaultHasSaved;
+
+  /// Saved pieces count. The heart shows this number, or nothing at zero.
+  final int wishlistCount;
   final List<Widget> actions;
 
   @override
@@ -82,21 +77,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     return Container(
       height: AppSpacing.topBarHeight + MediaQuery.of(context).padding.top,
       padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-      decoration: BoxDecoration(
-        color: AppColors.ivory,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.gold.withValues(alpha: 0.12),
-            width: 0.35,
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 1),
-          ),
-        ],
+      decoration: const BoxDecoration(
+        color: AppColors.paper,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: SizedBox(
         height: AppSpacing.topBarHeight,
@@ -110,30 +93,46 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Widget _buildMain(BuildContext context) {
+    // Equal-width side slots keep the logo optically centred.
+    const sideWidth = 96.0;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       child: Row(
         children: [
-          _IconButton(
-            icon: AppIcons.menu,
-            onPressed: onMenuPressed,
-            semanticLabel: 'Open navigation menu',
-            utility: true,
+          SizedBox(
+            width: sideWidth,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _IconButton(
+                icon: AppIcons.search,
+                onPressed: () => context.push('${AppRoutes.shop}/search'),
+                semanticLabel: 'Search',
+              ),
+            ),
           ),
-          _IconButton(
-            icon: AppIcons.search,
-            onPressed: () => context.push('${AppRoutes.shop}/search'),
-            semanticLabel: 'Search',
-            utility: true,
+          Expanded(
+            child: Center(
+              child: GestureDetector(
+                onTap: () => context.go(AppRoutes.home),
+                child: const BrandLockup(),
+              ),
+            ),
           ),
-          const Expanded(child: Center(child: BrandLockup())),
-          _DreamVaultIconButton(
-            hasSaved: vaultHasSaved,
-            onPressed: () => context.push(AppRoutes.dreamVault),
-          ),
-          _CartIconButton(
-            count: cartCount,
-            onPressed: () => context.push(AppRoutes.cart),
+          SizedBox(
+            width: sideWidth,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                _WishlistIconButton(
+                  count: wishlistCount,
+                  onPressed: () => context.push(AppRoutes.dreamVault),
+                ),
+                _CartIconButton(
+                  count: cartCount,
+                  onPressed: () => context.push(AppRoutes.cart),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -157,9 +156,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               child: Text(
                 title ?? '',
-                style: AppTypography.uiBodyMD.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.obsidian,
+                style: AppTypography.headingSM.copyWith(
+                  color: AppColors.textPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -200,19 +198,17 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 
 enum _AppTopBarVariant { main, detail, minimal }
 
-/// Minimum 40×40 tap target icon button per accessibility standards.
+/// 44×44 tap target icon button (near-black icon on ivory).
 class _IconButton extends StatelessWidget {
   const _IconButton({
     required this.icon,
     required this.onPressed,
     required this.semanticLabel,
-    this.utility = false,
   });
 
   final IconData icon;
   final VoidCallback? onPressed;
   final String semanticLabel;
-  final bool utility;
 
   @override
   Widget build(BuildContext context) {
@@ -221,59 +217,63 @@ class _IconButton extends StatelessWidget {
       scaleEnd: 0.92,
       semanticLabel: semanticLabel,
       child: SizedBox(
-        width: 40,
-        height: 40,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            AppIcon(
-              icon,
-              size: utility
-                  ? AppIconography.sizeNavUtility
-                  : AppIconography.sizeSm,
-              color: utility
-                  ? AppIconography.navUtility
-                  : AppIconography.subtle,
-            ),
-          ],
+        width: 44,
+        height: 44,
+        child: Center(
+          child: AppIcon(
+            icon,
+            size: AppIconography.sizeNavUtility,
+            color: AppIconography.navUtility,
+          ),
         ),
       ),
     );
   }
 }
 
-class _DreamVaultIconButton extends StatelessWidget {
-  const _DreamVaultIconButton({
-    required this.hasSaved,
-    required this.onPressed,
-  });
+/// Count badge: maroon disc, ivory digits; renders nothing at zero.
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count});
 
-  final bool hasSaved;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBadge(
+      count: count,
+      accentColor: AppColors.brandBurgundy,
+      textColor: AppColors.cream,
+    );
+  }
+}
+
+class _WishlistIconButton extends StatelessWidget {
+  const _WishlistIconButton({required this.count, required this.onPressed});
+
+  final int count;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: hasSaved ? 'Dream Vault, saved pieces' : 'Dream Vault',
+      label: count > 0 ? 'Wishlist, $count saved' : 'Wishlist',
       child: PremiumPressable(
         onTap: onPressed,
         child: SizedBox(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           child: Stack(
             alignment: Alignment.center,
+            clipBehavior: Clip.none,
             children: [
               const HeartIcon(
-                color: AppIconography.subtle,
-                size: AppIconography.sizeSm,
-                strokeWidth: 1.4,
+                color: AppIconography.navUtility,
+                size: AppIconography.sizeNavUtility,
+                strokeWidth: 1.6,
               ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: AnimatedPulseDot(visible: hasSaved),
-              ),
+              if (count > 0)
+                Positioned(top: 4, right: 2, child: _CountBadge(count: count)),
             ],
           ),
         ),
@@ -303,24 +303,20 @@ class _CartIconButton extends StatelessWidget {
           onPressed();
         },
         scaleEnd: 0.88,
-        enableHaptic: true,
         child: SizedBox(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           child: Stack(
             alignment: Alignment.center,
+            clipBehavior: Clip.none,
             children: [
               const AppIcon(
                 AppIcons.bag,
-                size: AppIconography.sizeSm,
-                color: AppIconography.subtle,
+                size: AppIconography.sizeNavUtility,
+                color: AppIconography.navUtility,
               ),
               if (count > 0)
-                Positioned(
-                  top: 6,
-                  right: 4,
-                  child: AnimatedBadge(count: count),
-                ),
+                Positioned(top: 4, right: 2, child: _CountBadge(count: count)),
             ],
           ),
         ),

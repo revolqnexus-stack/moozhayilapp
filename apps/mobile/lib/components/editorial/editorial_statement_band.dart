@@ -65,7 +65,7 @@ class EditorialStatementBand extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.displayLG.copyWith(
                     fontSize: 38,
-                    height: 1.05,
+                    height: 1.2,
                     color: AppColors.cream,
                   ),
                 ),
@@ -76,7 +76,7 @@ class EditorialStatementBand extends StatelessWidget {
                     style: AppTypography.displayItalic(
                       38,
                       color: AppColors.cream,
-                    ).copyWith(height: 1.1),
+                    ).copyWith(height: 1.2),
                   ),
                 if (body != null) ...[
                   const SizedBox(height: AppSpacing.lg),

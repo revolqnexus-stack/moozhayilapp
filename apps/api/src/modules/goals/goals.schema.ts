@@ -41,7 +41,9 @@ export const createGoalSchema = z
       "family",
       "other",
     ]),
-    name: z.string().trim().min(1).max(255),
+    // Blank or keyboard-mash names are replaced server-side with
+    // "<Scheme> · <Mon YYYY>" (see goal_name.ts).
+    name: z.string().trim().max(255).default(""),
     // Older app builds send "browse-later" when the customer skips linking a
     // piece. Treat anything that is not a real product id as "no product".
     target_product_id: z.preprocess(

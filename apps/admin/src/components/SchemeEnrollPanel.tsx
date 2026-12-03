@@ -121,7 +121,8 @@ export function SchemeEnrollPanel({
     const payload: EnrollSchemePayload = {
       scheme_type: schemeType,
       goal_type: goalType,
-      name: name.trim() || `${schemeLabel} — ${selectedCustomer?.name ?? "Customer"}`,
+      // Leave blank to let the API name it "<Scheme> · <Mon YYYY>".
+      name: name.trim(),
       monthly_amount_paise: monthlyAmountPaise,
       duration_months: defaults.duration_months,
       start_date: startDate,

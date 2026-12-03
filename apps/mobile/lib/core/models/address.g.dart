@@ -13,9 +13,12 @@ _UserAddress _$UserAddressFromJson(Map<String, dynamic> json) => _UserAddress(
   phone: json['phone'] as String,
   line1: json['line1'] as String,
   line2: json['line2'] as String?,
+  landmark: json['landmark'] as String?,
   city: json['city'] as String,
+  district: json['district'] as String?,
   state: json['state'] as String,
   pincode: json['pincode'] as String,
+  addressType: json['address_type'] as String?,
   isDefault: json['is_default'] as bool? ?? false,
 );
 
@@ -27,9 +30,12 @@ Map<String, dynamic> _$UserAddressToJson(_UserAddress instance) =>
       'phone': instance.phone,
       'line1': instance.line1,
       'line2': instance.line2,
+      'landmark': instance.landmark,
       'city': instance.city,
+      'district': instance.district,
       'state': instance.state,
       'pincode': instance.pincode,
+      'address_type': instance.addressType,
       'is_default': instance.isDefault,
     };
 

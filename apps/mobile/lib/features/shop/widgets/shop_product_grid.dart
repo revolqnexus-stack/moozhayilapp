@@ -20,7 +20,7 @@ class ShopProductGrid extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Text(
           'No pieces in this selection yet.',
-          style: AppTypography.auraVoice.copyWith(color: AppColors.slateMist),
+          style: AppTypography.editorialNote.copyWith(color: AppColors.slateMist),
         ),
       );
     }

@@ -77,7 +77,10 @@ class _SchemesBannerCarouselState extends State<SchemesBannerCarousel> {
           const SizedBox(height: 20),
 
           SizedBox(
-            height: AppSpacing.x3l * 3,
+            // Grows with the system text size so card copy is never clipped.
+            height:
+                (AppSpacing.x3l * 3.4) *
+                MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4),
 
             child: PageView.builder(
               controller: _controller,

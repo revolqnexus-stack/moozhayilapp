@@ -46,7 +46,7 @@ class GoldenWishHomeBand extends StatelessWidget {
                   'Start your jewellery\nsavings journey',
                   style: AppTypography.displayLG.copyWith(
                     fontSize: 36,
-                    height: 1.05,
+                    height: 1.2,
                     color: AppColors.cream,
                   ),
                 ),

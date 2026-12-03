@@ -1,107 +1,75 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
-
 import '../../core/constants/spacing.dart';
-
 import '../../core/constants/typography.dart';
-
 import '../buttons/primary_button.dart';
 
-/// Polished empty-state display with editorial hierarchy.
-
+/// Empty state: soft illustration disc, serif headline, body, optional CTA.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
-
     required this.headline,
-
     this.icon,
-
     this.body,
-
     this.ctaLabel,
-
     this.onCtaTap,
+    this.illustration,
   });
 
   final IconData? icon;
-
   final String headline;
-
   final String? body;
-
   final String? ctaLabel;
-
   final VoidCallback? onCtaTap;
+
+  /// Custom illustration; replaces the icon disc when provided.
+  final Widget? illustration;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-
         AppSpacing.xxl,
-
         AppSpacing.xl,
-
         AppSpacing.lg,
       ),
-
       child: Column(
         mainAxisSize: MainAxisSize.min,
-
-        crossAxisAlignment: CrossAxisAlignment.center,
-
         children: [
-          if (icon != null) ...[
+          if (illustration != null) ...[
+            illustration!,
+            const SizedBox(height: AppSpacing.lg),
+          ] else if (icon != null) ...[
             Container(
-              width: 56,
-
-              height: 56,
-
+              width: 72,
+              height: 72,
               alignment: Alignment.center,
-
               decoration: BoxDecoration(
-                color: AppColors.bgWhite,
-                border: Border.all(color: AppColors.border, width: 0.5),
+                color: AppColors.pearl,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.borderGold),
               ),
-
-              child: Icon(icon, size: 22, color: AppColors.textSecondary),
+              child: Icon(icon, size: 28, color: AppColors.goldText),
             ),
-
             const SizedBox(height: AppSpacing.md),
           ],
-
           Text(
             headline,
-
-            style: AppTypography.headingSM.copyWith(
-              color: AppColors.textPrimary,
-
-              fontWeight: FontWeight.w400,
-            ),
-
+            style: AppTypography.headingMD,
             textAlign: TextAlign.center,
           ),
-
           if (body != null) ...[
             const SizedBox(height: AppSpacing.xs),
-
             Text(
               body!,
-
-              style: AppTypography.uiBodySM.copyWith(
-                color: AppColors.textSecondary,
-              ),
-
+              style: AppTypography.uiBodyMD,
               textAlign: TextAlign.center,
             ),
           ],
-
           if (ctaLabel != null && onCtaTap != null) ...[
             const SizedBox(height: AppSpacing.lg),
-
             PrimaryButton(label: ctaLabel!, onTap: onCtaTap),
           ],
         ],

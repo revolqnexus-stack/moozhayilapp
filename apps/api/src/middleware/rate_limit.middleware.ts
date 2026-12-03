@@ -106,7 +106,7 @@ export function rateLimit(options: RateLimitOptions) {
 
 // Applied globally to every route. Mobile carriers put many customers behind one
 // IP (CGNAT), and a single app launch fires ~15–25 requests, so this is a coarse
-// abuse ceiling only. Sensitive routes (OTP, admin, aura) have their own limits.
+// abuse ceiling only. Sensitive routes (OTP, admin) have their own limits.
 export const publicIpRateLimit = rateLimit({
   name: "public_ip",
   windowMs: 60_000,

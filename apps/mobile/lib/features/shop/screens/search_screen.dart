@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
-import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/feedback/skeletons.dart';
 import '../../../core/animations/section_reveal.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
@@ -158,15 +158,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ],
                       );
                     },
-                    loading: () => const Padding(
-                      padding: EdgeInsets.all(AppSpacing.homeScreenPadding),
-                      child: LoadingShimmer(
-                        width: double.infinity,
-                        height: AppSpacing.x3l * 3,
-                      ),
-                    ),
+                    loading: () => const SkeletonList(),
                     error: (error, _) =>
-                        ErrorState(body: CustomerErrorCopy.message(error)),
+                        ErrorState(
+                          body: CustomerErrorCopy.message(error),
+                          onRetry: () => ref.invalidate(productSearchProvider(query)),
+                        ),
                   ),
           ),
         ],
@@ -251,15 +248,12 @@ class _DiscoveryPanel extends ConsumerWidget {
               ),
             );
           },
-          loading: () => const Padding(
-            padding: EdgeInsets.all(AppSpacing.homeScreenPadding),
-            child: LoadingShimmer(
-              width: double.infinity,
-              height: AppSpacing.xxl,
-            ),
-          ),
+          loading: () => const SkeletonList(),
           error: (error, _) =>
-              ErrorState(body: CustomerErrorCopy.message(error)),
+              ErrorState(
+                body: CustomerErrorCopy.message(error),
+                onRetry: () => ref.invalidate(recentSearchesProvider),
+              ),
         ),
       ],
     );

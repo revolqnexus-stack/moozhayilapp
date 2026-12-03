@@ -113,7 +113,7 @@ final class CartActionsProvider
   CartActions create() => CartActions();
 }
 
-String _$cartActionsHash() => r'90d647293b361e8ea56d2e3023ac2cf619d646da';
+String _$cartActionsHash() => r'8250f2d994f23a3f8d1e79ed176760a241fe64b9';
 
 abstract class _$CartActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

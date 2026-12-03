@@ -58,6 +58,7 @@ _Goal _$GoalFromJson(Map<String, dynamic> json) => _Goal(
   mcWaiverWithinRedemptionWindow:
       json['mc_waiver_within_redemption_window'] as bool?,
   mcWaiverActive: json['mc_waiver_active'] as bool? ?? false,
+  awaitingFirstPayment: json['awaiting_first_payment'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$GoalToJson(_Goal instance) => <String, dynamic>{
@@ -93,6 +94,7 @@ Map<String, dynamic> _$GoalToJson(_Goal instance) => <String, dynamic>{
   'mc_waiver_max_pct': instance.mcWaiverMaxPct,
   'mc_waiver_within_redemption_window': instance.mcWaiverWithinRedemptionWindow,
   'mc_waiver_active': instance.mcWaiverActive,
+  'awaiting_first_payment': instance.awaitingFirstPayment,
 };
 
 _GoalsSummary _$GoalsSummaryFromJson(Map<String, dynamic> json) =>

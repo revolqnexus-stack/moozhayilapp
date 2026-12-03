@@ -18,6 +18,7 @@ import {
   GOLDEN_WISH_SINCE_YEAR,
 } from "../../config/golden_wish.constants";
 import { SCHEME_DISPLAY_NAMES } from "../../config/schemes.constants";
+import { resolvePlanName } from "./goal_name";
 import { addMonths, formatDateOnly, monthsRemaining } from "../../utils/dates";
 import {
   computeAuraSchedule,
@@ -52,7 +53,21 @@ function primaryImage(
   return primary?.cdnUrl ?? null;
 }
 
-function statusLabel(goal: Goal): string {
+export const AWAITING_FIRST_PAYMENT_LABEL = "Awaiting first payment";
+
+function statusLabel(
+  goal: Goal,
+  currentGrams?: Decimal,
+  completedInstallments = 0,
+): string {
+  // An active plan with nothing paid yet is not "On Track".
+  if (
+    (goal.status === "active" || goal.status === "contribution_due") &&
+    completedInstallments === 0 &&
+    (currentGrams === undefined || currentGrams.lte(0))
+  ) {
+    return AWAITING_FIRST_PAYMENT_LABEL;
+  }
   if (isAuraScheme(goal.schemeType)) {
     return AURA_STATUS_LABELS[goal.status] ?? goal.status;
   }
@@ -117,13 +132,16 @@ export function mapGoalToDto(
 
   return {
     id: goal.id,
-    name: goal.name,
+    name: resolvePlanName(goal.name, goal.schemeType, goal.startDate),
     scheme_type: goal.schemeType,
     scheme_display_name:
       SCHEME_DISPLAY_NAMES[goal.schemeType] ?? goal.schemeType,
     goal_type: goal.goalType,
     status: goal.status,
-    status_label: statusLabel(goal),
+    status_label: statusLabel(goal, currentGrams, completedInstallments),
+    awaiting_first_payment:
+      statusLabel(goal, currentGrams, completedInstallments) ===
+      AWAITING_FIRST_PAYMENT_LABEL,
     target_product: goal.targetProduct
       ? {
           id: goal.targetProduct.id,

@@ -51,6 +51,11 @@ class _MoozhayilAppState extends ConsumerState<MoozhayilApp> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
+        // Edge-to-edge: content draws behind the Android nav bar, and every
+        // sticky bar pads by the bottom inset (see StickyBottomBar).
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarContrastEnforced: false,
       ),
     );
 
@@ -59,6 +64,9 @@ class _MoozhayilAppState extends ConsumerState<MoozhayilApp> {
       debugShowCheckedModeBanner: false,
       routerConfig: _router!,
       theme: _buildTheme(),
+      // Dark mode is not designed yet: always render the light theme, even
+      // when the device is in dark mode.
+      themeMode: ThemeMode.light,
       builder: (context, child) {
         return ServerClockLifecycle(child: child ?? const SizedBox.shrink());
       },
@@ -81,18 +89,20 @@ class _MoozhayilAppState extends ConsumerState<MoozhayilApp> {
 
     return ThemeData(
       useMaterial3: false,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.paper,
       pageTransitionsTheme: fadeTransitions,
       colorScheme: const ColorScheme.light(
-        primary: AppColors.textPrimary,
-        onPrimary: AppColors.bgWhite,
+        primary: AppColors.brandBurgundy,
+        onPrimary: AppColors.cream,
         secondary: AppColors.gold,
         onSecondary: AppColors.ink,
         surface: AppColors.bgWhite,
         onSurface: AppColors.textPrimary,
-        error: AppColors.blushClay,
+        error: AppColors.error,
         onError: AppColors.bgWhite,
       ),
+      primaryColor: AppColors.brandBurgundy,
       textTheme: baseTextTheme.copyWith(
         bodyLarge: baseTextTheme.bodyLarge?.copyWith(
           color: AppColors.textSecondary,
@@ -101,11 +111,16 @@ class _MoozhayilAppState extends ConsumerState<MoozhayilApp> {
           color: AppColors.textSecondary,
         ),
         bodySmall: baseTextTheme.bodySmall?.copyWith(
-          color: AppColors.textMuted,
+          color: AppColors.textSecondary,
         ),
       ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: AppColors.brandBurgundy,
+        selectionColor: AppColors.goldTrace,
+        selectionHandleColor: AppColors.brandBurgundy,
+      ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.bgWhite,
+        backgroundColor: AppColors.paper,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -116,19 +131,42 @@ class _MoozhayilAppState extends ConsumerState<MoozhayilApp> {
         border: InputBorder.none,
         filled: false,
       ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.brandBurgundy,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.brandBurgundy
+              : AppColors.bgWhite,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.brandBurgundy.withValues(alpha: 0.35)
+              : AppColors.borderStrong,
+        ),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.brandBurgundy
+              : AppColors.borderStrong,
+        ),
+      ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.bgWhite,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+        ),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ink,
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: AppColors.textPrimary,
+        activeTrackColor: AppColors.brandBurgundy,
         inactiveTrackColor: AppColors.border,
-        thumbColor: AppColors.paper,
-      ),
-      drawerTheme: const DrawerThemeData(
-        backgroundColor: AppColors.bgWhite,
-        scrimColor: Color(0x6617120F),
-        elevation: 16,
+        thumbColor: AppColors.brandBurgundy,
       ),
     );
   }
@@ -149,6 +187,7 @@ class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
     final curved = CurvedAnimation(
       parent: animation,
       curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
     );
     final slide = Tween<Offset>(
       begin: const Offset(0, 0.02),

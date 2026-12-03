@@ -91,7 +91,7 @@ class EditorialBannerTile extends StatelessWidget {
               style: AppTypography.headingSM.copyWith(
                 fontWeight: FontWeight.w300,
                 fontSize: 16,
-                height: 1.15,
+                height: 1.2,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -169,7 +169,7 @@ class EditorialCmsFeatureBand extends StatelessWidget {
                     lineOne,
                     style: AppTypography.displayLG.copyWith(
                       color: AppColors.paper,
-                      height: 1.05,
+                      height: 1.2,
                     ),
                   ),
                   if (lineTwo != null)

@@ -90,7 +90,7 @@ final class VaultItemsProvider
   }
 }
 
-String _$vaultItemsHash() => r'b402421529ce436d53a578d0bdf8ca1888b63cfd';
+String _$vaultItemsHash() => r'ed3324f108094ab3d044c3611eb7a4fcbcabfdaf';
 
 @ProviderFor(vaultProductIds)
 const vaultProductIdsProvider = VaultProductIdsProvider._();
@@ -240,7 +240,7 @@ final class VaultActionsProvider
   VaultActions create() => VaultActions();
 }
 
-String _$vaultActionsHash() => r'ab6b61bd9a314e7af40e74c2dbc061128882ce7d';
+String _$vaultActionsHash() => r'1279144abd24fe6eeafb89f4203818d972931405';
 
 abstract class _$VaultActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

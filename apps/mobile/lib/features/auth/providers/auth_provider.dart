@@ -105,6 +105,13 @@ class AuthController extends _$AuthController {
     state = AsyncData(current.copyWith(otp: otp, verifyOtpError: null));
   }
 
+  /// Clears the entered digits after a rejected code but keeps the error so
+  /// the OTP screen can show it (the boxes reset, focus stays in the field).
+  void clearOtpKeepingError() {
+    final current = state.value ?? const AuthState();
+    state = AsyncData(current.copyWith(otp: ''));
+  }
+
   Future<void> sendOtp() async {
     final previous = state.value ?? const AuthState();
     if (previous.otpSendInProgress) {

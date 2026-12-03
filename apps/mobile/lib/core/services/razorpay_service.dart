@@ -49,6 +49,7 @@ abstract interface class RazorpayCheckoutGateway {
     required int amountPaise,
     required String description,
     String? userPhone,
+    String? preferredMethod,
   });
 
   void dispose();
@@ -76,6 +77,7 @@ class RazorpayCheckout implements RazorpayCheckoutGateway {
     required int amountPaise,
     required String description,
     String? userPhone,
+    String? preferredMethod,
   }) {
     _completer = Completer<RazorpayResult>();
     final options = <String, dynamic>{
@@ -84,8 +86,11 @@ class RazorpayCheckout implements RazorpayCheckoutGateway {
       'amount': amountPaise,
       'name': 'Moozhayil Gold',
       'description': description,
-      if (userPhone != null) 'prefill': {'contact': userPhone},
-      'theme': {'color': '#C4961A'},
+      'prefill': {
+        'contact': ?userPhone,
+        'method': ?preferredMethod,
+      },
+      'theme': {'color': '#6B1020'},
     };
     _razorpay.open(options);
     return _completer!.future;
@@ -132,6 +137,7 @@ class RazorpayService {
     required String paymentSessionId,
     required String description,
     String? userPhone,
+    String? preferredMethod,
   }) async {
     final result = await checkout.open(
       keyId: keyId,
@@ -139,6 +145,7 @@ class RazorpayService {
       amountPaise: amountPaise,
       description: description,
       userPhone: userPhone,
+      preferredMethod: preferredMethod,
     );
 
     switch (result) {

@@ -155,6 +155,7 @@ class _BankAccountScreenState extends ConsumerState<BankAccountScreen> {
             AppTextInput(
               label: 'Account number',
               placeholder: '9–18 digits',
+              placeholderIsExample: false,
               value: _maskedAccount ?? _accountNumber,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -185,6 +186,7 @@ class _BankAccountScreenState extends ConsumerState<BankAccountScreen> {
             AppTextInput(
               label: 'Account holder name',
               placeholder: 'As per bank records',
+              placeholderIsExample: false,
               value: _name,
               onChanged: (value) => setState(() {
                 _name = value;

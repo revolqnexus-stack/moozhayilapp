@@ -59,6 +59,9 @@ abstract class Goal with _$Goal {
     @JsonKey(name: 'mc_waiver_within_redemption_window')
     bool? mcWaiverWithinRedemptionWindow,
     @JsonKey(name: 'mc_waiver_active') @Default(false) bool mcWaiverActive,
+    @JsonKey(name: 'awaiting_first_payment')
+    @Default(false)
+    bool awaitingFirstPayment,
   }) = _Goal;
 
   factory Goal.fromJson(Map<String, dynamic> json) => _$GoalFromJson(json);

@@ -14,6 +14,11 @@
     <!-- Push notifications (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
+    <!-- "Use my current location" when adding a delivery address, and
+         nearest-showroom sorting. Requested only when the customer taps it. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
     <!-- Vibration for notification feedback -->
     <uses-permission android:name="android.permission.VIBRATE"/>
 

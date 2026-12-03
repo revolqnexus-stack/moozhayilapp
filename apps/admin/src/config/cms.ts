@@ -40,7 +40,6 @@ export const CTA_APP_ROUTES = [
   { value: "/golden-wish", label: "Golden Wish / schemes" },
   { value: "/my-gold", label: "My Gold" },
   { value: "/dream-vault", label: "Dream vault / wishlist" },
-  { value: "/aura", label: "Aura advisor" },
   { value: "/store-locator", label: "Store locator" },
   { value: "/profile/kyc", label: "Start KYC" },
   { value: "/cart", label: "Cart" },

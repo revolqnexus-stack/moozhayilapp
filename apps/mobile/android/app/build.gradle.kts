@@ -80,3 +80,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // SMS User Consent API for OTP auto-read (MainActivity "moozhayil/sms_consent").
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.0.2")
+}

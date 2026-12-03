@@ -6,3 +6,9 @@ export const addCartItemSchema = z.object({
 });
 
 export type AddCartItemInput = z.infer<typeof addCartItemSchema>;
+
+export const updateCartItemSchema = z.object({
+  quantity: z.coerce.number().int().min(1).max(5),
+});
+
+export type UpdateCartItemInput = z.infer<typeof updateCartItemSchema>;

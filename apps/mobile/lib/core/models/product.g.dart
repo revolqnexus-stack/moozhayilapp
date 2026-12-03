@@ -36,6 +36,7 @@ _ProductPrice _$ProductPriceFromJson(Map<String, dynamic> json) =>
       makingChargePaise: (json['making_charge_paise'] as num).toInt(),
       makingChargeDisplay: json['making_charge_display'] as String,
       wastagePaise: (json['wastage_paise'] as num?)?.toInt() ?? 0,
+      stoneValuePaise: (json['stone_value_paise'] as num?)?.toInt() ?? 0,
       gstPaise: (json['gst_paise'] as num).toInt(),
       gstDisplay: json['gst_display'] as String,
       rateUsedPaise: (json['rate_used_paise'] as num).toInt(),
@@ -53,6 +54,7 @@ Map<String, dynamic> _$ProductPriceToJson(_ProductPrice instance) =>
       'making_charge_paise': instance.makingChargePaise,
       'making_charge_display': instance.makingChargeDisplay,
       'wastage_paise': instance.wastagePaise,
+      'stone_value_paise': instance.stoneValuePaise,
       'gst_paise': instance.gstPaise,
       'gst_display': instance.gstDisplay,
       'rate_used_paise': instance.rateUsedPaise,
@@ -114,6 +116,8 @@ _Product _$ProductFromJson(Map<String, dynamic> json) => _Product(
   stockAvailable: json['stock_available'] as bool? ?? true,
   stockLabel: json['stock_label'] as String?,
   hasAr: json['has_ar'] as bool? ?? false,
+  hallmarkNumber: json['hallmark_number'] as String?,
+  stockQuantityAvailable: (json['stock_quantity_available'] as num?)?.toInt(),
   badges:
       (json['badges'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const <String>[],
@@ -142,6 +146,8 @@ Map<String, dynamic> _$ProductToJson(_Product instance) => <String, dynamic>{
   'stock_available': instance.stockAvailable,
   'stock_label': instance.stockLabel,
   'has_ar': instance.hasAr,
+  'hallmark_number': instance.hallmarkNumber,
+  'stock_quantity_available': instance.stockQuantityAvailable,
   'badges': instance.badges,
   'images': instance.images,
   'description': instance.description,

@@ -11,7 +11,7 @@ class BrandLockup extends StatelessWidget {
   /// Slightly smaller for dense chrome (drawer header).
   const BrandLockup.compact({super.key}) : compact = true;
 
-  static const _wordmarkSize = 17.0;
+  static const _wordmarkSize = 18.0; // matches AppTypography.brandWordmark
   static const _monogramHeight = 20.0;
   static const _monogramHeightCompact = 18.0;
 
@@ -25,6 +25,9 @@ class BrandLockup extends StatelessWidget {
 
     return Semantics(
       label: 'Moozhayil Gold & Diamonds',
+      // min + Flexible: the lockup stays its natural width (so the header
+      // keeps it optically centred) and only ellipsises if the slot is
+      // genuinely too narrow, e.g. the square test font in widget tests.
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -36,7 +39,14 @@ class BrandLockup extends StatelessWidget {
             child: BrandMonogram(height: monogramHeight),
           ),
           const SizedBox(width: AppSpacing.xxs),
-          Text('Moozhayil', style: AppTypography.brandWordmark),
+          Flexible(
+            child: Text(
+              'Moozhayil',
+              style: AppTypography.brandWordmark,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
         ],
       ),
     );

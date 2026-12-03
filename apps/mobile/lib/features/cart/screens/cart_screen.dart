@@ -1,28 +1,37 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../../../core/utils/customer_error_copy.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../components/editorial/editorial_panel.dart';
+import '../../../components/buttons/ghost_button.dart';
 import '../../../components/buttons/primary_button.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
-import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/feedback/premium_snackbar.dart';
+import '../../../components/feedback/skeletons.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../components/navigation/top_app_bar.dart';
-import '../../../components/product/product_image_placeholder.dart';
+import '../../../components/overlays/price_breakdown_card.dart';
+import '../../../components/product/product_thumb.dart';
+import '../../../components/surfaces/sticky_bottom_bar.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/customer_copy.dart';
+import '../../../core/constants/motion.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/cart.dart';
-import '../../../core/constants/customer_copy.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/utils/customer_error_copy.dart';
+import '../../../core/utils/indian_format.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../vault/providers/vault_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/cart_summary_display.dart';
 import '../widgets/cart_price_lock_banner.dart';
 
+/// Bag: rate-lock countdown, product lines (photo, purity, weight, price,
+/// quantity, move to wishlist, remove), collapsible price breakdown, and a
+/// sticky "total · Checkout" bar above the safe area.
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key, this.inTabShell = false});
 
@@ -35,93 +44,56 @@ class CartScreen extends ConsumerWidget {
     final cart = ref.watch(cartDisplaySummaryProvider);
 
     final body = auth.when(
+      loading: () => const SkeletonList(count: 2),
+      error: (error, _) => Center(
+        child: ErrorState(
+          body: CustomerErrorCopy.message(error),
+          onRetry: () => ref.invalidate(authControllerProvider),
+        ),
+      ),
       data: (state) {
         if (state.step != AuthFlowStep.signedIn) {
-          return EmptyState(
-            icon: Icons.shopping_bag_outlined,
-            headline: 'Your bag is empty',
-            body: 'Sign in to add pieces and review current prices.',
-            ctaLabel: 'Sign in',
-            onCtaTap: () => context.push(
-              Uri(
-                path: AppRoutes.auth,
-                queryParameters: {'from': AppRoutes.cart},
-              ).toString(),
+          return Center(
+            child: EmptyState(
+              illustration: const _EmptyBagIllustration(),
+              headline: CustomerCopy.bagEmptyHeadline,
+              body: 'Sign in to add pieces and see today\u2019s prices.',
+              ctaLabel: 'Sign in',
+              onCtaTap: () => context.push(
+                Uri(
+                  path: AppRoutes.auth,
+                  queryParameters: {'from': AppRoutes.cart},
+                ).toString(),
+              ),
             ),
           );
         }
 
         return cart.when(
-          data: (summary) {
-            if (summary.items.isEmpty) {
-              return EmptyState(
-                icon: Icons.shopping_bag_outlined,
-                headline: CustomerCopy.bagEmptyHeadline,
-                body: CustomerCopy.bagEmptyBody,
-                ctaLabel: CustomerCopy.bagEmptyCta,
-                onCtaTap: () => context.go(AppRoutes.shop),
-              );
-            }
-
-            return Column(
-              children: [
-                CartPriceLockBanner(summary: summary),
-                if (inTabShell)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenPadding,
-                      AppSpacing.lg,
-                      AppSpacing.screenPadding,
-                      AppSpacing.sm,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Your bag',
-                        style: AppTypography.displayItalic(28),
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: ListView.separated(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.screenPadding,
-                      inTabShell ? 0 : AppSpacing.screenPadding,
-                      AppSpacing.screenPadding,
-                      AppSpacing.screenPadding,
-                    ),
-                    itemCount: summary.items.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) => _CartLineCard(
-                      item: summary.items[index],
-                      onRemove: () => ref
-                          .read(cartActionsProvider.notifier)
-                          .removeProduct(summary.items[index].product.id),
-                    ),
-                  ),
-                ),
-                _CartFooter(summary: summary),
-              ],
-            );
-          },
-          loading: () => const Padding(
-            padding: EdgeInsets.all(AppSpacing.screenPadding),
-            child: LoadingShimmer(
-              width: double.infinity,
-              height: AppSpacing.x3l * 2,
+          loading: () => const SkeletonList(count: 2),
+          error: (error, _) => Center(
+            child: ErrorState(
+              headline: 'We couldn\u2019t load your bag',
+              body: CustomerErrorCopy.message(error),
+              onRetry: () => ref.invalidate(cartSummaryProvider),
             ),
           ),
-          error: (error, _) => ErrorState(
-            body: CustomerErrorCopy.message(error),
-            onRetry: () => ref.invalidate(cartSummaryProvider),
-          ),
+          data: (summary) {
+            if (summary.items.isEmpty) {
+              return Center(
+                child: EmptyState(
+                  illustration: const _EmptyBagIllustration(),
+                  headline: CustomerCopy.bagEmptyHeadline,
+                  body: CustomerCopy.bagEmptyBody,
+                  ctaLabel: CustomerCopy.bagEmptyCta,
+                  onCtaTap: () => context.go(AppRoutes.shop),
+                ),
+              );
+            }
+            return _BagContent(summary: summary);
+          },
         );
       },
-      loading: () => const Center(
-        child: LoadingShimmer(width: double.infinity, height: AppSpacing.x3l),
-      ),
-      error: (error, _) => ErrorState(body: CustomerErrorCopy.message(error)),
     );
 
     if (inTabShell) {
@@ -136,80 +108,345 @@ class CartScreen extends ConsumerWidget {
   }
 }
 
-class _CartLineCard extends StatelessWidget {
-  const _CartLineCard({required this.item, required this.onRemove});
+class _BagContent extends ConsumerWidget {
+  const _BagContent({required this.summary});
 
-  final CartLineItem item;
-  final VoidCallback onRemove;
+  final CartSummary summary;
 
   @override
-  Widget build(BuildContext context) {
-    final product = item.product;
-    return EditorialPanel(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: AppSpacing.x3l + AppSpacing.sm,
-            height: AppSpacing.x3l + AppSpacing.sm,
-            child: product.primaryImage == null
-                ? const ProductImagePlaceholder()
-                : CachedNetworkImage(
-                    imageUrl: product.primaryImage!,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => const ProductImagePlaceholder(),
-                  ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasUnavailable = summary.items.any((item) => !item.isAvailable);
+    final breakdown = PriceBreakdown.fromCart(summary);
+    final totalPaise = summary.subtotalPaise;
+
+    return Column(
+      children: [
+        CartPriceLockBanner(summary: summary),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.brandBurgundy,
+            onRefresh: () async {
+              ref.invalidate(cartSummaryProvider);
+              await ref
+                  .read(cartSummaryProvider.future)
+                  .catchError((_) => summary);
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
               children: [
                 Text(
-                  product.name,
-                  style: AppTypography.productName.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
+                  '${summary.itemCount} ${summary.itemCount == 1 ? 'piece' : 'pieces'}',
+                  style: AppTypography.uiBodyMD,
                 ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  '${product.purityDisplay} · ${product.weightDisplay}',
-                  style: AppTypography.uiCaption.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  product.price.totalDisplay,
-                  style: AppTypography.priceMD.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (!item.isAvailable) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    item.unavailableReason ?? 'Unavailable',
-                    style: AppTypography.uiCaption.copyWith(
-                      color: AppColors.blushClay,
-                    ),
-                  ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final item in summary.items) ...[
+                  _BagLine(item: item),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
+                const SizedBox(height: AppSpacing.xs),
+                PriceBreakdownCard(breakdown: breakdown, showShipping: true),
+                const SizedBox(height: AppSpacing.md),
+                const _BagAssurances(),
               ],
             ),
           ),
-          GestureDetector(
-            onTap: onRemove,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                'Remove',
-                style: AppTypography.uiMicro.copyWith(
-                  color: AppColors.textSecondary,
-                  decoration: TextDecoration.underline,
+        ),
+        StickyBottomBar(
+          top: hasUnavailable
+              ? Text(
+                  'Remove unavailable pieces to continue',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.uiCaption.copyWith(
+                    color: AppColors.error,
+                  ),
+                )
+              : null,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      IndianFormat.formatInrPaise(totalPaise),
+                      style: AppTypography.priceLG,
+                    ),
+                    Text(
+                      'Incl. GST \u00b7 Free insured delivery',
+                      style: AppTypography.uiCaption,
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: AppSpacing.sm),
+              SizedBox(
+                width: 160,
+                child: PrimaryButton(
+                  label: 'Checkout',
+                  iconRight: Icons.arrow_forward_rounded,
+                  isFullWidth: true,
+                  isDisabled: hasUnavailable || summary.itemCount == 0,
+                  onTap: () => context.push(AppRoutes.checkout),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BagLine extends ConsumerStatefulWidget {
+  const _BagLine({required this.item});
+
+  final CartLineItem item;
+
+  @override
+  ConsumerState<_BagLine> createState() => _BagLineState();
+}
+
+class _BagLineState extends ConsumerState<_BagLine> {
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() action, {String? success}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (mounted && success != null) showPremiumSnackBar(context, success);
+    } catch (error) {
+      if (mounted) {
+        showPremiumSnackBar(
+          context,
+          CustomerErrorCopy.message(error),
+          haptic: false,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final product = item.product;
+    final maxQty = (product.stockQuantityAvailable ?? 5).clamp(1, 5);
+    final cart = ref.read(cartActionsProvider.notifier);
+    final linePaise = product.price.totalPaise * item.quantity;
+
+    return AnimatedOpacity(
+      duration: AppMotion.fast,
+      opacity: _busy ? 0.6 : 1,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.bgWhite,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(
+            color: item.isAvailable ? AppColors.border : AppColors.error,
+          ),
+        ),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () =>
+                      context.push('${AppRoutes.shop}/product/${product.id}'),
+                  child: ProductThumb(
+                    imageUrl: product.primaryImage,
+                    productId: product.id,
+                    size: 96,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        style: AppTypography.productName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Wrap(
+                        spacing: AppSpacing.xxs,
+                        runSpacing: AppSpacing.xxs,
+                        children: [
+                          _Spec(product.purityDisplay),
+                          _Spec(product.weightDisplay),
+                          if (product.category?.name != null)
+                            _Spec(product.category!.name),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        IndianFormat.formatInrPaise(linePaise),
+                        style: AppTypography.priceMD,
+                      ),
+                      if (item.quantity > 1)
+                        Text(
+                          '${product.price.totalDisplay} each',
+                          style: AppTypography.uiCaption,
+                        ),
+                      if (!item.isAvailable)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                          child: Text(
+                            item.unavailableReason ?? 'Unavailable',
+                            style: AppTypography.uiCaption.copyWith(
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: AppSpacing.xs),
+            const Divider(height: 1, color: AppColors.border),
+            const SizedBox(height: AppSpacing.xxs),
+            Row(
+              children: [
+                _QuantityStepper(
+                  quantity: item.quantity,
+                  max: maxQty,
+                  enabled: item.isAvailable && !_busy,
+                  onChanged: (q) =>
+                      _run(() => cart.setQuantity(product.id, q).then((_) {})),
+                ),
+                const Spacer(),
+                GhostButton(
+                  label: 'Wishlist',
+                  icon: AppIcons.heart,
+                  isDisabled: _busy,
+                  onTap: () => _run(() async {
+                    await ref
+                        .read(vaultActionsProvider.notifier)
+                        .saveProduct(product.id);
+                    await cart.removeProduct(product.id);
+                  }, success: 'Moved to wishlist'),
+                ),
+                Semantics(
+                  label: 'Remove ${product.name}',
+                  button: true,
+                  child: IconButton(
+                    tooltip: 'Remove',
+                    onPressed: _busy
+                        ? null
+                        : () => _run(
+                            () => cart.removeProduct(product.id).then((_) {}),
+                            success: 'Removed from bag',
+                          ),
+                    icon: const Icon(
+                      AppIcons.trash,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Spec extends StatelessWidget {
+  const _Spec(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.pearl,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Text(
+        text,
+        style: AppTypography.uiLabel.copyWith(color: AppColors.textPrimary),
+      ),
+    );
+  }
+}
+
+class _QuantityStepper extends StatelessWidget {
+  const _QuantityStepper({
+    required this.quantity,
+    required this.max,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final int quantity;
+  final int max;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(IconData icon, String label, VoidCallback? onTap) {
+      final active = enabled && onTap != null;
+      return Semantics(
+        button: true,
+        label: label,
+        enabled: active,
+        child: InkWell(
+          onTap: active ? onTap : null,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(
+              icon,
+              size: 18,
+              color: active ? AppColors.brandBurgundy : AppColors.disabledText,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.borderStrong),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button(
+            AppIcons.minus,
+            'Decrease quantity',
+            quantity > 1 ? () => onChanged(quantity - 1) : null,
+          ),
+          SizedBox(
+            width: 28,
+            child: Text(
+              '$quantity',
+              textAlign: TextAlign.center,
+              style: AppTypography.priceTabular,
+            ),
+          ),
+          button(
+            AppIcons.plus,
+            'Increase quantity',
+            quantity < max ? () => onChanged(quantity + 1) : null,
           ),
         ],
       ),
@@ -217,62 +454,71 @@ class _CartLineCard extends StatelessWidget {
   }
 }
 
-class _CartFooter extends ConsumerWidget {
-  const _CartFooter({required this.summary});
-
-  final CartSummary summary;
+class _BagAssurances extends StatelessWidget {
+  const _BagAssurances();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hasUnavailable = summary.items.any((item) => !item.isAvailable);
-    final auth = ref.watch(authControllerProvider).value;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
-      decoration: BoxDecoration(
-        color: AppColors.bgWhite,
-        border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.shadowSoft,
-            blurRadius: 12,
-            offset: Offset(0, -2),
+  Widget build(BuildContext context) {
+    const items = [
+      (AppIcons.award, 'BIS hallmarked'),
+      (AppIcons.truck, 'Insured delivery'),
+      (AppIcons.refresh, 'Easy exchange'),
+    ];
+    return Row(
+      children: [
+        for (final (icon, label) in items)
+          Expanded(
+            child: Column(
+              children: [
+                Icon(icon, size: 20, color: AppColors.goldText),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.uiCaption,
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      ],
+    );
+  }
+}
+
+/// Soft layered discs with a bag and a gold sparkle.
+class _EmptyBagIllustration extends StatelessWidget {
+  const _EmptyBagIllustration();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 140,
+      height: 140,
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Subtotal', style: AppTypography.uiBodyMD),
-              Text(summary.subtotalDisplay, style: AppTypography.priceMD),
-            ],
+          Container(
+            width: 140,
+            height: 140,
+            decoration: const BoxDecoration(
+              color: AppColors.pearl,
+              shape: BoxShape.circle,
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          PrimaryButton(
-            label: hasUnavailable
-                ? 'Remove unavailable items'
-                : 'Proceed to checkout',
-            isFullWidth: true,
-            isDisabled: hasUnavailable || summary.itemCount == 0,
-            onTap: hasUnavailable
-                ? null
-                : () {
-                    final user = auth?.user;
-                    if (user == null) {
-                      context.push(
-                        Uri(
-                          path: AppRoutes.auth,
-                          queryParameters: {'from': AppRoutes.cart},
-                        ).toString(),
-                      );
-                      return;
-                    }
-
-                    context.push(AppRoutes.checkout);
-                  },
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(
+              color: AppColors.bgWhite,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.borderGold),
+            ),
+          ),
+          const Icon(AppIcons.bag, size: 40, color: AppColors.brandBurgundy),
+          const Positioned(
+            top: 22,
+            right: 26,
+            child: Icon(AppIcons.gem, size: 20, color: AppColors.gold),
           ),
         ],
       ),

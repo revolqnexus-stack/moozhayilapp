@@ -53,7 +53,7 @@ export async function processGoldRateAlerts(): Promise<number> {
         change_pct: String(changePct),
         rate_display: formatPaise(latest.ratePerGramPaise),
       },
-      deepLink: "/aura/gold-insights",
+      deepLink: "/home",
     });
 
     if (notification) {

@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../components/buttons/primary_button.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
-import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/feedback/skeletons.dart';
 import '../../../components/feedback/premium_snackbar.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/constants/colors.dart';
@@ -139,24 +139,18 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 ),
               ],
             ),
-            loading: () => const Padding(
-              padding: EdgeInsets.all(AppSpacing.screenPadding),
-              child: LoadingShimmer(
-                width: double.infinity,
-                height: AppSpacing.x3l,
-              ),
-            ),
+            loading: () => const SkeletonList(),
             error: (error, _) => ErrorState(
               body: CustomerErrorCopy.message(error),
               onRetry: () => ref.invalidate(paymentMethodsProvider),
             ),
           );
         },
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
-          child: LoadingShimmer(width: double.infinity, height: AppSpacing.x3l),
+        loading: () => const SkeletonList(),
+        error: (error, _) => ErrorState(
+          body: CustomerErrorCopy.message(error),
+          onRetry: () => ref.invalidate(authControllerProvider),
         ),
-        error: (error, _) => ErrorState(body: CustomerErrorCopy.message(error)),
       ),
     );
   }

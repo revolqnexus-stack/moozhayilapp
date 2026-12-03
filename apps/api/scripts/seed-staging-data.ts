@@ -24,8 +24,24 @@ function readDatabaseUrl(): string {
   throw new Error("DATABASE_URL not found in environment or .env.cloud");
 }
 
+const databaseUrl = readDatabaseUrl();
+
+// Demo catalog / rates must never reach production customers.
+if (
+  process.env.NODE_ENV === "production" ||
+  process.env.APP_ENV === "production" ||
+  /prod/i.test(new URL(databaseUrl).hostname + new URL(databaseUrl).pathname)
+) {
+  if (process.env.ALLOW_SEED_ON_PRODUCTION !== "yes") {
+    throw new Error(
+      "Refusing to seed demo data into a production database. " +
+        "Set ALLOW_SEED_ON_PRODUCTION=yes only if you are certain.",
+    );
+  }
+}
+
 const prisma = new PrismaClient({
-  datasources: { db: { url: readDatabaseUrl() } },
+  datasources: { db: { url: databaseUrl } },
 });
 
 const PRODUCT_IMAGE =

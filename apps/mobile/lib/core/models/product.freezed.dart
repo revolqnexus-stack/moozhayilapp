@@ -296,7 +296,7 @@ as bool,
 /// @nodoc
 mixin _$ProductPrice {
 
-@JsonKey(name: 'total_paise') int get totalPaise;@JsonKey(name: 'total_display') String get totalDisplay;@JsonKey(name: 'gold_value_paise') int get goldValuePaise;@JsonKey(name: 'gold_value_display') String get goldValueDisplay;@JsonKey(name: 'making_charge_paise') int get makingChargePaise;@JsonKey(name: 'making_charge_display') String get makingChargeDisplay;@JsonKey(name: 'wastage_paise') int get wastagePaise;@JsonKey(name: 'gst_paise') int get gstPaise;@JsonKey(name: 'gst_display') String get gstDisplay;@JsonKey(name: 'rate_used_paise') int get rateUsedPaise;@JsonKey(name: 'rate_display') String get rateDisplay;@JsonKey(name: 'rate_updated_at') String get rateUpdatedAt;@JsonKey(name: 'price_valid_until') String get priceValidUntil;
+@JsonKey(name: 'total_paise') int get totalPaise;@JsonKey(name: 'total_display') String get totalDisplay;@JsonKey(name: 'gold_value_paise') int get goldValuePaise;@JsonKey(name: 'gold_value_display') String get goldValueDisplay;@JsonKey(name: 'making_charge_paise') int get makingChargePaise;@JsonKey(name: 'making_charge_display') String get makingChargeDisplay;@JsonKey(name: 'wastage_paise') int get wastagePaise;@JsonKey(name: 'stone_value_paise') int get stoneValuePaise;@JsonKey(name: 'gst_paise') int get gstPaise;@JsonKey(name: 'gst_display') String get gstDisplay;@JsonKey(name: 'rate_used_paise') int get rateUsedPaise;@JsonKey(name: 'rate_display') String get rateDisplay;@JsonKey(name: 'rate_updated_at') String get rateUpdatedAt;@JsonKey(name: 'price_valid_until') String get priceValidUntil;
 /// Create a copy of ProductPrice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -309,16 +309,16 @@ $ProductPriceCopyWith<ProductPrice> get copyWith => _$ProductPriceCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductPrice&&(identical(other.totalPaise, totalPaise) || other.totalPaise == totalPaise)&&(identical(other.totalDisplay, totalDisplay) || other.totalDisplay == totalDisplay)&&(identical(other.goldValuePaise, goldValuePaise) || other.goldValuePaise == goldValuePaise)&&(identical(other.goldValueDisplay, goldValueDisplay) || other.goldValueDisplay == goldValueDisplay)&&(identical(other.makingChargePaise, makingChargePaise) || other.makingChargePaise == makingChargePaise)&&(identical(other.makingChargeDisplay, makingChargeDisplay) || other.makingChargeDisplay == makingChargeDisplay)&&(identical(other.wastagePaise, wastagePaise) || other.wastagePaise == wastagePaise)&&(identical(other.gstPaise, gstPaise) || other.gstPaise == gstPaise)&&(identical(other.gstDisplay, gstDisplay) || other.gstDisplay == gstDisplay)&&(identical(other.rateUsedPaise, rateUsedPaise) || other.rateUsedPaise == rateUsedPaise)&&(identical(other.rateDisplay, rateDisplay) || other.rateDisplay == rateDisplay)&&(identical(other.rateUpdatedAt, rateUpdatedAt) || other.rateUpdatedAt == rateUpdatedAt)&&(identical(other.priceValidUntil, priceValidUntil) || other.priceValidUntil == priceValidUntil));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductPrice&&(identical(other.totalPaise, totalPaise) || other.totalPaise == totalPaise)&&(identical(other.totalDisplay, totalDisplay) || other.totalDisplay == totalDisplay)&&(identical(other.goldValuePaise, goldValuePaise) || other.goldValuePaise == goldValuePaise)&&(identical(other.goldValueDisplay, goldValueDisplay) || other.goldValueDisplay == goldValueDisplay)&&(identical(other.makingChargePaise, makingChargePaise) || other.makingChargePaise == makingChargePaise)&&(identical(other.makingChargeDisplay, makingChargeDisplay) || other.makingChargeDisplay == makingChargeDisplay)&&(identical(other.wastagePaise, wastagePaise) || other.wastagePaise == wastagePaise)&&(identical(other.stoneValuePaise, stoneValuePaise) || other.stoneValuePaise == stoneValuePaise)&&(identical(other.gstPaise, gstPaise) || other.gstPaise == gstPaise)&&(identical(other.gstDisplay, gstDisplay) || other.gstDisplay == gstDisplay)&&(identical(other.rateUsedPaise, rateUsedPaise) || other.rateUsedPaise == rateUsedPaise)&&(identical(other.rateDisplay, rateDisplay) || other.rateDisplay == rateDisplay)&&(identical(other.rateUpdatedAt, rateUpdatedAt) || other.rateUpdatedAt == rateUpdatedAt)&&(identical(other.priceValidUntil, priceValidUntil) || other.priceValidUntil == priceValidUntil));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,totalPaise,totalDisplay,goldValuePaise,goldValueDisplay,makingChargePaise,makingChargeDisplay,wastagePaise,gstPaise,gstDisplay,rateUsedPaise,rateDisplay,rateUpdatedAt,priceValidUntil);
+int get hashCode => Object.hash(runtimeType,totalPaise,totalDisplay,goldValuePaise,goldValueDisplay,makingChargePaise,makingChargeDisplay,wastagePaise,stoneValuePaise,gstPaise,gstDisplay,rateUsedPaise,rateDisplay,rateUpdatedAt,priceValidUntil);
 
 @override
 String toString() {
-  return 'ProductPrice(totalPaise: $totalPaise, totalDisplay: $totalDisplay, goldValuePaise: $goldValuePaise, goldValueDisplay: $goldValueDisplay, makingChargePaise: $makingChargePaise, makingChargeDisplay: $makingChargeDisplay, wastagePaise: $wastagePaise, gstPaise: $gstPaise, gstDisplay: $gstDisplay, rateUsedPaise: $rateUsedPaise, rateDisplay: $rateDisplay, rateUpdatedAt: $rateUpdatedAt, priceValidUntil: $priceValidUntil)';
+  return 'ProductPrice(totalPaise: $totalPaise, totalDisplay: $totalDisplay, goldValuePaise: $goldValuePaise, goldValueDisplay: $goldValueDisplay, makingChargePaise: $makingChargePaise, makingChargeDisplay: $makingChargeDisplay, wastagePaise: $wastagePaise, stoneValuePaise: $stoneValuePaise, gstPaise: $gstPaise, gstDisplay: $gstDisplay, rateUsedPaise: $rateUsedPaise, rateDisplay: $rateDisplay, rateUpdatedAt: $rateUpdatedAt, priceValidUntil: $priceValidUntil)';
 }
 
 
@@ -329,7 +329,7 @@ abstract mixin class $ProductPriceCopyWith<$Res>  {
   factory $ProductPriceCopyWith(ProductPrice value, $Res Function(ProductPrice) _then) = _$ProductPriceCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'total_paise') int totalPaise,@JsonKey(name: 'total_display') String totalDisplay,@JsonKey(name: 'gold_value_paise') int goldValuePaise,@JsonKey(name: 'gold_value_display') String goldValueDisplay,@JsonKey(name: 'making_charge_paise') int makingChargePaise,@JsonKey(name: 'making_charge_display') String makingChargeDisplay,@JsonKey(name: 'wastage_paise') int wastagePaise,@JsonKey(name: 'gst_paise') int gstPaise,@JsonKey(name: 'gst_display') String gstDisplay,@JsonKey(name: 'rate_used_paise') int rateUsedPaise,@JsonKey(name: 'rate_display') String rateDisplay,@JsonKey(name: 'rate_updated_at') String rateUpdatedAt,@JsonKey(name: 'price_valid_until') String priceValidUntil
+@JsonKey(name: 'total_paise') int totalPaise,@JsonKey(name: 'total_display') String totalDisplay,@JsonKey(name: 'gold_value_paise') int goldValuePaise,@JsonKey(name: 'gold_value_display') String goldValueDisplay,@JsonKey(name: 'making_charge_paise') int makingChargePaise,@JsonKey(name: 'making_charge_display') String makingChargeDisplay,@JsonKey(name: 'wastage_paise') int wastagePaise,@JsonKey(name: 'stone_value_paise') int stoneValuePaise,@JsonKey(name: 'gst_paise') int gstPaise,@JsonKey(name: 'gst_display') String gstDisplay,@JsonKey(name: 'rate_used_paise') int rateUsedPaise,@JsonKey(name: 'rate_display') String rateDisplay,@JsonKey(name: 'rate_updated_at') String rateUpdatedAt,@JsonKey(name: 'price_valid_until') String priceValidUntil
 });
 
 
@@ -346,7 +346,7 @@ class _$ProductPriceCopyWithImpl<$Res>
 
 /// Create a copy of ProductPrice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? totalPaise = null,Object? totalDisplay = null,Object? goldValuePaise = null,Object? goldValueDisplay = null,Object? makingChargePaise = null,Object? makingChargeDisplay = null,Object? wastagePaise = null,Object? gstPaise = null,Object? gstDisplay = null,Object? rateUsedPaise = null,Object? rateDisplay = null,Object? rateUpdatedAt = null,Object? priceValidUntil = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? totalPaise = null,Object? totalDisplay = null,Object? goldValuePaise = null,Object? goldValueDisplay = null,Object? makingChargePaise = null,Object? makingChargeDisplay = null,Object? wastagePaise = null,Object? stoneValuePaise = null,Object? gstPaise = null,Object? gstDisplay = null,Object? rateUsedPaise = null,Object? rateDisplay = null,Object? rateUpdatedAt = null,Object? priceValidUntil = null,}) {
   return _then(_self.copyWith(
 totalPaise: null == totalPaise ? _self.totalPaise : totalPaise // ignore: cast_nullable_to_non_nullable
 as int,totalDisplay: null == totalDisplay ? _self.totalDisplay : totalDisplay // ignore: cast_nullable_to_non_nullable
@@ -355,6 +355,7 @@ as int,goldValueDisplay: null == goldValueDisplay ? _self.goldValueDisplay : gol
 as String,makingChargePaise: null == makingChargePaise ? _self.makingChargePaise : makingChargePaise // ignore: cast_nullable_to_non_nullable
 as int,makingChargeDisplay: null == makingChargeDisplay ? _self.makingChargeDisplay : makingChargeDisplay // ignore: cast_nullable_to_non_nullable
 as String,wastagePaise: null == wastagePaise ? _self.wastagePaise : wastagePaise // ignore: cast_nullable_to_non_nullable
+as int,stoneValuePaise: null == stoneValuePaise ? _self.stoneValuePaise : stoneValuePaise // ignore: cast_nullable_to_non_nullable
 as int,gstPaise: null == gstPaise ? _self.gstPaise : gstPaise // ignore: cast_nullable_to_non_nullable
 as int,gstDisplay: null == gstDisplay ? _self.gstDisplay : gstDisplay // ignore: cast_nullable_to_non_nullable
 as String,rateUsedPaise: null == rateUsedPaise ? _self.rateUsedPaise : rateUsedPaise // ignore: cast_nullable_to_non_nullable
@@ -446,10 +447,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'total_paise')  int totalPaise, @JsonKey(name: 'total_display')  String totalDisplay, @JsonKey(name: 'gold_value_paise')  int goldValuePaise, @JsonKey(name: 'gold_value_display')  String goldValueDisplay, @JsonKey(name: 'making_charge_paise')  int makingChargePaise, @JsonKey(name: 'making_charge_display')  String makingChargeDisplay, @JsonKey(name: 'wastage_paise')  int wastagePaise, @JsonKey(name: 'gst_paise')  int gstPaise, @JsonKey(name: 'gst_display')  String gstDisplay, @JsonKey(name: 'rate_used_paise')  int rateUsedPaise, @JsonKey(name: 'rate_display')  String rateDisplay, @JsonKey(name: 'rate_updated_at')  String rateUpdatedAt, @JsonKey(name: 'price_valid_until')  String priceValidUntil)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'total_paise')  int totalPaise, @JsonKey(name: 'total_display')  String totalDisplay, @JsonKey(name: 'gold_value_paise')  int goldValuePaise, @JsonKey(name: 'gold_value_display')  String goldValueDisplay, @JsonKey(name: 'making_charge_paise')  int makingChargePaise, @JsonKey(name: 'making_charge_display')  String makingChargeDisplay, @JsonKey(name: 'wastage_paise')  int wastagePaise, @JsonKey(name: 'stone_value_paise')  int stoneValuePaise, @JsonKey(name: 'gst_paise')  int gstPaise, @JsonKey(name: 'gst_display')  String gstDisplay, @JsonKey(name: 'rate_used_paise')  int rateUsedPaise, @JsonKey(name: 'rate_display')  String rateDisplay, @JsonKey(name: 'rate_updated_at')  String rateUpdatedAt, @JsonKey(name: 'price_valid_until')  String priceValidUntil)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductPrice() when $default != null:
-return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.goldValueDisplay,_that.makingChargePaise,_that.makingChargeDisplay,_that.wastagePaise,_that.gstPaise,_that.gstDisplay,_that.rateUsedPaise,_that.rateDisplay,_that.rateUpdatedAt,_that.priceValidUntil);case _:
+return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.goldValueDisplay,_that.makingChargePaise,_that.makingChargeDisplay,_that.wastagePaise,_that.stoneValuePaise,_that.gstPaise,_that.gstDisplay,_that.rateUsedPaise,_that.rateDisplay,_that.rateUpdatedAt,_that.priceValidUntil);case _:
   return orElse();
 
 }
@@ -467,10 +468,10 @@ return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.g
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'total_paise')  int totalPaise, @JsonKey(name: 'total_display')  String totalDisplay, @JsonKey(name: 'gold_value_paise')  int goldValuePaise, @JsonKey(name: 'gold_value_display')  String goldValueDisplay, @JsonKey(name: 'making_charge_paise')  int makingChargePaise, @JsonKey(name: 'making_charge_display')  String makingChargeDisplay, @JsonKey(name: 'wastage_paise')  int wastagePaise, @JsonKey(name: 'gst_paise')  int gstPaise, @JsonKey(name: 'gst_display')  String gstDisplay, @JsonKey(name: 'rate_used_paise')  int rateUsedPaise, @JsonKey(name: 'rate_display')  String rateDisplay, @JsonKey(name: 'rate_updated_at')  String rateUpdatedAt, @JsonKey(name: 'price_valid_until')  String priceValidUntil)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'total_paise')  int totalPaise, @JsonKey(name: 'total_display')  String totalDisplay, @JsonKey(name: 'gold_value_paise')  int goldValuePaise, @JsonKey(name: 'gold_value_display')  String goldValueDisplay, @JsonKey(name: 'making_charge_paise')  int makingChargePaise, @JsonKey(name: 'making_charge_display')  String makingChargeDisplay, @JsonKey(name: 'wastage_paise')  int wastagePaise, @JsonKey(name: 'stone_value_paise')  int stoneValuePaise, @JsonKey(name: 'gst_paise')  int gstPaise, @JsonKey(name: 'gst_display')  String gstDisplay, @JsonKey(name: 'rate_used_paise')  int rateUsedPaise, @JsonKey(name: 'rate_display')  String rateDisplay, @JsonKey(name: 'rate_updated_at')  String rateUpdatedAt, @JsonKey(name: 'price_valid_until')  String priceValidUntil)  $default,) {final _that = this;
 switch (_that) {
 case _ProductPrice():
-return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.goldValueDisplay,_that.makingChargePaise,_that.makingChargeDisplay,_that.wastagePaise,_that.gstPaise,_that.gstDisplay,_that.rateUsedPaise,_that.rateDisplay,_that.rateUpdatedAt,_that.priceValidUntil);case _:
+return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.goldValueDisplay,_that.makingChargePaise,_that.makingChargeDisplay,_that.wastagePaise,_that.stoneValuePaise,_that.gstPaise,_that.gstDisplay,_that.rateUsedPaise,_that.rateDisplay,_that.rateUpdatedAt,_that.priceValidUntil);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -487,10 +488,10 @@ return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.g
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'total_paise')  int totalPaise, @JsonKey(name: 'total_display')  String totalDisplay, @JsonKey(name: 'gold_value_paise')  int goldValuePaise, @JsonKey(name: 'gold_value_display')  String goldValueDisplay, @JsonKey(name: 'making_charge_paise')  int makingChargePaise, @JsonKey(name: 'making_charge_display')  String makingChargeDisplay, @JsonKey(name: 'wastage_paise')  int wastagePaise, @JsonKey(name: 'gst_paise')  int gstPaise, @JsonKey(name: 'gst_display')  String gstDisplay, @JsonKey(name: 'rate_used_paise')  int rateUsedPaise, @JsonKey(name: 'rate_display')  String rateDisplay, @JsonKey(name: 'rate_updated_at')  String rateUpdatedAt, @JsonKey(name: 'price_valid_until')  String priceValidUntil)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'total_paise')  int totalPaise, @JsonKey(name: 'total_display')  String totalDisplay, @JsonKey(name: 'gold_value_paise')  int goldValuePaise, @JsonKey(name: 'gold_value_display')  String goldValueDisplay, @JsonKey(name: 'making_charge_paise')  int makingChargePaise, @JsonKey(name: 'making_charge_display')  String makingChargeDisplay, @JsonKey(name: 'wastage_paise')  int wastagePaise, @JsonKey(name: 'stone_value_paise')  int stoneValuePaise, @JsonKey(name: 'gst_paise')  int gstPaise, @JsonKey(name: 'gst_display')  String gstDisplay, @JsonKey(name: 'rate_used_paise')  int rateUsedPaise, @JsonKey(name: 'rate_display')  String rateDisplay, @JsonKey(name: 'rate_updated_at')  String rateUpdatedAt, @JsonKey(name: 'price_valid_until')  String priceValidUntil)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductPrice() when $default != null:
-return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.goldValueDisplay,_that.makingChargePaise,_that.makingChargeDisplay,_that.wastagePaise,_that.gstPaise,_that.gstDisplay,_that.rateUsedPaise,_that.rateDisplay,_that.rateUpdatedAt,_that.priceValidUntil);case _:
+return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.goldValueDisplay,_that.makingChargePaise,_that.makingChargeDisplay,_that.wastagePaise,_that.stoneValuePaise,_that.gstPaise,_that.gstDisplay,_that.rateUsedPaise,_that.rateDisplay,_that.rateUpdatedAt,_that.priceValidUntil);case _:
   return null;
 
 }
@@ -502,7 +503,7 @@ return $default(_that.totalPaise,_that.totalDisplay,_that.goldValuePaise,_that.g
 @JsonSerializable()
 
 class _ProductPrice implements ProductPrice {
-  const _ProductPrice({@JsonKey(name: 'total_paise') required this.totalPaise, @JsonKey(name: 'total_display') required this.totalDisplay, @JsonKey(name: 'gold_value_paise') required this.goldValuePaise, @JsonKey(name: 'gold_value_display') required this.goldValueDisplay, @JsonKey(name: 'making_charge_paise') required this.makingChargePaise, @JsonKey(name: 'making_charge_display') required this.makingChargeDisplay, @JsonKey(name: 'wastage_paise') this.wastagePaise = 0, @JsonKey(name: 'gst_paise') required this.gstPaise, @JsonKey(name: 'gst_display') required this.gstDisplay, @JsonKey(name: 'rate_used_paise') required this.rateUsedPaise, @JsonKey(name: 'rate_display') required this.rateDisplay, @JsonKey(name: 'rate_updated_at') required this.rateUpdatedAt, @JsonKey(name: 'price_valid_until') required this.priceValidUntil});
+  const _ProductPrice({@JsonKey(name: 'total_paise') required this.totalPaise, @JsonKey(name: 'total_display') required this.totalDisplay, @JsonKey(name: 'gold_value_paise') required this.goldValuePaise, @JsonKey(name: 'gold_value_display') required this.goldValueDisplay, @JsonKey(name: 'making_charge_paise') required this.makingChargePaise, @JsonKey(name: 'making_charge_display') required this.makingChargeDisplay, @JsonKey(name: 'wastage_paise') this.wastagePaise = 0, @JsonKey(name: 'stone_value_paise') this.stoneValuePaise = 0, @JsonKey(name: 'gst_paise') required this.gstPaise, @JsonKey(name: 'gst_display') required this.gstDisplay, @JsonKey(name: 'rate_used_paise') required this.rateUsedPaise, @JsonKey(name: 'rate_display') required this.rateDisplay, @JsonKey(name: 'rate_updated_at') required this.rateUpdatedAt, @JsonKey(name: 'price_valid_until') required this.priceValidUntil});
   factory _ProductPrice.fromJson(Map<String, dynamic> json) => _$ProductPriceFromJson(json);
 
 @override@JsonKey(name: 'total_paise') final  int totalPaise;
@@ -512,6 +513,7 @@ class _ProductPrice implements ProductPrice {
 @override@JsonKey(name: 'making_charge_paise') final  int makingChargePaise;
 @override@JsonKey(name: 'making_charge_display') final  String makingChargeDisplay;
 @override@JsonKey(name: 'wastage_paise') final  int wastagePaise;
+@override@JsonKey(name: 'stone_value_paise') final  int stoneValuePaise;
 @override@JsonKey(name: 'gst_paise') final  int gstPaise;
 @override@JsonKey(name: 'gst_display') final  String gstDisplay;
 @override@JsonKey(name: 'rate_used_paise') final  int rateUsedPaise;
@@ -532,16 +534,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductPrice&&(identical(other.totalPaise, totalPaise) || other.totalPaise == totalPaise)&&(identical(other.totalDisplay, totalDisplay) || other.totalDisplay == totalDisplay)&&(identical(other.goldValuePaise, goldValuePaise) || other.goldValuePaise == goldValuePaise)&&(identical(other.goldValueDisplay, goldValueDisplay) || other.goldValueDisplay == goldValueDisplay)&&(identical(other.makingChargePaise, makingChargePaise) || other.makingChargePaise == makingChargePaise)&&(identical(other.makingChargeDisplay, makingChargeDisplay) || other.makingChargeDisplay == makingChargeDisplay)&&(identical(other.wastagePaise, wastagePaise) || other.wastagePaise == wastagePaise)&&(identical(other.gstPaise, gstPaise) || other.gstPaise == gstPaise)&&(identical(other.gstDisplay, gstDisplay) || other.gstDisplay == gstDisplay)&&(identical(other.rateUsedPaise, rateUsedPaise) || other.rateUsedPaise == rateUsedPaise)&&(identical(other.rateDisplay, rateDisplay) || other.rateDisplay == rateDisplay)&&(identical(other.rateUpdatedAt, rateUpdatedAt) || other.rateUpdatedAt == rateUpdatedAt)&&(identical(other.priceValidUntil, priceValidUntil) || other.priceValidUntil == priceValidUntil));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductPrice&&(identical(other.totalPaise, totalPaise) || other.totalPaise == totalPaise)&&(identical(other.totalDisplay, totalDisplay) || other.totalDisplay == totalDisplay)&&(identical(other.goldValuePaise, goldValuePaise) || other.goldValuePaise == goldValuePaise)&&(identical(other.goldValueDisplay, goldValueDisplay) || other.goldValueDisplay == goldValueDisplay)&&(identical(other.makingChargePaise, makingChargePaise) || other.makingChargePaise == makingChargePaise)&&(identical(other.makingChargeDisplay, makingChargeDisplay) || other.makingChargeDisplay == makingChargeDisplay)&&(identical(other.wastagePaise, wastagePaise) || other.wastagePaise == wastagePaise)&&(identical(other.stoneValuePaise, stoneValuePaise) || other.stoneValuePaise == stoneValuePaise)&&(identical(other.gstPaise, gstPaise) || other.gstPaise == gstPaise)&&(identical(other.gstDisplay, gstDisplay) || other.gstDisplay == gstDisplay)&&(identical(other.rateUsedPaise, rateUsedPaise) || other.rateUsedPaise == rateUsedPaise)&&(identical(other.rateDisplay, rateDisplay) || other.rateDisplay == rateDisplay)&&(identical(other.rateUpdatedAt, rateUpdatedAt) || other.rateUpdatedAt == rateUpdatedAt)&&(identical(other.priceValidUntil, priceValidUntil) || other.priceValidUntil == priceValidUntil));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,totalPaise,totalDisplay,goldValuePaise,goldValueDisplay,makingChargePaise,makingChargeDisplay,wastagePaise,gstPaise,gstDisplay,rateUsedPaise,rateDisplay,rateUpdatedAt,priceValidUntil);
+int get hashCode => Object.hash(runtimeType,totalPaise,totalDisplay,goldValuePaise,goldValueDisplay,makingChargePaise,makingChargeDisplay,wastagePaise,stoneValuePaise,gstPaise,gstDisplay,rateUsedPaise,rateDisplay,rateUpdatedAt,priceValidUntil);
 
 @override
 String toString() {
-  return 'ProductPrice(totalPaise: $totalPaise, totalDisplay: $totalDisplay, goldValuePaise: $goldValuePaise, goldValueDisplay: $goldValueDisplay, makingChargePaise: $makingChargePaise, makingChargeDisplay: $makingChargeDisplay, wastagePaise: $wastagePaise, gstPaise: $gstPaise, gstDisplay: $gstDisplay, rateUsedPaise: $rateUsedPaise, rateDisplay: $rateDisplay, rateUpdatedAt: $rateUpdatedAt, priceValidUntil: $priceValidUntil)';
+  return 'ProductPrice(totalPaise: $totalPaise, totalDisplay: $totalDisplay, goldValuePaise: $goldValuePaise, goldValueDisplay: $goldValueDisplay, makingChargePaise: $makingChargePaise, makingChargeDisplay: $makingChargeDisplay, wastagePaise: $wastagePaise, stoneValuePaise: $stoneValuePaise, gstPaise: $gstPaise, gstDisplay: $gstDisplay, rateUsedPaise: $rateUsedPaise, rateDisplay: $rateDisplay, rateUpdatedAt: $rateUpdatedAt, priceValidUntil: $priceValidUntil)';
 }
 
 
@@ -552,7 +554,7 @@ abstract mixin class _$ProductPriceCopyWith<$Res> implements $ProductPriceCopyWi
   factory _$ProductPriceCopyWith(_ProductPrice value, $Res Function(_ProductPrice) _then) = __$ProductPriceCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'total_paise') int totalPaise,@JsonKey(name: 'total_display') String totalDisplay,@JsonKey(name: 'gold_value_paise') int goldValuePaise,@JsonKey(name: 'gold_value_display') String goldValueDisplay,@JsonKey(name: 'making_charge_paise') int makingChargePaise,@JsonKey(name: 'making_charge_display') String makingChargeDisplay,@JsonKey(name: 'wastage_paise') int wastagePaise,@JsonKey(name: 'gst_paise') int gstPaise,@JsonKey(name: 'gst_display') String gstDisplay,@JsonKey(name: 'rate_used_paise') int rateUsedPaise,@JsonKey(name: 'rate_display') String rateDisplay,@JsonKey(name: 'rate_updated_at') String rateUpdatedAt,@JsonKey(name: 'price_valid_until') String priceValidUntil
+@JsonKey(name: 'total_paise') int totalPaise,@JsonKey(name: 'total_display') String totalDisplay,@JsonKey(name: 'gold_value_paise') int goldValuePaise,@JsonKey(name: 'gold_value_display') String goldValueDisplay,@JsonKey(name: 'making_charge_paise') int makingChargePaise,@JsonKey(name: 'making_charge_display') String makingChargeDisplay,@JsonKey(name: 'wastage_paise') int wastagePaise,@JsonKey(name: 'stone_value_paise') int stoneValuePaise,@JsonKey(name: 'gst_paise') int gstPaise,@JsonKey(name: 'gst_display') String gstDisplay,@JsonKey(name: 'rate_used_paise') int rateUsedPaise,@JsonKey(name: 'rate_display') String rateDisplay,@JsonKey(name: 'rate_updated_at') String rateUpdatedAt,@JsonKey(name: 'price_valid_until') String priceValidUntil
 });
 
 
@@ -569,7 +571,7 @@ class __$ProductPriceCopyWithImpl<$Res>
 
 /// Create a copy of ProductPrice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? totalPaise = null,Object? totalDisplay = null,Object? goldValuePaise = null,Object? goldValueDisplay = null,Object? makingChargePaise = null,Object? makingChargeDisplay = null,Object? wastagePaise = null,Object? gstPaise = null,Object? gstDisplay = null,Object? rateUsedPaise = null,Object? rateDisplay = null,Object? rateUpdatedAt = null,Object? priceValidUntil = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? totalPaise = null,Object? totalDisplay = null,Object? goldValuePaise = null,Object? goldValueDisplay = null,Object? makingChargePaise = null,Object? makingChargeDisplay = null,Object? wastagePaise = null,Object? stoneValuePaise = null,Object? gstPaise = null,Object? gstDisplay = null,Object? rateUsedPaise = null,Object? rateDisplay = null,Object? rateUpdatedAt = null,Object? priceValidUntil = null,}) {
   return _then(_ProductPrice(
 totalPaise: null == totalPaise ? _self.totalPaise : totalPaise // ignore: cast_nullable_to_non_nullable
 as int,totalDisplay: null == totalDisplay ? _self.totalDisplay : totalDisplay // ignore: cast_nullable_to_non_nullable
@@ -578,6 +580,7 @@ as int,goldValueDisplay: null == goldValueDisplay ? _self.goldValueDisplay : gol
 as String,makingChargePaise: null == makingChargePaise ? _self.makingChargePaise : makingChargePaise // ignore: cast_nullable_to_non_nullable
 as int,makingChargeDisplay: null == makingChargeDisplay ? _self.makingChargeDisplay : makingChargeDisplay // ignore: cast_nullable_to_non_nullable
 as String,wastagePaise: null == wastagePaise ? _self.wastagePaise : wastagePaise // ignore: cast_nullable_to_non_nullable
+as int,stoneValuePaise: null == stoneValuePaise ? _self.stoneValuePaise : stoneValuePaise // ignore: cast_nullable_to_non_nullable
 as int,gstPaise: null == gstPaise ? _self.gstPaise : gstPaise // ignore: cast_nullable_to_non_nullable
 as int,gstDisplay: null == gstDisplay ? _self.gstDisplay : gstDisplay // ignore: cast_nullable_to_non_nullable
 as String,rateUsedPaise: null == rateUsedPaise ? _self.rateUsedPaise : rateUsedPaise // ignore: cast_nullable_to_non_nullable
@@ -1136,7 +1139,7 @@ as bool,
 /// @nodoc
 mixin _$Product {
 
- String get id; String get sku; String get name; CatalogRef? get category; CatalogRef? get collection; String get purity;@JsonKey(name: 'purity_display') String get purityDisplay;@JsonKey(name: 'weight_grams') String get weightGrams;@JsonKey(name: 'weight_display') String get weightDisplay; ProductPrice get price;@JsonKey(name: 'scheme_monthly') SchemeMonthly? get schemeMonthly;@JsonKey(name: 'primary_image') String? get primaryImage;@JsonKey(name: 'is_in_vault') bool get isInVault;@JsonKey(name: 'stock_available') bool get stockAvailable;@JsonKey(name: 'stock_label') String? get stockLabel;@JsonKey(name: 'has_ar') bool get hasAr; List<String> get badges; List<ProductImage> get images; String? get description;
+ String get id; String get sku; String get name; CatalogRef? get category; CatalogRef? get collection; String get purity;@JsonKey(name: 'purity_display') String get purityDisplay;@JsonKey(name: 'weight_grams') String get weightGrams;@JsonKey(name: 'weight_display') String get weightDisplay; ProductPrice get price;@JsonKey(name: 'scheme_monthly') SchemeMonthly? get schemeMonthly;@JsonKey(name: 'primary_image') String? get primaryImage;@JsonKey(name: 'is_in_vault') bool get isInVault;@JsonKey(name: 'stock_available') bool get stockAvailable;@JsonKey(name: 'stock_label') String? get stockLabel;@JsonKey(name: 'has_ar') bool get hasAr;@JsonKey(name: 'hallmark_number') String? get hallmarkNumber;@JsonKey(name: 'stock_quantity_available') int? get stockQuantityAvailable; List<String> get badges; List<ProductImage> get images; String? get description;
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1149,16 +1152,16 @@ $ProductCopyWith<Product> get copyWith => _$ProductCopyWithImpl<Product>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Product&&(identical(other.id, id) || other.id == id)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.collection, collection) || other.collection == collection)&&(identical(other.purity, purity) || other.purity == purity)&&(identical(other.purityDisplay, purityDisplay) || other.purityDisplay == purityDisplay)&&(identical(other.weightGrams, weightGrams) || other.weightGrams == weightGrams)&&(identical(other.weightDisplay, weightDisplay) || other.weightDisplay == weightDisplay)&&(identical(other.price, price) || other.price == price)&&(identical(other.schemeMonthly, schemeMonthly) || other.schemeMonthly == schemeMonthly)&&(identical(other.primaryImage, primaryImage) || other.primaryImage == primaryImage)&&(identical(other.isInVault, isInVault) || other.isInVault == isInVault)&&(identical(other.stockAvailable, stockAvailable) || other.stockAvailable == stockAvailable)&&(identical(other.stockLabel, stockLabel) || other.stockLabel == stockLabel)&&(identical(other.hasAr, hasAr) || other.hasAr == hasAr)&&const DeepCollectionEquality().equals(other.badges, badges)&&const DeepCollectionEquality().equals(other.images, images)&&(identical(other.description, description) || other.description == description));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Product&&(identical(other.id, id) || other.id == id)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.collection, collection) || other.collection == collection)&&(identical(other.purity, purity) || other.purity == purity)&&(identical(other.purityDisplay, purityDisplay) || other.purityDisplay == purityDisplay)&&(identical(other.weightGrams, weightGrams) || other.weightGrams == weightGrams)&&(identical(other.weightDisplay, weightDisplay) || other.weightDisplay == weightDisplay)&&(identical(other.price, price) || other.price == price)&&(identical(other.schemeMonthly, schemeMonthly) || other.schemeMonthly == schemeMonthly)&&(identical(other.primaryImage, primaryImage) || other.primaryImage == primaryImage)&&(identical(other.isInVault, isInVault) || other.isInVault == isInVault)&&(identical(other.stockAvailable, stockAvailable) || other.stockAvailable == stockAvailable)&&(identical(other.stockLabel, stockLabel) || other.stockLabel == stockLabel)&&(identical(other.hasAr, hasAr) || other.hasAr == hasAr)&&(identical(other.hallmarkNumber, hallmarkNumber) || other.hallmarkNumber == hallmarkNumber)&&(identical(other.stockQuantityAvailable, stockQuantityAvailable) || other.stockQuantityAvailable == stockQuantityAvailable)&&const DeepCollectionEquality().equals(other.badges, badges)&&const DeepCollectionEquality().equals(other.images, images)&&(identical(other.description, description) || other.description == description));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,sku,name,category,collection,purity,purityDisplay,weightGrams,weightDisplay,price,schemeMonthly,primaryImage,isInVault,stockAvailable,stockLabel,hasAr,const DeepCollectionEquality().hash(badges),const DeepCollectionEquality().hash(images),description]);
+int get hashCode => Object.hashAll([runtimeType,id,sku,name,category,collection,purity,purityDisplay,weightGrams,weightDisplay,price,schemeMonthly,primaryImage,isInVault,stockAvailable,stockLabel,hasAr,hallmarkNumber,stockQuantityAvailable,const DeepCollectionEquality().hash(badges),const DeepCollectionEquality().hash(images),description]);
 
 @override
 String toString() {
-  return 'Product(id: $id, sku: $sku, name: $name, category: $category, collection: $collection, purity: $purity, purityDisplay: $purityDisplay, weightGrams: $weightGrams, weightDisplay: $weightDisplay, price: $price, schemeMonthly: $schemeMonthly, primaryImage: $primaryImage, isInVault: $isInVault, stockAvailable: $stockAvailable, stockLabel: $stockLabel, hasAr: $hasAr, badges: $badges, images: $images, description: $description)';
+  return 'Product(id: $id, sku: $sku, name: $name, category: $category, collection: $collection, purity: $purity, purityDisplay: $purityDisplay, weightGrams: $weightGrams, weightDisplay: $weightDisplay, price: $price, schemeMonthly: $schemeMonthly, primaryImage: $primaryImage, isInVault: $isInVault, stockAvailable: $stockAvailable, stockLabel: $stockLabel, hasAr: $hasAr, hallmarkNumber: $hallmarkNumber, stockQuantityAvailable: $stockQuantityAvailable, badges: $badges, images: $images, description: $description)';
 }
 
 
@@ -1169,7 +1172,7 @@ abstract mixin class $ProductCopyWith<$Res>  {
   factory $ProductCopyWith(Product value, $Res Function(Product) _then) = _$ProductCopyWithImpl;
 @useResult
 $Res call({
- String id, String sku, String name, CatalogRef? category, CatalogRef? collection, String purity,@JsonKey(name: 'purity_display') String purityDisplay,@JsonKey(name: 'weight_grams') String weightGrams,@JsonKey(name: 'weight_display') String weightDisplay, ProductPrice price,@JsonKey(name: 'scheme_monthly') SchemeMonthly? schemeMonthly,@JsonKey(name: 'primary_image') String? primaryImage,@JsonKey(name: 'is_in_vault') bool isInVault,@JsonKey(name: 'stock_available') bool stockAvailable,@JsonKey(name: 'stock_label') String? stockLabel,@JsonKey(name: 'has_ar') bool hasAr, List<String> badges, List<ProductImage> images, String? description
+ String id, String sku, String name, CatalogRef? category, CatalogRef? collection, String purity,@JsonKey(name: 'purity_display') String purityDisplay,@JsonKey(name: 'weight_grams') String weightGrams,@JsonKey(name: 'weight_display') String weightDisplay, ProductPrice price,@JsonKey(name: 'scheme_monthly') SchemeMonthly? schemeMonthly,@JsonKey(name: 'primary_image') String? primaryImage,@JsonKey(name: 'is_in_vault') bool isInVault,@JsonKey(name: 'stock_available') bool stockAvailable,@JsonKey(name: 'stock_label') String? stockLabel,@JsonKey(name: 'has_ar') bool hasAr,@JsonKey(name: 'hallmark_number') String? hallmarkNumber,@JsonKey(name: 'stock_quantity_available') int? stockQuantityAvailable, List<String> badges, List<ProductImage> images, String? description
 });
 
 
@@ -1186,7 +1189,7 @@ class _$ProductCopyWithImpl<$Res>
 
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? sku = null,Object? name = null,Object? category = freezed,Object? collection = freezed,Object? purity = null,Object? purityDisplay = null,Object? weightGrams = null,Object? weightDisplay = null,Object? price = null,Object? schemeMonthly = freezed,Object? primaryImage = freezed,Object? isInVault = null,Object? stockAvailable = null,Object? stockLabel = freezed,Object? hasAr = null,Object? badges = null,Object? images = null,Object? description = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? sku = null,Object? name = null,Object? category = freezed,Object? collection = freezed,Object? purity = null,Object? purityDisplay = null,Object? weightGrams = null,Object? weightDisplay = null,Object? price = null,Object? schemeMonthly = freezed,Object? primaryImage = freezed,Object? isInVault = null,Object? stockAvailable = null,Object? stockLabel = freezed,Object? hasAr = null,Object? hallmarkNumber = freezed,Object? stockQuantityAvailable = freezed,Object? badges = null,Object? images = null,Object? description = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,sku: null == sku ? _self.sku : sku // ignore: cast_nullable_to_non_nullable
@@ -1204,7 +1207,9 @@ as String?,isInVault: null == isInVault ? _self.isInVault : isInVault // ignore:
 as bool,stockAvailable: null == stockAvailable ? _self.stockAvailable : stockAvailable // ignore: cast_nullable_to_non_nullable
 as bool,stockLabel: freezed == stockLabel ? _self.stockLabel : stockLabel // ignore: cast_nullable_to_non_nullable
 as String?,hasAr: null == hasAr ? _self.hasAr : hasAr // ignore: cast_nullable_to_non_nullable
-as bool,badges: null == badges ? _self.badges : badges // ignore: cast_nullable_to_non_nullable
+as bool,hallmarkNumber: freezed == hallmarkNumber ? _self.hallmarkNumber : hallmarkNumber // ignore: cast_nullable_to_non_nullable
+as String?,stockQuantityAvailable: freezed == stockQuantityAvailable ? _self.stockQuantityAvailable : stockQuantityAvailable // ignore: cast_nullable_to_non_nullable
+as int?,badges: null == badges ? _self.badges : badges // ignore: cast_nullable_to_non_nullable
 as List<String>,images: null == images ? _self.images : images // ignore: cast_nullable_to_non_nullable
 as List<ProductImage>,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -1337,10 +1342,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String sku,  String name,  CatalogRef? category,  CatalogRef? collection,  String purity, @JsonKey(name: 'purity_display')  String purityDisplay, @JsonKey(name: 'weight_grams')  String weightGrams, @JsonKey(name: 'weight_display')  String weightDisplay,  ProductPrice price, @JsonKey(name: 'scheme_monthly')  SchemeMonthly? schemeMonthly, @JsonKey(name: 'primary_image')  String? primaryImage, @JsonKey(name: 'is_in_vault')  bool isInVault, @JsonKey(name: 'stock_available')  bool stockAvailable, @JsonKey(name: 'stock_label')  String? stockLabel, @JsonKey(name: 'has_ar')  bool hasAr,  List<String> badges,  List<ProductImage> images,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String sku,  String name,  CatalogRef? category,  CatalogRef? collection,  String purity, @JsonKey(name: 'purity_display')  String purityDisplay, @JsonKey(name: 'weight_grams')  String weightGrams, @JsonKey(name: 'weight_display')  String weightDisplay,  ProductPrice price, @JsonKey(name: 'scheme_monthly')  SchemeMonthly? schemeMonthly, @JsonKey(name: 'primary_image')  String? primaryImage, @JsonKey(name: 'is_in_vault')  bool isInVault, @JsonKey(name: 'stock_available')  bool stockAvailable, @JsonKey(name: 'stock_label')  String? stockLabel, @JsonKey(name: 'has_ar')  bool hasAr, @JsonKey(name: 'hallmark_number')  String? hallmarkNumber, @JsonKey(name: 'stock_quantity_available')  int? stockQuantityAvailable,  List<String> badges,  List<ProductImage> images,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
-return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_that.purity,_that.purityDisplay,_that.weightGrams,_that.weightDisplay,_that.price,_that.schemeMonthly,_that.primaryImage,_that.isInVault,_that.stockAvailable,_that.stockLabel,_that.hasAr,_that.badges,_that.images,_that.description);case _:
+return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_that.purity,_that.purityDisplay,_that.weightGrams,_that.weightDisplay,_that.price,_that.schemeMonthly,_that.primaryImage,_that.isInVault,_that.stockAvailable,_that.stockLabel,_that.hasAr,_that.hallmarkNumber,_that.stockQuantityAvailable,_that.badges,_that.images,_that.description);case _:
   return orElse();
 
 }
@@ -1358,10 +1363,10 @@ return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String sku,  String name,  CatalogRef? category,  CatalogRef? collection,  String purity, @JsonKey(name: 'purity_display')  String purityDisplay, @JsonKey(name: 'weight_grams')  String weightGrams, @JsonKey(name: 'weight_display')  String weightDisplay,  ProductPrice price, @JsonKey(name: 'scheme_monthly')  SchemeMonthly? schemeMonthly, @JsonKey(name: 'primary_image')  String? primaryImage, @JsonKey(name: 'is_in_vault')  bool isInVault, @JsonKey(name: 'stock_available')  bool stockAvailable, @JsonKey(name: 'stock_label')  String? stockLabel, @JsonKey(name: 'has_ar')  bool hasAr,  List<String> badges,  List<ProductImage> images,  String? description)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String sku,  String name,  CatalogRef? category,  CatalogRef? collection,  String purity, @JsonKey(name: 'purity_display')  String purityDisplay, @JsonKey(name: 'weight_grams')  String weightGrams, @JsonKey(name: 'weight_display')  String weightDisplay,  ProductPrice price, @JsonKey(name: 'scheme_monthly')  SchemeMonthly? schemeMonthly, @JsonKey(name: 'primary_image')  String? primaryImage, @JsonKey(name: 'is_in_vault')  bool isInVault, @JsonKey(name: 'stock_available')  bool stockAvailable, @JsonKey(name: 'stock_label')  String? stockLabel, @JsonKey(name: 'has_ar')  bool hasAr, @JsonKey(name: 'hallmark_number')  String? hallmarkNumber, @JsonKey(name: 'stock_quantity_available')  int? stockQuantityAvailable,  List<String> badges,  List<ProductImage> images,  String? description)  $default,) {final _that = this;
 switch (_that) {
 case _Product():
-return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_that.purity,_that.purityDisplay,_that.weightGrams,_that.weightDisplay,_that.price,_that.schemeMonthly,_that.primaryImage,_that.isInVault,_that.stockAvailable,_that.stockLabel,_that.hasAr,_that.badges,_that.images,_that.description);case _:
+return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_that.purity,_that.purityDisplay,_that.weightGrams,_that.weightDisplay,_that.price,_that.schemeMonthly,_that.primaryImage,_that.isInVault,_that.stockAvailable,_that.stockLabel,_that.hasAr,_that.hallmarkNumber,_that.stockQuantityAvailable,_that.badges,_that.images,_that.description);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1378,10 +1383,10 @@ return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String sku,  String name,  CatalogRef? category,  CatalogRef? collection,  String purity, @JsonKey(name: 'purity_display')  String purityDisplay, @JsonKey(name: 'weight_grams')  String weightGrams, @JsonKey(name: 'weight_display')  String weightDisplay,  ProductPrice price, @JsonKey(name: 'scheme_monthly')  SchemeMonthly? schemeMonthly, @JsonKey(name: 'primary_image')  String? primaryImage, @JsonKey(name: 'is_in_vault')  bool isInVault, @JsonKey(name: 'stock_available')  bool stockAvailable, @JsonKey(name: 'stock_label')  String? stockLabel, @JsonKey(name: 'has_ar')  bool hasAr,  List<String> badges,  List<ProductImage> images,  String? description)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String sku,  String name,  CatalogRef? category,  CatalogRef? collection,  String purity, @JsonKey(name: 'purity_display')  String purityDisplay, @JsonKey(name: 'weight_grams')  String weightGrams, @JsonKey(name: 'weight_display')  String weightDisplay,  ProductPrice price, @JsonKey(name: 'scheme_monthly')  SchemeMonthly? schemeMonthly, @JsonKey(name: 'primary_image')  String? primaryImage, @JsonKey(name: 'is_in_vault')  bool isInVault, @JsonKey(name: 'stock_available')  bool stockAvailable, @JsonKey(name: 'stock_label')  String? stockLabel, @JsonKey(name: 'has_ar')  bool hasAr, @JsonKey(name: 'hallmark_number')  String? hallmarkNumber, @JsonKey(name: 'stock_quantity_available')  int? stockQuantityAvailable,  List<String> badges,  List<ProductImage> images,  String? description)?  $default,) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
-return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_that.purity,_that.purityDisplay,_that.weightGrams,_that.weightDisplay,_that.price,_that.schemeMonthly,_that.primaryImage,_that.isInVault,_that.stockAvailable,_that.stockLabel,_that.hasAr,_that.badges,_that.images,_that.description);case _:
+return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_that.purity,_that.purityDisplay,_that.weightGrams,_that.weightDisplay,_that.price,_that.schemeMonthly,_that.primaryImage,_that.isInVault,_that.stockAvailable,_that.stockLabel,_that.hasAr,_that.hallmarkNumber,_that.stockQuantityAvailable,_that.badges,_that.images,_that.description);case _:
   return null;
 
 }
@@ -1393,7 +1398,7 @@ return $default(_that.id,_that.sku,_that.name,_that.category,_that.collection,_t
 @JsonSerializable()
 
 class _Product implements Product {
-  const _Product({required this.id, required this.sku, required this.name, this.category, this.collection, required this.purity, @JsonKey(name: 'purity_display') required this.purityDisplay, @JsonKey(name: 'weight_grams') required this.weightGrams, @JsonKey(name: 'weight_display') required this.weightDisplay, required this.price, @JsonKey(name: 'scheme_monthly') this.schemeMonthly, @JsonKey(name: 'primary_image') this.primaryImage, @JsonKey(name: 'is_in_vault') this.isInVault = false, @JsonKey(name: 'stock_available') this.stockAvailable = true, @JsonKey(name: 'stock_label') this.stockLabel, @JsonKey(name: 'has_ar') this.hasAr = false, final  List<String> badges = const <String>[], final  List<ProductImage> images = const <ProductImage>[], this.description}): _badges = badges,_images = images;
+  const _Product({required this.id, required this.sku, required this.name, this.category, this.collection, required this.purity, @JsonKey(name: 'purity_display') required this.purityDisplay, @JsonKey(name: 'weight_grams') required this.weightGrams, @JsonKey(name: 'weight_display') required this.weightDisplay, required this.price, @JsonKey(name: 'scheme_monthly') this.schemeMonthly, @JsonKey(name: 'primary_image') this.primaryImage, @JsonKey(name: 'is_in_vault') this.isInVault = false, @JsonKey(name: 'stock_available') this.stockAvailable = true, @JsonKey(name: 'stock_label') this.stockLabel, @JsonKey(name: 'has_ar') this.hasAr = false, @JsonKey(name: 'hallmark_number') this.hallmarkNumber, @JsonKey(name: 'stock_quantity_available') this.stockQuantityAvailable, final  List<String> badges = const <String>[], final  List<ProductImage> images = const <ProductImage>[], this.description}): _badges = badges,_images = images;
   factory _Product.fromJson(Map<String, dynamic> json) => _$ProductFromJson(json);
 
 @override final  String id;
@@ -1412,6 +1417,8 @@ class _Product implements Product {
 @override@JsonKey(name: 'stock_available') final  bool stockAvailable;
 @override@JsonKey(name: 'stock_label') final  String? stockLabel;
 @override@JsonKey(name: 'has_ar') final  bool hasAr;
+@override@JsonKey(name: 'hallmark_number') final  String? hallmarkNumber;
+@override@JsonKey(name: 'stock_quantity_available') final  int? stockQuantityAvailable;
  final  List<String> _badges;
 @override@JsonKey() List<String> get badges {
   if (_badges is EqualUnmodifiableListView) return _badges;
@@ -1441,16 +1448,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Product&&(identical(other.id, id) || other.id == id)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.collection, collection) || other.collection == collection)&&(identical(other.purity, purity) || other.purity == purity)&&(identical(other.purityDisplay, purityDisplay) || other.purityDisplay == purityDisplay)&&(identical(other.weightGrams, weightGrams) || other.weightGrams == weightGrams)&&(identical(other.weightDisplay, weightDisplay) || other.weightDisplay == weightDisplay)&&(identical(other.price, price) || other.price == price)&&(identical(other.schemeMonthly, schemeMonthly) || other.schemeMonthly == schemeMonthly)&&(identical(other.primaryImage, primaryImage) || other.primaryImage == primaryImage)&&(identical(other.isInVault, isInVault) || other.isInVault == isInVault)&&(identical(other.stockAvailable, stockAvailable) || other.stockAvailable == stockAvailable)&&(identical(other.stockLabel, stockLabel) || other.stockLabel == stockLabel)&&(identical(other.hasAr, hasAr) || other.hasAr == hasAr)&&const DeepCollectionEquality().equals(other._badges, _badges)&&const DeepCollectionEquality().equals(other._images, _images)&&(identical(other.description, description) || other.description == description));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Product&&(identical(other.id, id) || other.id == id)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.collection, collection) || other.collection == collection)&&(identical(other.purity, purity) || other.purity == purity)&&(identical(other.purityDisplay, purityDisplay) || other.purityDisplay == purityDisplay)&&(identical(other.weightGrams, weightGrams) || other.weightGrams == weightGrams)&&(identical(other.weightDisplay, weightDisplay) || other.weightDisplay == weightDisplay)&&(identical(other.price, price) || other.price == price)&&(identical(other.schemeMonthly, schemeMonthly) || other.schemeMonthly == schemeMonthly)&&(identical(other.primaryImage, primaryImage) || other.primaryImage == primaryImage)&&(identical(other.isInVault, isInVault) || other.isInVault == isInVault)&&(identical(other.stockAvailable, stockAvailable) || other.stockAvailable == stockAvailable)&&(identical(other.stockLabel, stockLabel) || other.stockLabel == stockLabel)&&(identical(other.hasAr, hasAr) || other.hasAr == hasAr)&&(identical(other.hallmarkNumber, hallmarkNumber) || other.hallmarkNumber == hallmarkNumber)&&(identical(other.stockQuantityAvailable, stockQuantityAvailable) || other.stockQuantityAvailable == stockQuantityAvailable)&&const DeepCollectionEquality().equals(other._badges, _badges)&&const DeepCollectionEquality().equals(other._images, _images)&&(identical(other.description, description) || other.description == description));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,sku,name,category,collection,purity,purityDisplay,weightGrams,weightDisplay,price,schemeMonthly,primaryImage,isInVault,stockAvailable,stockLabel,hasAr,const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_images),description]);
+int get hashCode => Object.hashAll([runtimeType,id,sku,name,category,collection,purity,purityDisplay,weightGrams,weightDisplay,price,schemeMonthly,primaryImage,isInVault,stockAvailable,stockLabel,hasAr,hallmarkNumber,stockQuantityAvailable,const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_images),description]);
 
 @override
 String toString() {
-  return 'Product(id: $id, sku: $sku, name: $name, category: $category, collection: $collection, purity: $purity, purityDisplay: $purityDisplay, weightGrams: $weightGrams, weightDisplay: $weightDisplay, price: $price, schemeMonthly: $schemeMonthly, primaryImage: $primaryImage, isInVault: $isInVault, stockAvailable: $stockAvailable, stockLabel: $stockLabel, hasAr: $hasAr, badges: $badges, images: $images, description: $description)';
+  return 'Product(id: $id, sku: $sku, name: $name, category: $category, collection: $collection, purity: $purity, purityDisplay: $purityDisplay, weightGrams: $weightGrams, weightDisplay: $weightDisplay, price: $price, schemeMonthly: $schemeMonthly, primaryImage: $primaryImage, isInVault: $isInVault, stockAvailable: $stockAvailable, stockLabel: $stockLabel, hasAr: $hasAr, hallmarkNumber: $hallmarkNumber, stockQuantityAvailable: $stockQuantityAvailable, badges: $badges, images: $images, description: $description)';
 }
 
 
@@ -1461,7 +1468,7 @@ abstract mixin class _$ProductCopyWith<$Res> implements $ProductCopyWith<$Res> {
   factory _$ProductCopyWith(_Product value, $Res Function(_Product) _then) = __$ProductCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String sku, String name, CatalogRef? category, CatalogRef? collection, String purity,@JsonKey(name: 'purity_display') String purityDisplay,@JsonKey(name: 'weight_grams') String weightGrams,@JsonKey(name: 'weight_display') String weightDisplay, ProductPrice price,@JsonKey(name: 'scheme_monthly') SchemeMonthly? schemeMonthly,@JsonKey(name: 'primary_image') String? primaryImage,@JsonKey(name: 'is_in_vault') bool isInVault,@JsonKey(name: 'stock_available') bool stockAvailable,@JsonKey(name: 'stock_label') String? stockLabel,@JsonKey(name: 'has_ar') bool hasAr, List<String> badges, List<ProductImage> images, String? description
+ String id, String sku, String name, CatalogRef? category, CatalogRef? collection, String purity,@JsonKey(name: 'purity_display') String purityDisplay,@JsonKey(name: 'weight_grams') String weightGrams,@JsonKey(name: 'weight_display') String weightDisplay, ProductPrice price,@JsonKey(name: 'scheme_monthly') SchemeMonthly? schemeMonthly,@JsonKey(name: 'primary_image') String? primaryImage,@JsonKey(name: 'is_in_vault') bool isInVault,@JsonKey(name: 'stock_available') bool stockAvailable,@JsonKey(name: 'stock_label') String? stockLabel,@JsonKey(name: 'has_ar') bool hasAr,@JsonKey(name: 'hallmark_number') String? hallmarkNumber,@JsonKey(name: 'stock_quantity_available') int? stockQuantityAvailable, List<String> badges, List<ProductImage> images, String? description
 });
 
 
@@ -1478,7 +1485,7 @@ class __$ProductCopyWithImpl<$Res>
 
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? sku = null,Object? name = null,Object? category = freezed,Object? collection = freezed,Object? purity = null,Object? purityDisplay = null,Object? weightGrams = null,Object? weightDisplay = null,Object? price = null,Object? schemeMonthly = freezed,Object? primaryImage = freezed,Object? isInVault = null,Object? stockAvailable = null,Object? stockLabel = freezed,Object? hasAr = null,Object? badges = null,Object? images = null,Object? description = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? sku = null,Object? name = null,Object? category = freezed,Object? collection = freezed,Object? purity = null,Object? purityDisplay = null,Object? weightGrams = null,Object? weightDisplay = null,Object? price = null,Object? schemeMonthly = freezed,Object? primaryImage = freezed,Object? isInVault = null,Object? stockAvailable = null,Object? stockLabel = freezed,Object? hasAr = null,Object? hallmarkNumber = freezed,Object? stockQuantityAvailable = freezed,Object? badges = null,Object? images = null,Object? description = freezed,}) {
   return _then(_Product(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,sku: null == sku ? _self.sku : sku // ignore: cast_nullable_to_non_nullable
@@ -1496,7 +1503,9 @@ as String?,isInVault: null == isInVault ? _self.isInVault : isInVault // ignore:
 as bool,stockAvailable: null == stockAvailable ? _self.stockAvailable : stockAvailable // ignore: cast_nullable_to_non_nullable
 as bool,stockLabel: freezed == stockLabel ? _self.stockLabel : stockLabel // ignore: cast_nullable_to_non_nullable
 as String?,hasAr: null == hasAr ? _self.hasAr : hasAr // ignore: cast_nullable_to_non_nullable
-as bool,badges: null == badges ? _self._badges : badges // ignore: cast_nullable_to_non_nullable
+as bool,hallmarkNumber: freezed == hallmarkNumber ? _self.hallmarkNumber : hallmarkNumber // ignore: cast_nullable_to_non_nullable
+as String?,stockQuantityAvailable: freezed == stockQuantityAvailable ? _self.stockQuantityAvailable : stockQuantityAvailable // ignore: cast_nullable_to_non_nullable
+as int?,badges: null == badges ? _self._badges : badges // ignore: cast_nullable_to_non_nullable
 as List<String>,images: null == images ? _self._images : images // ignore: cast_nullable_to_non_nullable
 as List<ProductImage>,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,

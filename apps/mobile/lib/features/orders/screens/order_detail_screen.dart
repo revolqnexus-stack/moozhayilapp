@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../components/buttons/destructive_button.dart';
 import '../../../components/feedback/premium_snackbar.dart';
 import '../../../components/feedback/error_state.dart';
-import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/feedback/skeletons.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/radii.dart';
@@ -114,13 +114,7 @@ class OrderDetailScreen extends ConsumerWidget {
             ],
           );
         },
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
-          child: LoadingShimmer(
-            width: double.infinity,
-            height: AppSpacing.x3l * 2,
-          ),
-        ),
+        loading: () => const SkeletonList(),
         error: (error, _) => ErrorState(
           body: CustomerErrorCopy.message(error),
           onRetry: () => ref.invalidate(orderDetailProvider(orderId)),

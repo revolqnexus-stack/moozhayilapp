@@ -6,6 +6,7 @@ import '../../../components/cards/product_card.dart';
 import '../../../components/editorial/section_header.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
+import '../../../components/feedback/skeletons.dart';
 import '../../../components/feedback/loading_shimmer.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/constants/colors.dart';
@@ -104,7 +105,7 @@ class MyGoldScreen extends ConsumerWidget {
                   if (products.isEmpty) {
                     return Text(
                       'Keep saving — your first redeemable piece is within reach.',
-                      style: AppTypography.auraVoice.copyWith(
+                      style: AppTypography.editorialNote.copyWith(
                         color: AppColors.slateMist,
                       ),
                     );
@@ -159,10 +160,7 @@ class MyGoldScreen extends ConsumerWidget {
             ],
           ),
         ),
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
-          child: LoadingShimmer(width: double.infinity, height: 200),
-        ),
+        loading: () => const SkeletonList(),
         error: (error, _) => ErrorState(
           headline: 'We couldn\u2019t load your gold balance.',
           body: 'Try again in a moment.',
@@ -298,10 +296,7 @@ class RedeemScreen extends ConsumerWidget {
             ],
           );
         },
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
-          child: LoadingShimmer(width: double.infinity, height: 200),
-        ),
+        loading: () => const SkeletonList(),
         error: (error, _) => ErrorState(
           body: CustomerErrorCopy.message(error),
           onRetry: () => ref.invalidate(redeemableProductsProvider),

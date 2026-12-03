@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
-import '../../core/constants/motion.dart';
+
 import '../../core/constants/colors.dart';
-import '../../core/utils/motion_preferences.dart';
+import '../../core/constants/motion.dart';
 import '../../core/constants/radii.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import '../../core/utils/app_haptics.dart';
+import '../../core/utils/motion_preferences.dart';
 
-/// Primary call-to-action button.
-/// Source: 02-design-system.md § Button System — Primary Button
-/// Source: 03-component-library.md § PrimaryButton
+/// Primary call-to-action: solid maroon, ivory label.
 ///
-/// States: default | pressed | disabled | loading.
-/// Loading state shows a [CircularProgressIndicator], not a spinner,
-/// as the button is blocking (per Rule 5 comment in 09-cursor-rules.md).
+/// States
+/// - enabled:  maroon fill, ivory label, light haptic tick on tap.
+/// - pressed:  deeper maroon, 0.98 scale.
+/// - disabled: same shape at 40% opacity, no shadow, not tappable. It never
+///   looks like the enabled button.
+/// - loading:  spinner + the label (never a blank button); not tappable.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -23,6 +26,7 @@ class PrimaryButton extends StatelessWidget {
     this.isFullWidth = false,
     this.iconLeft,
     this.iconRight,
+    this.haptic = true,
   });
 
   final String label;
@@ -33,170 +37,152 @@ class PrimaryButton extends StatelessWidget {
   final IconData? iconLeft;
   final IconData? iconRight;
 
-  bool get _isInteractive => !isDisabled && !isLoading;
+  /// Emit [AppHaptics.primaryTick] on tap.
+  final bool haptic;
+
+  bool get _enabled => !isDisabled && !isLoading && onTap != null;
 
   @override
   Widget build(BuildContext context) {
-    final button = _ButtonBody(
-      onTap: _isInteractive ? onTap : null,
-      backgroundColor: _isInteractive ? AppColors.ink : AppColors.disabledBg,
-      child: isLoading ? _loadingChild : _labelChild,
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (isLoading) ...[
+          const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.cream),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ] else if (iconLeft != null) ...[
+          Icon(iconLeft, size: 18, color: AppColors.cream),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.buttonLabel.copyWith(color: AppColors.cream),
+          ),
+        ),
+        if (!isLoading && iconRight != null) ...[
+          const SizedBox(width: AppSpacing.xs),
+          Icon(iconRight, size: 18, color: AppColors.cream),
+        ],
+      ],
+    );
+
+    final button = AppButtonBody(
+      onTap: _enabled
+          ? () {
+              if (haptic) AppHaptics.primaryTick();
+              onTap!();
+            }
+          : null,
+      // Loading keeps full colour (it is an active state); disabled dims.
+      dimmed: isDisabled && !isLoading,
+      busy: isLoading,
+      semanticLabel: label,
+      background: AppColors.brandBurgundy,
+      pressedBackground: AppColors.burgundyDeep,
+      child: content,
     );
 
     return isFullWidth
         ? SizedBox(width: double.infinity, child: button)
         : button;
   }
-
-  Widget get _loadingChild => const SizedBox(
-    width: 20,
-    height: 20,
-    child: CircularProgressIndicator(
-      strokeWidth: 2,
-      valueColor: AlwaysStoppedAnimation<Color>(AppColors.cream),
-    ),
-  );
-
-  Widget get _labelChild => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      if (iconLeft != null) ...[
-        Icon(
-          iconLeft,
-          size: 18,
-          color: _isInteractive ? AppColors.cream : AppColors.disabledText,
-        ),
-        const SizedBox(width: AppSpacing.xs),
-      ],
-      Text(
-        label,
-        style: AppTypography.buttonLabel.copyWith(
-          color: _isInteractive ? AppColors.cream : AppColors.disabledText,
-          letterSpacing: 0.06,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      if (iconRight != null) ...[
-        const SizedBox(width: AppSpacing.xs),
-        Icon(
-          iconRight,
-          size: 18,
-          color: _isInteractive ? AppColors.cream : AppColors.disabledText,
-        ),
-      ],
-    ],
-  );
 }
 
-// ── Shared private button scaffold ───────────────────────────────────────────
-
-class _ButtonBody extends StatefulWidget {
-  const _ButtonBody({
+/// Shared button scaffold (shape, press animation, disabled dimming).
+class AppButtonBody extends StatefulWidget {
+  const AppButtonBody({
+    super.key,
     required this.onTap,
-    required this.backgroundColor,
     required this.child,
+    required this.background,
+    required this.pressedBackground,
+    required this.semanticLabel,
+    this.dimmed = false,
+    this.busy = false,
+    this.border,
+    this.height = AppSpacing.buttonHeight,
+    this.elevated = true,
   });
 
   final VoidCallback? onTap;
-  final Color backgroundColor;
   final Widget child;
+  final Color background;
+  final Color pressedBackground;
+  final String semanticLabel;
+  final bool dimmed;
+  final bool busy;
+  final BoxBorder? border;
+  final double height;
+  final bool elevated;
 
   @override
-  State<_ButtonBody> createState() => _ButtonBodyState();
+  State<AppButtonBody> createState() => _AppButtonBodyState();
 }
 
-class _ButtonBodyState extends State<_ButtonBody>
-    with SingleTickerProviderStateMixin {
+class _AppButtonBodyState extends State<AppButtonBody> {
   bool _pressed = false;
-  late final AnimationController _scaleCtrl;
-  late final Animation<double> _scale;
 
-  @override
-  void initState() {
-    super.initState();
-    _scaleCtrl = AnimationController(
-      vsync: this,
-      duration: AppMotion.buttonPress,
-    );
-    _scale = Tween<double>(
-      begin: 1.0,
-      end: 0.97,
-    ).animate(CurvedAnimation(parent: _scaleCtrl, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _scaleCtrl.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(_) {
-    setState(() => _pressed = true);
-    if (premiumMotionEnabled(context)) {
-      _scaleCtrl.forward();
-    }
-  }
-
-  void _onTapUp(_) {
-    setState(() => _pressed = false);
-    _scaleCtrl.reverse();
-  }
-
-  void _onTapCancel() {
-    setState(() => _pressed = false);
-    _scaleCtrl.reverse();
+  void _setPressed(bool value) {
+    if (widget.onTap == null) return;
+    if (_pressed != value) setState(() => _pressed = value);
   }
 
   @override
   Widget build(BuildContext context) {
-    final bg = _pressed ? AppColors.brandBurgundy : widget.backgroundColor;
+    final interactive = widget.onTap != null;
+    final animate = premiumMotionEnabled(context);
+    final bg = _pressed ? widget.pressedBackground : widget.background;
 
     return Semantics(
       button: true,
-      enabled: widget.onTap != null,
-      child: ScaleTransition(
-        scale: _scale,
-        child: AnimatedContainer(
-          duration: AppMotion.buttonStateChange,
-          height: 52,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(AppRadius.button),
-            border: Border.all(
-              color: widget.onTap != null
-                  ? AppColors.gold.withValues(alpha: 0.35)
-                  : AppColors.borderStrong,
-              width: widget.onTap != null ? 0.5 : 1,
-            ),
-            boxShadow: widget.onTap != null
-                ? [
-                    BoxShadow(
-                      color: AppColors.ink.withValues(alpha: 0.12),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                    BoxShadow(
-                      color: AppColors.gold.withValues(alpha: 0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: widget.onTap,
-              onTapDown: _onTapDown,
-              onTapUp: _onTapUp,
-              onTapCancel: _onTapCancel,
-              borderRadius: BorderRadius.circular(AppRadius.button),
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Center(child: widget.child),
+      enabled: interactive,
+      label: widget.busy ? '${widget.semanticLabel}, in progress' : null,
+      child: AnimatedOpacity(
+        duration: AppMotion.buttonStateChange,
+        curve: AppMotion.standard,
+        opacity: widget.dimmed ? 0.4 : 1,
+        child: AnimatedScale(
+          scale: _pressed && animate ? 0.98 : 1,
+          duration: AppMotion.buttonPress,
+          curve: AppMotion.press,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => _setPressed(true),
+            onTapUp: (_) => _setPressed(false),
+            onTapCancel: () => _setPressed(false),
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: AppMotion.buttonStateChange,
+              curve: AppMotion.standard,
+              height: widget.height,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(AppRadius.button),
+                border: widget.border,
+                boxShadow: interactive && widget.elevated && !widget.dimmed
+                    ? const [
+                        BoxShadow(
+                          color: Color(0x1A1F1A17),
+                          blurRadius: 12,
+                          offset: Offset(0, 4),
+                        ),
+                      ]
+                    : null,
               ),
+              child: widget.child,
             ),
           ),
         ),

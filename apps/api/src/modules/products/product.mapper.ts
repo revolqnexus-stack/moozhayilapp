@@ -97,6 +97,8 @@ export async function mapProductToDto(
         ? `Only ${product.stockQuantity} left`
         : null,
     has_ar: product.hasAr,
+    hallmark_number: product.hallmarkNumber ?? null,
+    stock_quantity_available: Math.max(0, Math.min(product.stockQuantity, 5)),
     badges: product.isFeatured ? ["new"] : [],
   };
 }

@@ -1,6 +1,5 @@
-/// All spacing tokens for Moozhayil Gold & Diamonds.
-/// Source: 02-design-system.md
-/// Rule: Never use raw double literals for layout — always reference AppSpacing.*.
+/// Spacing tokens on an 8pt grid (4 is the only half-step, for hairline gaps).
+/// Rule: never use raw double literals for layout — reference AppSpacing.*.
 abstract final class AppSpacing {
   // ── Base scale ────────────────────────────────────────────────────────────
   static const double xxs = 4.0;
@@ -14,21 +13,29 @@ abstract final class AppSpacing {
 
   // ── Screen padding ────────────────────────────────────────────────────────
   static const double screenPadding = 16.0;
-  static const double homeScreenPadding = 20.0;
+  static const double homeScreenPadding = 16.0;
   static const double screenPaddingLG = 24.0;
 
   // ── Card internal padding ─────────────────────────────────────────────────
   static const double cardPaddingSM = 12.0;
   static const double cardPaddingMD = 16.0;
-  static const double cardPaddingLG = 20.0;
+  static const double cardPaddingLG = 24.0;
 
   // ── Navigation chrome ──────────────────────────────────────────────────────
   static const double tabBarHeight = 64.0;
-  static const double shellBottomNavHeight = 56.0;
-  static const double topBarHeight = 52.0;
+  static const double shellBottomNavHeight = 64.0;
+  static const double topBarHeight = 56.0;
   static const double productDetailActionBarHeight = 96.0;
 
+  /// Height of a sticky bottom action bar's content (excluding the safe-area
+  /// inset that [StickyBottomBar] adds).
+  static const double stickyBarHeight = 80.0;
+
+  // ── Controls ──────────────────────────────────────────────────────────────
+  static const double buttonHeight = 52.0;
+  static const double inputHeight = 52.0;
+
   // ── Bottom sheet handle ───────────────────────────────────────────────────
-  static const double bottomSheetHandleWidth = 36.0;
+  static const double bottomSheetHandleWidth = 40.0;
   static const double bottomSheetHandleHeight = 4.0;
 }

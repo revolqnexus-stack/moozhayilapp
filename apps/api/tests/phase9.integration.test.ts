@@ -97,62 +97,6 @@ describe("Phase 9 engagement layer", () => {
     expect(read.body.success).toBe(true);
   });
 
-  it("filters Aura recommendations to in-stock published products", async () => {
-    const auth = await signIn(app, "+919876543301");
-    const category = await prisma.category.create({
-      data: { name: "Rings", slug: "rings" },
-    });
-
-    await prisma.goldRateHistory.create({
-      data: {
-        purity: "k22",
-        ratePerGramPaise: 624000,
-        effectiveFrom: new Date("2026-06-26T04:30:00Z"),
-        source: "test",
-      },
-    });
-
-    await prisma.product.create({
-      data: {
-        sku: "MGD-P9-001",
-        name: "In Stock Ring",
-        categoryId: category.id,
-        purity: "k22",
-        weightGrams: "1.0000",
-        makingChargePct: "12.00",
-        stockQuantity: 2,
-        isPublished: true,
-      },
-    });
-
-    await prisma.product.create({
-      data: {
-        sku: "MGD-P9-002",
-        name: "Out Of Stock Ring",
-        categoryId: category.id,
-        purity: "k22",
-        weightGrams: "1.0000",
-        makingChargePct: "12.00",
-        stockQuantity: 0,
-        isPublished: true,
-      },
-    });
-
-    const response = await request(app)
-      .post("/v1/aura/discover")
-      .set("Authorization", `Bearer ${auth.accessToken}`)
-      .send({
-        for_person: "self",
-        occasion: "anniversary",
-        budget_paise: 10_000_000,
-      });
-
-    expect(response.status).toBe(200);
-    expect(response.body.products.every((product: { name: string }) =>
-      product.name !== "Out Of Stock Ring",
-    )).toBe(true);
-  });
-
   it("prevents self-referral", async () => {
     const auth = await signIn(app, "+919876543302");
     await prisma.user.update({
@@ -178,27 +122,5 @@ describe("Phase 9 engagement layer", () => {
     const search = await request(app).get("/v1/stores?q=Thrissur");
     expect(search.status).toBe(200);
     expect(search.body.stores.length).toBeGreaterThan(0);
-  });
-
-  it("returns structured Aura insight", async () => {
-    const auth = await signIn(app, "+919876543303");
-
-    await prisma.goldRateHistory.create({
-      data: {
-        purity: "k22",
-        ratePerGramPaise: 624000,
-        effectiveFrom: new Date("2026-06-26T04:30:00Z"),
-        source: "test",
-      },
-    });
-
-    const response = await request(app)
-      .post("/v1/aura/insight")
-      .set("Authorization", `Bearer ${auth.accessToken}`)
-      .send({});
-
-    expect(response.status).toBe(200);
-    expect(response.body.insight_text).toBeTruthy();
-    expect(response.body.link_route).toMatch(/^\/aura\//);
   });
 });

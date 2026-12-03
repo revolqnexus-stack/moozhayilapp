@@ -39,7 +39,7 @@ class PlanMonogramSeal extends StatelessWidget {
           fontWeight: FontWeight.w500,
           letterSpacing: 0.5,
           color: accentColor,
-          height: 1,
+          height: 1.2,
         ),
       ),
     );

@@ -14,9 +14,12 @@ abstract class UserAddress with _$UserAddress {
     required String phone,
     required String line1,
     String? line2,
+    String? landmark,
     required String city,
+    String? district,
     required String state,
     required String pincode,
+    @JsonKey(name: 'address_type') String? addressType,
     @JsonKey(name: 'is_default') @Default(false) bool isDefault,
   }) = _UserAddress;
 

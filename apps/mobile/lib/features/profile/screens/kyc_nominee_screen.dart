@@ -199,6 +199,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
             InputField(
               controller: _nomineeNameController,
               placeholder: 'Enter nominee full name',
+              placeholderIsExample: false,
               keyboardType: TextInputType.name,
               textCapitalization: TextCapitalization.words,
               validator: (value) {

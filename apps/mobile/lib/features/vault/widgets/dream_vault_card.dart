@@ -1,11 +1,11 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
+import '../../../components/editorial/editorial_image.dart';
+import '../../../core/utils/catalog_imagery.dart';
 
 import '../../../components/buttons/ghost_button.dart';
 import '../../../components/buttons/primary_button.dart';
 import '../../../components/buttons/secondary_button.dart';
-import '../../../components/feedback/loading_shimmer.dart';
-import '../../../components/product/product_image_placeholder.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
@@ -56,18 +56,12 @@ class DreamVaultCard extends StatelessWidget {
               SizedBox(
                 height: AppSpacing.x3l * 2 + AppSpacing.lg,
                 width: double.infinity,
-                child: product.primaryImage == null
-                    ? const ProductImagePlaceholder()
-                    : CachedNetworkImage(
-                        imageUrl: product.primaryImage!,
-                        fit: BoxFit.cover,
-                        placeholder: (_, _) => const LoadingShimmer(
-                          width: double.infinity,
-                          height: AppSpacing.x3l,
-                        ),
-                        errorWidget: (_, _, _) =>
-                            const ProductImagePlaceholder(),
-                      ),
+                child: EditorialImage(
+                  url: CatalogImagery.resolveProduct(
+                    product.primaryImage,
+                    product.id,
+                  ),
+                ),
               ),
               Positioned(
                 top: AppSpacing.sm,
@@ -170,13 +164,12 @@ class _DreamVaultPreviewCard extends StatelessWidget {
           SizedBox(
             height: AppSpacing.x3l,
             width: double.infinity,
-            child: product.primaryImage == null
-                ? const ProductImagePlaceholder()
-                : CachedNetworkImage(
-                    imageUrl: product.primaryImage!,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => const ProductImagePlaceholder(),
+            child: EditorialImage(
+                  url: CatalogImagery.resolveProduct(
+                    product.primaryImage,
+                    product.id,
                   ),
+                ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

@@ -225,7 +225,7 @@ class _HeroSlide extends StatelessWidget {
                           style: AppTypography.headingLG.copyWith(
                             color: AppColors.ivory,
                             fontSize: 38,
-                            height: 1.05,
+                            height: 1.2,
                             letterSpacing: 0.05,
                           ),
                         ),
@@ -236,7 +236,7 @@ class _HeroSlide extends StatelessWidget {
                         style: AppTypography.headingLG.copyWith(
                           color: AppColors.ivory,
                           fontSize: 38,
-                          height: 1.05,
+                          height: 1.2,
                           letterSpacing: 0.05,
                         ),
                       ),

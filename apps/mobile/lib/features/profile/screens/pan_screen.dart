@@ -193,6 +193,7 @@ class _PanScreenState extends ConsumerState<PanScreen> {
             AppTextInput(
               label: 'Name on PAN (optional)',
               placeholder: 'Name as on the card',
+              placeholderIsExample: false,
               value: _name,
               errorText: _nameError,
               maxLength: 256,

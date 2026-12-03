@@ -258,7 +258,7 @@ class _LuxurySuccessOverlayState extends State<LuxurySuccessOverlay>
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           widget.subtitle,
-                          style: AppTypography.auraVoice.copyWith(
+                          style: AppTypography.editorialNote.copyWith(
                             color: AppColors.textSecondary,
                           ),
                           textAlign: TextAlign.center,

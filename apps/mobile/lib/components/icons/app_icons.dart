@@ -6,7 +6,6 @@ abstract final class AppIcons {
   static const home = LucideIcons.home;
   static const shop = LucideIcons.layoutGrid;
   static const schemes = LucideIcons.fileText;
-  static const advisor = LucideIcons.compass;
   static const profile = LucideIcons.user;
 
   // Top bar
@@ -32,12 +31,33 @@ abstract final class AppIcons {
   static const store = LucideIcons.store;
   static const person = LucideIcons.user;
 
-  // AI Advisor actions
-  static const choosePlan = LucideIcons.clipboardList;
-  static const weddingJewellery = LucideIcons.heart;
-  static const discoverJewellery = LucideIcons.gem;
-  static const goldPrices = LucideIcons.trendingUp;
-  static const chatAdvisor = LucideIcons.messageCircle;
+  // Contact & store
   static const videoCall = LucideIcons.video;
   static const phone = LucideIcons.phone;
+  static const directions = LucideIcons.navigation;
+  static const clock = LucideIcons.clock;
+  static const location = LucideIcons.locateFixed;
+
+  // Commerce
+  static const trash = LucideIcons.trash2;
+  static const plus = LucideIcons.plus;
+  static const minus = LucideIcons.minus;
+  static const edit = LucideIcons.pencil;
+  static const check = LucideIcons.check;
+  static const shield = LucideIcons.shieldCheck;
+  static const truck = LucideIcons.truck;
+  static const refresh = LucideIcons.refreshCcw;
+  static const lock = LucideIcons.lock;
+  static const award = LucideIcons.award;
+  static const upi = LucideIcons.smartphone;
+  static const card = LucideIcons.creditCard;
+  static const bank = LucideIcons.landmark;
+  static const emi = LucideIcons.calendarClock;
+  static const cash = LucideIcons.banknote;
+  static const chevronDown = LucideIcons.chevronDown;
+  static const info = LucideIcons.info;
+  static const gem = LucideIcons.gem;
+  static const terms = LucideIcons.fileText;
+  static const logout = LucideIcons.logOut;
+  static const alert = LucideIcons.circleAlert;
 }

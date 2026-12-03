@@ -44,6 +44,36 @@ export class CartService {
     return this.getCart(userId);
   }
 
+  async updateQuantity(userId: string, productId: string, quantity: number) {
+    const item = await prisma.cartItem.findUnique({
+      where: { userId_productId: { userId, productId } },
+      include: { product: true },
+    });
+
+    if (!item) {
+      throw new AppError(404, "NOT_FOUND", "Cart item does not exist");
+    }
+
+    if (quantity > item.product.stockQuantity) {
+      throw new AppError(
+        400,
+        "OUT_OF_STOCK",
+        item.product.stockQuantity <= 0
+          ? "This piece is out of stock"
+          : `Only ${item.product.stockQuantity} available`,
+        { available: item.product.stockQuantity },
+      );
+    }
+
+    await prisma.cartItem.update({
+      where: { id: item.id },
+      data: { quantity },
+    });
+    await quoteService.invalidateActiveQuotes(userId);
+
+    return this.getCart(userId);
+  }
+
   async removeItem(userId: string, productId: string) {
     const item = await prisma.cartItem.findUnique({
       where: { userId_productId: { userId, productId } },

@@ -31,7 +31,6 @@ import '../widgets/schemes_banner_carousel.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  static const _bottomNavHeight = 56.0;
   static const _scrollBottomInset = 24.0;
 
   @override
@@ -66,9 +65,8 @@ class HomeScreen extends ConsumerWidget {
     );
 
     final bottomInset =
-        MediaQuery.paddingOf(context).bottom +
-        _bottomNavHeight +
-        _scrollBottomInset;
+        // The shell body already ends above the bottom nav.
+        MediaQuery.paddingOf(context).bottom + _scrollBottomInset;
 
     return ColoredBox(
       color: AppColors.warmIvory,
@@ -121,17 +119,6 @@ class HomeScreen extends ConsumerWidget {
               index: 6,
               child: HomeSectionInset(
                 top: 8,
-                bottom: 48,
-                child: _HomeAdvisorCard(
-                  onTap: () => context.go(AppRoutes.aura),
-                ),
-              ),
-            ),
-
-            SectionReveal(
-              index: 7,
-              child: HomeSectionInset(
-                top: 0,
                 bottom: 16,
                 child: _HomeShowroomCard(
                   onVisit: () => context.push(AppRoutes.storeLocator),
@@ -139,7 +126,7 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
 
-            const SectionReveal(index: 8, child: EditorialFooter()),
+            const SectionReveal(index: 7, child: EditorialFooter()),
           ],
         ),
       ),
@@ -151,107 +138,6 @@ class HomeScreen extends ConsumerWidget {
     if (normalized.contains('K')) return normalized.replaceAll(' ', '');
     if (normalized.length >= 2) return '${normalized}KT';
     return '22KT';
-  }
-}
-
-class _HomeAdvisorCard extends StatelessWidget {
-  const _HomeAdvisorCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.brandBurgundy,
-              AppColors.brandBurgundy.withValues(alpha: 0.92),
-            ],
-          ),
-          border: Border(
-            left: BorderSide(color: AppColors.gold, width: 3),
-            top: BorderSide(
-              color: AppColors.gold.withValues(alpha: 0.28),
-              width: 0.5,
-            ),
-            right: BorderSide(
-              color: AppColors.gold.withValues(alpha: 0.28),
-              width: 0.5,
-            ),
-            bottom: BorderSide(
-              color: AppColors.gold.withValues(alpha: 0.28),
-              width: 0.5,
-            ),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.brandBurgundy.withValues(alpha: 0.24),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'AI ADVISOR',
-                    style: AppTypography.uiMicro.copyWith(
-                      color: AppColors.goldLight,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 2.2,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Your jewellery concierge',
-                    style: AppTypography.headingMD.copyWith(
-                      color: AppColors.cream,
-                      fontSize: 22,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Plans, weddings, gifting, and gold.',
-                    style: AppTypography.uiBodySM.copyWith(
-                      color: AppColors.cream.withValues(alpha: 0.78),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'ASK ADVISOR →',
-                    style: AppTypography.buttonLabelSM.copyWith(
-                      color: AppColors.goldLight,
-                      fontSize: 11,
-                      letterSpacing: 1.6,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.auto_awesome_outlined,
-              size: 26,
-              color: AppColors.gold.withValues(alpha: 0.7),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -445,10 +331,10 @@ class _HeroFallback extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Elegance meets mastery',
+                  'Kerala gold, crafted in Pala since 1969',
                   style: AppTypography.headingLG.copyWith(
                     color: AppColors.ivory,
-                    height: 1.05,
+                    height: 1.2,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),

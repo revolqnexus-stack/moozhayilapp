@@ -37,8 +37,6 @@ class DevScreenGallery extends StatelessWidget {
     (label: 'Plan detail · goal', route: '/goals/sample-goal-1'),
     (label: 'Start Aura · moment', route: AppRoutes.goalsCreateMoment),
     (label: 'My Gold', route: AppRoutes.myGold),
-    (label: 'AI Advisor', route: AppRoutes.aura),
-    (label: 'Aura goal planning', route: AppRoutes.auraGoalPlanning),
     (label: 'Orders', route: AppRoutes.orders),
     (label: 'Checkout', route: AppRoutes.checkout),
     (label: 'Notifications', route: AppRoutes.notifications),

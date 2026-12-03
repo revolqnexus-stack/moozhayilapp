@@ -170,7 +170,7 @@ class _OurWorksShowcaseCarouselState extends State<OurWorksShowcaseCarousel> {
                     'Our Works',
                     style: AppTypography.headingLG.copyWith(
                       fontSize: 32,
-                      height: 1.05,
+                      height: 1.2,
                       color: AppColors.cream,
                     ),
                   ),

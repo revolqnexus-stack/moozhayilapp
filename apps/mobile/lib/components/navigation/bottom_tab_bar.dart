@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/animations/premium_pressable.dart';
 import '../../core/constants/colors.dart';
-import '../../core/utils/app_haptics.dart';
 import '../../core/constants/iconography.dart';
 import '../../core/constants/motion.dart';
+import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import '../../core/utils/app_haptics.dart';
 import '../icons/app_icon.dart';
 import '../icons/app_icons.dart';
 
@@ -14,16 +15,18 @@ class TabItem {
     required this.label,
     required this.branchIndex,
     required this.icon,
-    this.navLabel,
   });
 
   final String label;
   final int branchIndex;
   final IconData icon;
-  final String? navLabel;
 }
 
-/// Home · Shop · Schemes · AI Advisor · Profile
+/// Home · Shop · Schemes · Profile.
+///
+/// Active tab: maroon icon + maroon label + a small maroon dot under the
+/// label. Inactive: grey icon and label (AA contrast). The bar pads by the
+/// bottom safe-area inset, so it sits above gesture and 3-button navigation.
 class AppBottomTabBar extends StatelessWidget {
   const AppBottomTabBar({
     super.key,
@@ -34,81 +37,42 @@ class AppBottomTabBar extends StatelessWidget {
   final int currentBranchIndex;
   final void Function(int branchIndex) onSelect;
 
-  static const List<TabItem> _tabs = [
+  static const List<TabItem> tabs = [
     TabItem(label: 'Home', branchIndex: 0, icon: AppIcons.home),
     TabItem(label: 'Shop', branchIndex: 1, icon: AppIcons.shop),
     TabItem(label: 'Schemes', branchIndex: 2, icon: AppIcons.schemes),
-    TabItem(
-      label: 'AI Advisor',
-      branchIndex: 3,
-      icon: AppIcons.advisor,
-      navLabel: 'Advisor',
-    ),
-    TabItem(label: 'Profile', branchIndex: 4, icon: AppIcons.profile),
+    TabItem(label: 'Profile', branchIndex: 3, icon: AppIcons.profile),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.ivory.withValues(alpha: 0.96),
-        border: Border(
-          top: BorderSide(
-            color: AppColors.gold.withValues(alpha: 0.12),
-            width: 0.5,
-          ),
-        ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.bgWhite,
+        border: Border(top: BorderSide(color: AppColors.border)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, -4),
+            color: Color(0x0D1F1A17),
+            blurRadius: 16,
+            offset: Offset(0, -4),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 56,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final tabWidth = constraints.maxWidth / _tabs.length;
-              return Stack(
-                children: [
-                  AnimatedPositioned(
-                    duration: AppMotion.navIndicator,
-                    curve: AppMotion.standard,
-                    left: currentBranchIndex * tabWidth + (tabWidth - 32) / 2,
-                    top: 0,
-                    child: Container(
-                      width: 32,
-                      height: 2,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.gold.withValues(alpha: 0.3),
-                            AppColors.gold,
-                            AppColors.gold.withValues(alpha: 0.3),
-                          ],
-                        ),
-                      ),
-                    ),
+          height: AppSpacing.shellBottomNavHeight,
+          child: Row(
+            children: [
+              for (final tab in tabs)
+                Expanded(
+                  child: _Tab(
+                    item: tab,
+                    isActive: tab.branchIndex == currentBranchIndex,
+                    onTap: () => onSelect(tab.branchIndex),
                   ),
-                  Row(
-                    children: [
-                      for (final tab in _tabs)
-                        Expanded(
-                          child: _Tab(
-                            item: tab,
-                            isActive: tab.branchIndex == currentBranchIndex,
-                            onTap: () => onSelect(tab.branchIndex),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              );
-            },
+                ),
+            ],
           ),
         ),
       ),
@@ -125,8 +89,7 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive ? AppColors.brandBurgundy : AppColors.textSecondary;
-    final navText = (item.navLabel ?? item.label).toUpperCase();
+    final color = isActive ? AppColors.brandBurgundy : AppIconography.inactive;
 
     return Semantics(
       button: true,
@@ -137,36 +100,31 @@ class _Tab extends StatelessWidget {
           AppHaptics.selection();
           onTap();
         },
-        scaleEnd: 0.9,
+        scaleEnd: 0.94,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: 2),
-            const SizedBox(height: 6),
-            AnimatedScale(
-              scale: isActive ? AppMotion.navActiveScale : 1,
-              duration: AppMotion.navIndicator,
-              curve: AppMotion.standard,
-              child: AppIcon(
-                item.icon,
-                size: AppIconography.sizeMd,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 3),
+            AppIcon(item.icon, size: AppIconography.sizeMd, color: color),
+            const SizedBox(height: AppSpacing.xxs),
             AnimatedDefaultTextStyle(
               duration: AppMotion.navIndicator,
               curve: AppMotion.standard,
-              style: AppTypography.uiMicro.copyWith(
-                fontSize: 10.5,
-                fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
-                letterSpacing: 0.8,
+              style: AppTypography.uiLabel.copyWith(
+                fontSize: 11,
+                letterSpacing: 0.2,
                 color: color,
               ),
-              child: Text(
-                navText,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: Text(item.label, maxLines: 1),
+            ),
+            const SizedBox(height: 3),
+            AnimatedContainer(
+              duration: AppMotion.navIndicator,
+              curve: AppMotion.standard,
+              width: isActive ? 4 : 0,
+              height: 4,
+              decoration: const BoxDecoration(
+                color: AppColors.brandBurgundy,
+                shape: BoxShape.circle,
               ),
             ),
           ],

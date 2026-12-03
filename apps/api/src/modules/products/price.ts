@@ -21,6 +21,8 @@ export interface ProductPriceDto {
   making_charge_paise: number;
   making_charge_display: string;
   wastage_paise: number;
+  stone_value_paise: number;
+  stone_value_display: string;
   gst_paise: number;
   gst_display: string;
   rate_used_paise: number;
@@ -57,6 +59,8 @@ export function calculateProductPrice(input: ProductPriceInput): ProductPriceDto
     making_charge_paise: makingChargePaise,
     making_charge_display: formatPaise(makingChargePaise),
     wastage_paise: wastagePaise,
+    stone_value_paise: input.stoneValuePaise,
+    stone_value_display: formatPaise(input.stoneValuePaise),
     gst_paise: gstPaise,
     gst_display: formatPaise(gstPaise),
     rate_used_paise: input.ratePerGramPaise,

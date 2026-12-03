@@ -20,7 +20,6 @@ import '../widgets/shop_utility_strip.dart';
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
 
-  static const _bottomNavHeight = 56.0;
   static const _scrollBottomInset = 24.0;
 
   @override
@@ -59,9 +58,8 @@ class ShopScreen extends ConsumerWidget {
     );
 
     final bottomInset =
-        MediaQuery.paddingOf(context).bottom +
-        _bottomNavHeight +
-        _scrollBottomInset;
+        // The shell body already ends above the bottom nav.
+        MediaQuery.paddingOf(context).bottom + _scrollBottomInset;
 
     return ColoredBox(
       color: AppColors.warmIvory,

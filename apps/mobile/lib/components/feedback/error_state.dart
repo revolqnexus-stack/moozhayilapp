@@ -1,26 +1,24 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
-import '../buttons/primary_button.dart';
+import '../buttons/secondary_button.dart';
 
-/// Generic error state display.
-/// Source: 03-component-library.md § ErrorState
-/// Source: 01-product-spec.md § GLOBAL STATES — App-wide Error
-///
-/// Layout: centered, retry button below text.
-/// All states: default | with-body | with-retry.
+/// Error state with an explicit Retry action.
 class ErrorState extends StatelessWidget {
   const ErrorState({
     super.key,
     this.headline = 'Something went wrong',
     this.body,
     this.onRetry,
+    this.retryLabel = 'Retry',
   });
 
   final String headline;
   final String? body;
   final VoidCallback? onRetry;
+  final String retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -28,31 +26,41 @@ class ErrorState extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 32, color: AppColors.blushClay),
+          Container(
+            width: 56,
+            height: 56,
+            decoration: const BoxDecoration(
+              color: AppColors.errorSurface,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.wifi_off_rounded,
+              size: 24,
+              color: AppColors.error,
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           Text(
             headline,
-            style: AppTypography.uiBodyLG.copyWith(
-              color: AppColors.obsidian,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTypography.headingSM,
             textAlign: TextAlign.center,
           ),
           if (body != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               body!,
-              style: AppTypography.uiBodySM.copyWith(
-                color: AppColors.slateMist,
-              ),
+              style: AppTypography.uiBodyMD,
               textAlign: TextAlign.center,
             ),
           ],
           if (onRetry != null) ...[
             const SizedBox(height: AppSpacing.lg),
-            PrimaryButton(label: 'Try Again', onTap: onRetry),
+            SecondaryButton(
+              label: retryLabel,
+              iconLeft: Icons.refresh_rounded,
+              onTap: onRetry,
+            ),
           ],
         ],
       ),

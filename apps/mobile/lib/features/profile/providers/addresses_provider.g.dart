@@ -57,8 +57,22 @@ final class AddressesRepositoryProvider
 String _$addressesRepositoryHash() =>
     r'c6039c5d4d7699763c451ee45ec5875d9be1cbb5';
 
+/// The single source of truth for saved addresses.
+///
+/// keepAlive so Profile → Saved Addresses and Checkout read the same cached
+/// list; every mutation in [AddressActions] refetches it, so an address saved
+/// anywhere appears everywhere (this was the "No delivery address found in
+/// checkout" bug).
+
 @ProviderFor(userAddresses)
 const userAddressesProvider = UserAddressesProvider._();
+
+/// The single source of truth for saved addresses.
+///
+/// keepAlive so Profile → Saved Addresses and Checkout read the same cached
+/// list; every mutation in [AddressActions] refetches it, so an address saved
+/// anywhere appears everywhere (this was the "No delivery address found in
+/// checkout" bug).
 
 final class UserAddressesProvider
     extends
@@ -70,13 +84,19 @@ final class UserAddressesProvider
     with
         $FutureModifier<List<UserAddress>>,
         $FutureProvider<List<UserAddress>> {
+  /// The single source of truth for saved addresses.
+  ///
+  /// keepAlive so Profile → Saved Addresses and Checkout read the same cached
+  /// list; every mutation in [AddressActions] refetches it, so an address saved
+  /// anywhere appears everywhere (this was the "No delivery address found in
+  /// checkout" bug).
   const UserAddressesProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'userAddressesProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -96,7 +116,94 @@ final class UserAddressesProvider
   }
 }
 
-String _$userAddressesHash() => r'37e7da550fc0e398c891541400403f067fdd48d5';
+String _$userAddressesHash() => r'a77f83dcc20dff75294dd8123361279d24ba0bdb';
+
+/// Serviceability + delivery days for a pincode (cached per pincode).
+
+@ProviderFor(pincodeServiceability)
+const pincodeServiceabilityProvider = PincodeServiceabilityFamily._();
+
+/// Serviceability + delivery days for a pincode (cached per pincode).
+
+final class PincodeServiceabilityProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PincodeValidation>,
+          PincodeValidation,
+          FutureOr<PincodeValidation>
+        >
+    with
+        $FutureModifier<PincodeValidation>,
+        $FutureProvider<PincodeValidation> {
+  /// Serviceability + delivery days for a pincode (cached per pincode).
+  const PincodeServiceabilityProvider._({
+    required PincodeServiceabilityFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'pincodeServiceabilityProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$pincodeServiceabilityHash();
+
+  @override
+  String toString() {
+    return r'pincodeServiceabilityProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<PincodeValidation> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PincodeValidation> create(Ref ref) {
+    final argument = this.argument as String;
+    return pincodeServiceability(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PincodeServiceabilityProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$pincodeServiceabilityHash() =>
+    r'fedb2be2bba3b842b1ba7055b64bccab2945bae8';
+
+/// Serviceability + delivery days for a pincode (cached per pincode).
+
+final class PincodeServiceabilityFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<PincodeValidation>, String> {
+  const PincodeServiceabilityFamily._()
+    : super(
+        retry: null,
+        name: r'pincodeServiceabilityProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Serviceability + delivery days for a pincode (cached per pincode).
+
+  PincodeServiceabilityProvider call(String pincode) =>
+      PincodeServiceabilityProvider._(argument: pincode, from: this);
+
+  @override
+  String toString() => r'pincodeServiceabilityProvider';
+}
 
 @ProviderFor(AddressActions)
 const addressActionsProvider = AddressActionsProvider._();
@@ -122,7 +229,7 @@ final class AddressActionsProvider
   AddressActions create() => AddressActions();
 }
 
-String _$addressActionsHash() => r'9d5478da1375aa2a555fcea356dcf6e062c2f357';
+String _$addressActionsHash() => r'9efb12f760cde9beb3af44a325b7372220227e30';
 
 abstract class _$AddressActions extends $AsyncNotifier<void> {
   FutureOr<void> build();

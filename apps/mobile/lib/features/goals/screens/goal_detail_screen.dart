@@ -9,7 +9,7 @@ import '../../../components/buttons/primary_button.dart';
 import '../../../components/editorial/editorial_panel.dart';
 import '../../../components/editorial/section_header.dart';
 import '../../../components/feedback/error_state.dart';
-import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/feedback/skeletons.dart';
 import '../../../components/feedback/premium_snackbar.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../components/overlays/confirmation_bottom_sheet.dart';
@@ -265,10 +265,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
             ),
           );
         },
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
-          child: LoadingShimmer(width: double.infinity, height: 240),
-        ),
+        loading: () => const SkeletonList(),
         error: (error, _) => ErrorState(
           body: CustomerErrorCopy.message(error),
           onRetry: () => ref.invalidate(goalDetailProvider(widget.goalId)),

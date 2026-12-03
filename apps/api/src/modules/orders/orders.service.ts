@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 import type { KycStatus } from "@prisma/client";
 import { prisma } from "../../db/prisma";
 import { SAR_THRESHOLD_PAISE } from "../../config/admin.constants";
+import { PAN_REQUIRED_THRESHOLD_PAISE } from "../../config/kyc.constants";
 import { loadEnv } from "../../config/env";
 import { applyPaymentCapture } from "../payments/payment_completion.service";
 import { AppError } from "../../middleware/error.middleware";
@@ -154,6 +155,22 @@ export class OrdersService {
       checkCheckoutGate(kycStatus, totals.totalPaise, usesGoldIntent),
       kycStatus,
     );
+
+    // Rule 114B: PAN must be on record for jewellery purchases above ₹2 lakh.
+    if (totals.totalPaise > PAN_REQUIRED_THRESHOLD_PAISE) {
+      const kycDoc = await prisma.kycDocument.findUnique({
+        where: { userId },
+        select: { panVerified: true },
+      });
+      if (!kycDoc?.panVerified) {
+        throw new AppError(
+          422,
+          "PAN_REQUIRED",
+          "PAN is required for orders above ₹2,00,000",
+          { threshold_paise: PAN_REQUIRED_THRESHOLD_PAISE },
+        );
+      }
+    }
 
     const rate = { ratePerGramPaise: resolved.goldRateAtQuotePaise };
 

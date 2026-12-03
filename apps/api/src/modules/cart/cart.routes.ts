@@ -14,6 +14,10 @@ cartRouter.post("/items", (req, res, next) => {
   void cartController.addItem(req, res).catch(next);
 });
 
+cartRouter.patch("/items/:productId", (req, res, next) => {
+  void cartController.updateQuantity(req, res).catch(next);
+});
+
 cartRouter.delete("/items/:productId", (req, res, next) => {
   void cartController.removeItem(req, res).catch(next);
 });

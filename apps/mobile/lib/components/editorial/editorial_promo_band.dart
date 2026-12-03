@@ -46,7 +46,7 @@ class EditorialPromoBand extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.displayLG.copyWith(
                     color: AppColors.paper,
-                    height: 1.1,
+                    height: 1.2,
                   ),
                 ),
                 if (ctaLabel != null && onCta != null) ...[
@@ -136,7 +136,7 @@ class EditorialFeatureBand extends StatelessWidget {
                   lineOne,
                   style: AppTypography.displayLG.copyWith(
                     color: AppColors.paper,
-                    height: 1.1,
+                    height: 1.2,
                   ),
                 ),
                 if (lineTwo != null)

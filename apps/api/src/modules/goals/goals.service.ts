@@ -1,3 +1,4 @@
+import { resolvePlanName } from "./goal_name";
 import Decimal from "decimal.js";
 import type { GoalStatus, KycStatus } from "@prisma/client";
 import { prisma } from "../../db/prisma";
@@ -323,7 +324,11 @@ export class GoalsService {
     const goal = await prisma.goal.create({
       data: {
         userId,
-        name: input.name,
+        name: resolvePlanName(
+          input.name,
+          input.scheme_type ?? DEFAULT_SCHEME_TYPE,
+          startDate,
+        ),
         schemeType: input.scheme_type ?? DEFAULT_SCHEME_TYPE,
         goalType: input.goal_type,
         targetProductId,
@@ -456,7 +461,9 @@ export class GoalsService {
     const updated = await prisma.goal.update({
       where: { id: goalId },
       data: {
-        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.name !== undefined
+          ? { name: resolvePlanName(input.name, goal.schemeType, goal.startDate) }
+          : {}),
         ...(input.status === "paused"
           ? { status: "paused", pausedAt: now }
           : {}),

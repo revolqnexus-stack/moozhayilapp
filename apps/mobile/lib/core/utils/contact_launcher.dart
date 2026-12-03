@@ -7,7 +7,9 @@ import '../constants/showroom_contact.dart';
 /// Safely opens tel:, WhatsApp, and other external consultation links.
 abstract final class ContactLauncher {
   static Future<bool> callShowroom() =>
-      _launch(Uri.parse(ShowroomContact.phoneUri));
+      _launch(Uri.parse(
+        'tel:${ShowroomContact.phoneDisplay.replaceAll(RegExp(r'\s'), '')}',
+      ));
 
   static Future<bool> openWhatsApp({required String message}) {
     final encoded = Uri.encodeComponent(message);

@@ -21,7 +21,9 @@ export type ErrorCode =
   | "PROVIDER_UNAVAILABLE"
   | "PAYMENT_NOT_COMPLETED"
   | "PAYMENT_NOT_SUCCESSFUL"
-  | "INVALID_SIGNATURE";
+  | "INVALID_SIGNATURE"
+  | "PINCODE_NOT_SERVICEABLE"
+  | "PAN_REQUIRED";
 
 export interface ApiErrorBody {
   error: {

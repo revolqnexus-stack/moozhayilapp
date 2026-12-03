@@ -2,10 +2,10 @@
 abstract final class CustomerCopy {
   // Bag
   static const bagEmptyHeadline =
-      'Your bag is waiting for something beautiful.';
+      'Your bag is empty';
   static const bagEmptyBody =
       'Discover handcrafted gold and diamonds curated for you.';
-  static const bagEmptyCta = 'Explore Jewellery';
+  static const bagEmptyCta = 'Explore collections';
   static const addedToBag = 'Added to Bag';
   static const viewBag = 'View Bag';
   static const addToBagError = 'Something went wrong while adding to Bag.';
@@ -117,9 +117,9 @@ abstract final class CustomerCopy {
       'Rate locked until $timeIst';
   static String priceLockCountdownMmSs(int minutes, int seconds) =>
       'Rate locked · ${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')} left';
-  static const priceLockExpired = 'Rate lock expired';
+  static const priceLockExpired = 'Gold rate lock expired';
   static const priceLockRefreshing = 'Refreshing rate…';
-  static const priceLockRefresh = 'Refresh';
+  static const priceLockRefresh = 'Update prices';
   static const priceLockChangedTitle = 'Price updated';
   static const priceLockChangedBody =
       'The gold rate changed while refreshing your quote. Confirm the new total to continue.';

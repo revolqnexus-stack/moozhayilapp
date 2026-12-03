@@ -41,7 +41,9 @@ final vaultProductIdsCacheProvider =
 final displayVaultProductIdsProvider = Provider<Set<String>>((ref) {
   ref.listen(effectiveVaultProductIdsProvider, (_, next) {
     next.whenData((ids) {
-      debugPrint('[VAULT DISPLAY] New server data received: ${ids.length} products');
+      debugPrint(
+        '[VAULT DISPLAY] New server data received: ${ids.length} products',
+      );
       ref.read(vaultProductIdsCacheProvider.notifier).remember(ids);
       ref.read(vaultProductIdsOverrideProvider.notifier).clear();
     });
@@ -49,24 +51,32 @@ final displayVaultProductIdsProvider = Provider<Set<String>>((ref) {
 
   final override = ref.watch(vaultProductIdsOverrideProvider);
   if (override != null) {
-    debugPrint('[VAULT DISPLAY] Returning override: ${override.length} products');
+    debugPrint(
+      '[VAULT DISPLAY] Returning override: ${override.length} products',
+    );
     return override;
   }
 
   final async = ref.watch(effectiveVaultProductIdsProvider);
   return async.when(
     data: (ids) {
-      debugPrint('[VAULT DISPLAY] Returning server data: ${ids.length} products');
+      debugPrint(
+        '[VAULT DISPLAY] Returning server data: ${ids.length} products',
+      );
       return ids;
     },
     loading: () {
       final cached = ref.watch(vaultProductIdsCacheProvider);
-      debugPrint('[VAULT DISPLAY] Loading, returning cache: ${cached.length} products');
+      debugPrint(
+        '[VAULT DISPLAY] Loading, returning cache: ${cached.length} products',
+      );
       return cached;
     },
     error: (_, _) {
       final cached = ref.watch(vaultProductIdsCacheProvider);
-      debugPrint('[VAULT DISPLAY] Error, returning cache: ${cached.length} products');
+      debugPrint(
+        '[VAULT DISPLAY] Error, returning cache: ${cached.length} products',
+      );
       return cached;
     },
   );

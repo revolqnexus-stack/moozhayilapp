@@ -78,10 +78,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _BrandPanel(
-              compact: keyboardOpen,
-              topInset: media.padding.top,
-            ),
+            _BrandPanel(compact: keyboardOpen, topInset: media.padding.top),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.lg,

@@ -159,11 +159,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       );
                     },
                     loading: () => const SkeletonList(),
-                    error: (error, _) =>
-                        ErrorState(
-                          body: CustomerErrorCopy.message(error),
-                          onRetry: () => ref.invalidate(productSearchProvider(query)),
-                        ),
+                    error: (error, _) => ErrorState(
+                      body: CustomerErrorCopy.message(error),
+                      onRetry: () =>
+                          ref.invalidate(productSearchProvider(query)),
+                    ),
                   ),
           ),
         ],
@@ -249,11 +249,10 @@ class _DiscoveryPanel extends ConsumerWidget {
             );
           },
           loading: () => const SkeletonList(),
-          error: (error, _) =>
-              ErrorState(
-                body: CustomerErrorCopy.message(error),
-                onRetry: () => ref.invalidate(recentSearchesProvider),
-              ),
+          error: (error, _) => ErrorState(
+            body: CustomerErrorCopy.message(error),
+            onRetry: () => ref.invalidate(recentSearchesProvider),
+          ),
         ),
       ],
     );

@@ -54,20 +54,25 @@ class _OrderConfirmationScreenState
       child: Scaffold(
         backgroundColor: AppColors.paper,
         body: order.when(
-          loading: () => const SafeArea(child: SkeletonList(count: 2, showThumb: false)),
+          loading: () =>
+              const SafeArea(child: SkeletonList(count: 2, showThumb: false)),
           error: (_, _) => Center(
             child: ErrorState(
               headline: 'Your order was placed',
-              body: 'We couldn\u2019t load its details just now. You can find it in My Orders.',
+              body:
+                  'We couldn\u2019t load its details just now. You can find it in My Orders.',
               retryLabel: 'Retry',
-              onRetry: () => ref.invalidate(orderDetailProvider(widget.orderId)),
+              onRetry: () =>
+                  ref.invalidate(orderDetailProvider(widget.orderId)),
             ),
           ),
           data: (response) {
             final data = response.order;
             if (!_celebrated) {
               _celebrated = true;
-              WidgetsBinding.instance.addPostFrameCallback((_) => AppHaptics.success());
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => AppHaptics.success(),
+              );
             }
             final eta = DateTime.now().add(Duration(days: widget.etaDays ?? 7));
 
@@ -106,7 +111,9 @@ class _OrderConfirmationScreenState
                                 padding: const EdgeInsets.all(AppSpacing.md),
                                 decoration: BoxDecoration(
                                   color: AppColors.bgWhite,
-                                  borderRadius: BorderRadius.circular(AppRadius.card),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.card,
+                                  ),
                                   border: Border.all(color: AppColors.border),
                                 ),
                                 child: Column(
@@ -116,23 +123,34 @@ class _OrderConfirmationScreenState
                                       label: 'Order ID',
                                       value: data.orderNumber,
                                     ),
-                                    const Divider(height: AppSpacing.lg, color: AppColors.border),
+                                    const Divider(
+                                      height: AppSpacing.lg,
+                                      color: AppColors.border,
+                                    ),
                                     _Row(
                                       icon: AppIcons.truck,
                                       label: 'Estimated delivery',
                                       value: shortDeliveryDate(eta),
                                     ),
-                                    const Divider(height: AppSpacing.lg, color: AppColors.border),
+                                    const Divider(
+                                      height: AppSpacing.lg,
+                                      color: AppColors.border,
+                                    ),
                                     _Row(
                                       icon: AppIcons.card,
                                       label: 'Amount',
                                       value: data.totalDisplay,
                                     ),
-                                    if (data.makingChargeWaiverDisplay != null) ...[
-                                      const Divider(height: AppSpacing.lg, color: AppColors.border),
+                                    if (data.makingChargeWaiverDisplay !=
+                                        null) ...[
+                                      const Divider(
+                                        height: AppSpacing.lg,
+                                        color: AppColors.border,
+                                      ),
                                       _Row(
                                         icon: AppIcons.gem,
-                                        label: 'Aura Plan making-charge savings',
+                                        label:
+                                            'Aura Plan making-charge savings',
                                         value: data.makingChargeWaiverDisplay!,
                                       ),
                                     ],
@@ -193,10 +211,7 @@ class _Row extends StatelessWidget {
         Icon(icon, size: 18, color: AppColors.goldText),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: Text(label, style: AppTypography.uiBodyMD)),
-        Text(
-          value,
-          style: AppTypography.priceTabular,
-        ),
+        Text(value, style: AppTypography.priceTabular),
       ],
     );
   }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { listCustomers, type CustomerListItem } from "../api/customers";
 import {
   enrollCustomerInScheme,
@@ -94,11 +94,6 @@ export function SchemeEnrollPanel({
       window.clearTimeout(timer);
     };
   }, [customerQuery]);
-
-  const selectedCustomer = useMemo(
-    () => customerResults.find((row) => row.id === customerId) ?? null,
-    [customerId, customerResults],
-  );
 
   const schemeLabel = formatSchemeLabel(schemeType);
 

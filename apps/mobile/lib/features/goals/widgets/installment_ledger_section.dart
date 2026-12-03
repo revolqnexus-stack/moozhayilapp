@@ -13,8 +13,18 @@ import '../../../core/models/installment_ledger.dart';
 import '../../../core/utils/indian_format.dart';
 
 const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 /// "1 Dec 2026" from a YYYY-MM-DD date-only string.
@@ -57,7 +67,9 @@ String formatIstInstant(String iso) {
       return (label: 'Due', color: AppColors.warningFill);
     case 'overdue':
       return (
-        label: row.daysOverdue > 0 ? 'Overdue · ${row.daysOverdue}d' : 'Overdue',
+        label: row.daysOverdue > 0
+            ? 'Overdue · ${row.daysOverdue}d'
+            : 'Overdue',
         color: AppColors.errorFill,
       );
     case 'missed':
@@ -131,7 +143,9 @@ class _InstallmentLedgerSectionState extends State<InstallmentLedgerSection> {
               onPressed: () => setState(() => _expanded = true),
               child: Text(
                 'Show all ${rows.length}',
-                style: AppTypography.uiLabel.copyWith(color: AppColors.goldDeep),
+                style: AppTypography.uiLabel.copyWith(
+                  color: AppColors.goldDeep,
+                ),
               ),
             ),
           ),
@@ -276,7 +290,8 @@ class _InstallmentRow extends StatelessWidget {
 
     final String subtitle;
     if (paid && receipt != null) {
-      subtitle = 'Paid ${formatIstInstant(receipt.paidAt).split(',').first}'
+      subtitle =
+          'Paid ${formatIstInstant(receipt.paidAt).split(',').first}'
           '${receipt.gramsCredited != null ? ' · ${IndianFormat.formatGrams(receipt.gramsCredited!)}' : ''}';
     } else if (openEnded) {
       subtitle = 'Target ${IndianFormat.formatInrPaise(row.amountDuePaise)}';
@@ -297,7 +312,11 @@ class _InstallmentRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              _NumberSeal(number: row.number, paid: row.status == 'paid', color: style.color),
+              _NumberSeal(
+                number: row.number,
+                paid: row.status == 'paid',
+                color: style.color,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
@@ -331,7 +350,9 @@ class _InstallmentRow extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Last attempt on ${formatIstInstant(row.lastFailure!.at).split(',').first} did not go through.',
-              style: AppTypography.uiCaption.copyWith(color: AppColors.errorFill),
+              style: AppTypography.uiCaption.copyWith(
+                color: AppColors.errorFill,
+              ),
             ),
           ],
         ],
@@ -341,7 +362,11 @@ class _InstallmentRow extends StatelessWidget {
 }
 
 class _NumberSeal extends StatelessWidget {
-  const _NumberSeal({required this.number, required this.paid, required this.color});
+  const _NumberSeal({
+    required this.number,
+    required this.paid,
+    required this.color,
+  });
 
   final int number;
   final bool paid;
@@ -356,13 +381,17 @@ class _NumberSeal extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: paid ? AppColors.gold : AppColors.pearl,
-        border: Border.all(color: paid ? AppColors.goldDeep : AppColors.borderStrong),
+        border: Border.all(
+          color: paid ? AppColors.goldDeep : AppColors.borderStrong,
+        ),
       ),
       child: paid
           ? const Icon(Icons.check_rounded, size: 18, color: AppColors.bgWhite)
           : Text(
               '$number',
-              style: AppTypography.uiLabel.copyWith(color: AppColors.textSecondary),
+              style: AppTypography.uiLabel.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
     );
   }
@@ -377,7 +406,10 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -402,7 +434,9 @@ Future<void> showInstallmentReceiptSheet({
     backgroundColor: AppColors.pureWhite,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.bottomSheet)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppRadius.bottomSheet),
+      ),
     ),
     builder: (context) => InstallmentReceiptSheet(
       receipt: receipt,
@@ -432,10 +466,17 @@ class InstallmentReceiptSheet extends StatelessWidget {
       ('Amount', IndianFormat.formatInrPaise(receipt.amountPaise)),
       if (receipt.gramsCredited != null)
         ('Gold credited', IndianFormat.formatGrams(receipt.gramsCredited!)),
-      ('Rate used', '${IndianFormat.formatInrPaise(receipt.goldRatePerGramPaise)}/g (22K)'),
+      (
+        'Rate used',
+        '${IndianFormat.formatInrPaise(receipt.goldRatePerGramPaise)}/g (22K)',
+      ),
       ('Paid on', formatIstInstant(receipt.paidAt)),
-      ('Paid via', receipt.channel == 'showroom' ? 'Showroom' : 'Moozhayil app (Razorpay)'),
-      if (receipt.providerPaymentId != null) ('Payment ID', receipt.providerPaymentId!),
+      (
+        'Paid via',
+        receipt.channel == 'showroom' ? 'Showroom' : 'Moozhayil app (Razorpay)',
+      ),
+      if (receipt.providerPaymentId != null)
+        ('Payment ID', receipt.providerPaymentId!),
     ];
 
     return SafeArea(
@@ -456,18 +497,28 @@ class InstallmentReceiptSheet extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Text('Paid', style: AppTypography.headingMD)),
-                const Icon(Icons.verified_rounded, color: AppColors.successFill, size: 22),
+                const Icon(
+                  Icons.verified_rounded,
+                  color: AppColors.successFill,
+                  size: 22,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.xxs),
             GestureDetector(
               onLongPress: () {
                 Clipboard.setData(ClipboardData(text: receipt.receiptNumber));
-                showPremiumSnackBar(context, 'Receipt number copied', haptic: false);
+                showPremiumSnackBar(
+                  context,
+                  'Receipt number copied',
+                  haptic: false,
+                );
               },
               child: Text(
                 receipt.receiptNumber,
-                style: AppTypography.uiCaption.copyWith(color: AppColors.textSecondary),
+                style: AppTypography.uiCaption.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -479,14 +530,18 @@ class InstallmentReceiptSheet extends StatelessWidget {
                     flex: 2,
                     child: Text(
                       row.$1,
-                      style: AppTypography.uiBodySM.copyWith(color: AppColors.textSecondary),
+                      style: AppTypography.uiBodySM.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
                   Expanded(
                     flex: 3,
                     child: SelectableText(
                       row.$2,
-                      style: AppTypography.uiBodySM.copyWith(color: AppColors.textPrimary),
+                      style: AppTypography.uiBodySM.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
                       textAlign: TextAlign.end,
                     ),
                   ),
@@ -498,7 +553,9 @@ class InstallmentReceiptSheet extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Confirmed by Moozhayil after your payment was verified. Long-press the receipt number to copy it.',
-              style: AppTypography.uiCaption.copyWith(color: AppColors.textMuted),
+              style: AppTypography.uiCaption.copyWith(
+                color: AppColors.textMuted,
+              ),
             ),
           ],
         ),

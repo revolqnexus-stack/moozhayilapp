@@ -24,10 +24,12 @@ Future<void> handleVaultSave(
   String productId,
 ) async {
   debugPrint('[VAULT HANDLER] handleVaultSave called for product: $productId');
-  
+
   final ids = ref.read(displayVaultProductIdsProvider);
   final wasSaved = ids.contains(productId);
-  debugPrint('[VAULT HANDLER] Product ${wasSaved ? "already" : "not"} in vault');
+  debugPrint(
+    '[VAULT HANDLER] Product ${wasSaved ? "already" : "not"} in vault',
+  );
 
   if (wasSaved) {
     debugPrint('[VAULT HANDLER] Removing product from vault');
@@ -61,8 +63,10 @@ Future<void> handleVaultSave(
     response = await ref
         .read(vaultActionsProvider.notifier)
         .saveProduct(productId);
-    debugPrint('[VAULT HANDLER] Save successful, response: ${response != null ? "received" : "null"}');
-    
+    debugPrint(
+      '[VAULT HANDLER] Save successful, response: ${response != null ? "received" : "null"}',
+    );
+
     ref.invalidate(vaultItemsProvider);
     ref.invalidate(effectiveVaultProductIdsProvider);
   } on ApiException catch (error) {

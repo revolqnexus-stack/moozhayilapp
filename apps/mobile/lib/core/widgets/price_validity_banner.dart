@@ -62,8 +62,12 @@ class _PriceValidityBannerState extends State<PriceValidityBanner> {
     if (widget.guard.isExpired) return;
     final remaining = widget.guard.remaining;
     String? label;
-    if (remaining.inSeconds == 60) label = 'One minute left on your gold rate lock';
-    if (remaining.inSeconds == 180) label = 'Three minutes left on your gold rate lock';
+    if (remaining.inSeconds == 60) {
+      label = 'One minute left on your gold rate lock';
+    }
+    if (remaining.inSeconds == 180) {
+      label = 'Three minutes left on your gold rate lock';
+    }
     if (label != null && label != _lastAnnounced) {
       _lastAnnounced = label;
       if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
@@ -150,7 +154,9 @@ class _PriceValidityBannerState extends State<PriceValidityBanner> {
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: expired ? AppColors.warning.withValues(alpha: 0.4) : AppColors.border,
+          color: expired
+              ? AppColors.warning.withValues(alpha: 0.4)
+              : AppColors.border,
         ),
       ),
       child: Row(

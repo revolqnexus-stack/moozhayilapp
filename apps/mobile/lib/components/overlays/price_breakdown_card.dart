@@ -110,7 +110,8 @@ class _PriceBreakdownCardState extends State<PriceBreakdownCard> {
   @override
   Widget build(BuildContext context) {
     final b = widget.breakdown;
-    final rateNote = (b.ratePerGramPaise != null &&
+    final rateNote =
+        (b.ratePerGramPaise != null &&
             b.totalWeightGrams != null &&
             b.totalWeightGrams! > 0)
         ? '${_inr(b.ratePerGramPaise!)}/g \u00d7 ${b.totalWeightGrams!.toStringAsFixed(3)} g'
@@ -132,7 +133,10 @@ class _PriceBreakdownCardState extends State<PriceBreakdownCard> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('Price details', style: AppTypography.headingSM),
+                    child: Text(
+                      'Price details',
+                      style: AppTypography.headingSM,
+                    ),
                   ),
                   Text(
                     _expanded ? 'Hide' : 'View breakdown',
@@ -168,7 +172,11 @@ class _PriceBreakdownCardState extends State<PriceBreakdownCard> {
                     ),
                     child: Column(
                       children: [
-                        _Row('Gold value', _inr(b.goldValuePaise), note: rateNote),
+                        _Row(
+                          'Gold value',
+                          _inr(b.goldValuePaise),
+                          note: rateNote,
+                        ),
                         _Row('Making charges', _inr(b.makingPaise)),
                         if (b.makingWaiverPaise > 0)
                           _Row(

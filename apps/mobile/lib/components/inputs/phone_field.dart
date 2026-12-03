@@ -138,10 +138,7 @@ class _CountryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.xs,
-        right: AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.only(left: AppSpacing.xs, right: AppSpacing.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,

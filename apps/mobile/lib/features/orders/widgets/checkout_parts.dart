@@ -30,7 +30,9 @@ class CheckoutSteps extends StatelessWidget {
                 duration: AppMotion.normal,
                 height: 2,
                 margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                color: i <= current ? AppColors.brandBurgundy : AppColors.border,
+                color: i <= current
+                    ? AppColors.brandBurgundy
+                    : AppColors.border,
               ),
             ),
           _Step(
@@ -62,7 +64,12 @@ class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = done || active;
     return Semantics(
-      label: '$label step${done ? ', complete' : active ? ', current' : ''}',
+      label:
+          '$label step${done
+              ? ', complete'
+              : active
+              ? ', current'
+              : ''}',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -323,14 +330,20 @@ class _AppBadge extends StatelessWidget {
       _ => (AppColors.pearl, AppColors.textPrimary),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 3,
+      ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         name,
-        style: AppTypography.uiLabel.copyWith(color: fg, fontWeight: FontWeight.w500),
+        style: AppTypography.uiLabel.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
@@ -405,8 +418,18 @@ class TrustRow extends StatelessWidget {
 String shortDeliveryDate(DateTime date) {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   return '${days[date.weekday - 1]}, ${date.day} ${months[date.month - 1]}';
 }

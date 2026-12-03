@@ -31,9 +31,10 @@ class DeviceAddress {
       return value is String && value.trim().isNotEmpty ? value.trim() : null;
     }
 
-    final street = [str('subThoroughfare'), str('thoroughfare')]
-        .whereType<String>()
-        .join(' ');
+    final street = [
+      str('subThoroughfare'),
+      str('thoroughfare'),
+    ].whereType<String>().join(' ');
     return DeviceAddress(
       latitude: (map['latitude'] as num).toDouble(),
       longitude: (map['longitude'] as num).toDouble(),

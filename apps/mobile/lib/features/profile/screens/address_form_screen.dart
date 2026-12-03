@@ -80,7 +80,15 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   @override
   void dispose() {
     _pinDebounce?.cancel();
-    for (final c in [_name, _pincode, _line1, _line2, _landmark, _city, _district]) {
+    for (final c in [
+      _name,
+      _pincode,
+      _line1,
+      _line2,
+      _landmark,
+      _city,
+      _district,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -249,9 +257,10 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       if (!mounted) return;
       setState(() {
         if (here.street != null && _line2.text.trim().isEmpty) {
-          _line2.text = [here.street, here.subLocality]
-              .whereType<String>()
-              .join(', ');
+          _line2.text = [
+            here.street,
+            here.subLocality,
+          ].whereType<String>().join(', ');
         } else if (here.subLocality != null && _line2.text.trim().isEmpty) {
           _line2.text = here.subLocality!;
         }
@@ -463,7 +472,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                     textInputAction: TextInputAction.next,
                     errorText: _show(_phoneError),
                     helperText: 'For delivery updates and the courier',
-                    onChanged: (digits) => setState(() => _phoneDigits = digits),
+                    onChanged: (digits) =>
+                        setState(() => _phoneDigits = digits),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _SectionTitle('Address'),
@@ -479,8 +489,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                       LengthLimitingTextInputFormatter(6),
                     ],
                     errorText: _pincodeError,
-                    helperText: _pinInfo ??
-                        'City and state fill in automatically',
+                    helperText:
+                        _pinInfo ?? 'City and state fill in automatically',
                     suffix: _pinLoading
                         ? const Padding(
                             padding: EdgeInsets.all(AppSpacing.sm),
@@ -538,7 +548,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                             backgroundColor: AppColors.bgWhite,
                             side: const BorderSide(color: AppColors.border),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.chip),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.chip,
+                              ),
                             ),
                             onPressed: () =>
                                 setState(() => _line2.text = locality),
@@ -774,7 +786,9 @@ class _TypeChip extends StatelessWidget {
             color: selected ? AppColors.brandBurgundy : AppColors.bgWhite,
             borderRadius: BorderRadius.circular(AppRadius.chip),
             border: Border.all(
-              color: selected ? AppColors.brandBurgundy : AppColors.borderStrong,
+              color: selected
+                  ? AppColors.brandBurgundy
+                  : AppColors.borderStrong,
             ),
           ),
           child: Row(

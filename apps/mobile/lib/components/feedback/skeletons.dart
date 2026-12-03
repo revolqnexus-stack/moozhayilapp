@@ -10,7 +10,11 @@ import 'loading_shimmer.dart';
 
 /// A single shimmering line of text.
 class SkeletonLine extends StatelessWidget {
-  const SkeletonLine({super.key, this.width = double.infinity, this.height = 12});
+  const SkeletonLine({
+    super.key,
+    this.width = double.infinity,
+    this.height = 12,
+  });
 
   final double width;
   final double height;
@@ -42,7 +46,11 @@ class SkeletonCard extends StatelessWidget {
 
 /// Thumbnail + three lines — bag lines, order rows, address cards.
 class SkeletonListRow extends StatelessWidget {
-  const SkeletonListRow({super.key, this.thumbSize = 88, this.showThumb = true});
+  const SkeletonListRow({
+    super.key,
+    this.thumbSize = 88,
+    this.showThumb = true,
+  });
 
   final double thumbSize;
   final bool showThumb;
@@ -119,7 +127,11 @@ class ProfileSkeleton extends StatelessWidget {
         const SkeletonCard(
           child: Row(
             children: [
-              LoadingShimmer(width: 56, height: 56, borderRadius: AppRadius.full),
+              LoadingShimmer(
+                width: 56,
+                height: 56,
+                borderRadius: AppRadius.full,
+              ),
               SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -141,7 +153,11 @@ class ProfileSkeleton extends StatelessWidget {
               for (var i = 0; i < 8; i++) ...[
                 const Row(
                   children: [
-                    LoadingShimmer(width: 24, height: 24, borderRadius: AppRadius.sm),
+                    LoadingShimmer(
+                      width: 24,
+                      height: 24,
+                      borderRadius: AppRadius.sm,
+                    ),
                     SizedBox(width: AppSpacing.md),
                     Expanded(child: SkeletonLine(height: 14)),
                   ],

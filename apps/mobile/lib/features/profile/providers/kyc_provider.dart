@@ -92,16 +92,16 @@ class KycRepository {
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      throw ApiException('Name is required for PAN verification', statusCode: 400);
+      throw ApiException(
+        'Name is required for PAN verification',
+        statusCode: 400,
+      );
     }
 
     try {
       final response = await _apiService.client.post<Map<String, dynamic>>(
         '/kyc/pan/verify',
-        data: {
-          'pan_number': panNumber,
-          'name': trimmedName,
-        },
+        data: {'pan_number': panNumber, 'name': trimmedName},
       );
       return PanVerificationResult.fromJson(response.data!);
     } on DioException catch (error) {
@@ -258,13 +258,16 @@ class KycFlowActions extends _$KycFlowActions {
     required int fileSizeBytes,
   }) async {
     try {
-      final response = await ref.read(apiServiceProvider).client.post<Map<String, dynamic>>(
-        '/kyc/document/upload-url',
-        data: {
-          'content_type': contentType,
-          'file_size_bytes': fileSizeBytes,
-        },
-      );
+      final response = await ref
+          .read(apiServiceProvider)
+          .client
+          .post<Map<String, dynamic>>(
+            '/kyc/document/upload-url',
+            data: {
+              'content_type': contentType,
+              'file_size_bytes': fileSizeBytes,
+            },
+          );
       return {
         'upload_url': response.data!['upload_url'] as String,
         's3_key': response.data!['s3_key'] as String,
@@ -281,15 +284,18 @@ class KycFlowActions extends _$KycFlowActions {
     required String additionalDocumentType,
   }) async {
     try {
-      await ref.read(apiServiceProvider).client.post<Map<String, dynamic>>(
-        '/kyc/submit-with-nominee',
-        data: {
-          'nominee_name': nomineeName,
-          'nominee_relationship': nomineeRelationship,
-          'additional_document_s3_key': additionalDocumentS3Key,
-          'additional_document_type': additionalDocumentType,
-        },
-      );
+      await ref
+          .read(apiServiceProvider)
+          .client
+          .post<Map<String, dynamic>>(
+            '/kyc/submit-with-nominee',
+            data: {
+              'nominee_name': nomineeName,
+              'nominee_relationship': nomineeRelationship,
+              'additional_document_s3_key': additionalDocumentS3Key,
+              'additional_document_type': additionalDocumentType,
+            },
+          );
       ref.invalidate(kycStatusProvider);
       ref.invalidate(profileUserProvider);
       await ref.read(authControllerProvider.notifier).refreshMe();

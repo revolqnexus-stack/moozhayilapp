@@ -70,9 +70,7 @@ void main() {
     });
 
     testWidgets('enabled: solid maroon fill', (tester) async {
-      await tester.pumpWidget(
-        wrap(PrimaryButton(label: 'Go', onTap: () {})),
-      );
+      await tester.pumpWidget(wrap(PrimaryButton(label: 'Go', onTap: () {})));
       final container = tester
           .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
           .first;

@@ -60,14 +60,20 @@ void main() {
   test('parses the server ledger', () {
     final ledger = InstallmentLedger.fromJson(_ledgerJson());
     expect(ledger.summary.paidCount, 1);
-    expect(ledger.installments.first.receipts.first.providerPaymentId, 'pay_123');
+    expect(
+      ledger.installments.first.receipts.first.providerPaymentId,
+      'pay_123',
+    );
     expect(ledger.installments.last.lastFailure?.reason, 'Declined');
   });
 
   test('formats dates in IST', () {
     expect(formatLedgerDate('2026-12-01'), '1 Dec 2026');
     // 18:45 UTC on 31 Oct is 00:15 IST on 1 Nov.
-    expect(formatIstInstant('2026-10-31T18:45:00.000Z'), '1 Nov 2026, 12:15 am IST');
+    expect(
+      formatIstInstant('2026-10-31T18:45:00.000Z'),
+      '1 Nov 2026, 12:15 am IST',
+    );
   });
 
   testWidgets('shows paid, overdue and the receipt', (tester) async {
@@ -76,7 +82,10 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
-            child: InstallmentLedgerSection(ledger: ledger, goalName: 'Wedding'),
+            child: InstallmentLedgerSection(
+              ledger: ledger,
+              goalName: 'Wedding',
+            ),
           ),
         ),
       ),

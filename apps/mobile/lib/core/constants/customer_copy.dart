@@ -1,8 +1,7 @@
 /// Customer-facing copy — single source for empty states and toasts.
 abstract final class CustomerCopy {
   // Bag
-  static const bagEmptyHeadline =
-      'Your bag is empty';
+  static const bagEmptyHeadline = 'Your bag is empty';
   static const bagEmptyBody =
       'Discover handcrafted gold and diamonds curated for you.';
   static const bagEmptyCta = 'Explore collections';

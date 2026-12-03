@@ -112,9 +112,9 @@ class _OtpBoxFieldState extends State<OtpBoxField>
     return LayoutBuilder(
       builder: (context, constraints) {
         const gap = AppSpacing.xs;
-        final boxWidth = ((constraints.maxWidth - gap * (widget.length - 1)) /
-                widget.length)
-            .clamp(40.0, 56.0);
+        final boxWidth =
+            ((constraints.maxWidth - gap * (widget.length - 1)) / widget.length)
+                .clamp(40.0, 56.0);
         final boxHeight = boxWidth * 1.15;
         final focused = widget.focusNode.hasFocus;
 

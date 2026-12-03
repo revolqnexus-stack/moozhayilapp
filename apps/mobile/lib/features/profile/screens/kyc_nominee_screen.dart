@@ -27,7 +27,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nomineeNameController = TextEditingController();
   final _relationshipController = TextEditingController();
-  
+
   File? _selectedDocument;
   String _documentType = 'address_proof';
   bool _isUploading = false;
@@ -41,7 +41,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
 
   Future<void> _pickDocument() async {
     final picker = ImagePicker();
-    
+
     final result = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (context) => SafeArea(
@@ -89,7 +89,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     if (_selectedDocument == null) {
       showPremiumSnackBar(
         context,
@@ -105,7 +105,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
       // 1. Get presigned upload URL
       final fileBytes = await _selectedDocument!.readAsBytes();
       final fileSizeBytes = fileBytes.length;
-      
+
       // Determine content type
       String contentType = 'image/jpeg';
       final path = _selectedDocument!.path.toLowerCase();
@@ -125,11 +125,13 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
       // 2. Upload file to S3
       final client = HttpClient();
       try {
-        final request = await client.putUrl(Uri.parse(uploadData['upload_url']!));
+        final request = await client.putUrl(
+          Uri.parse(uploadData['upload_url']!),
+        );
         request.headers.set('Content-Type', contentType);
         request.headers.set('Content-Length', fileSizeBytes.toString());
         request.add(fileBytes);
-        
+
         final response = await request.close();
         if (response.statusCode != 200) {
           throw Exception('Upload failed with status ${response.statusCode}');
@@ -139,7 +141,9 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
       }
 
       // 3. Submit KYC with nominee
-      await ref.read(kycFlowActionsProvider.notifier).submitWithNominee(
+      await ref
+          .read(kycFlowActionsProvider.notifier)
+          .submitWithNominee(
             nomineeName: _nomineeNameController.text.trim(),
             nomineeRelationship: _relationshipController.text.trim(),
             additionalDocumentS3Key: uploadData['s3_key']!,
@@ -180,10 +184,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
           children: [
-            Text(
-              'Almost done!',
-              style: AppTypography.headingLG,
-            ),
+            Text('Almost done!', style: AppTypography.headingLG),
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Add your nominee details and upload a document for verification.',
@@ -192,7 +193,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            
+
             // Nominee name
             Text('Nominee Name', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
@@ -213,7 +214,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
               },
             ),
             const SizedBox(height: AppSpacing.lg),
-            
+
             // Relationship
             Text('Relationship', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
@@ -233,7 +234,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
               },
             ),
             const SizedBox(height: AppSpacing.xl),
-            
+
             // Document type
             Text('Document Type', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
@@ -260,10 +261,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
                   value: 'identity_proof',
                   child: Text('Identity Proof'),
                 ),
-                DropdownMenuItem(
-                  value: 'other',
-                  child: Text('Other'),
-                ),
+                DropdownMenuItem(value: 'other', child: Text('Other')),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -272,7 +270,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
               },
             ),
             const SizedBox(height: AppSpacing.lg),
-            
+
             // Document upload
             Text('Upload Document', style: AppTypography.uiLabel),
             const SizedBox(height: AppSpacing.xs),
@@ -283,7 +281,7 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            
+
             GestureDetector(
               onTap: _isUploading ? null : _pickDocument,
               child: Container(
@@ -325,27 +323,29 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
                       ),
               ),
             ),
-            
+
             if (_selectedDocument != null) ...[
               const SizedBox(height: AppSpacing.sm),
               TextButton.icon(
-                onPressed: _isUploading ? null : () {
-                  setState(() => _selectedDocument = null);
-                },
+                onPressed: _isUploading
+                    ? null
+                    : () {
+                        setState(() => _selectedDocument = null);
+                      },
                 icon: const Icon(Icons.delete_outline, size: 20),
                 label: const Text('Remove document'),
               ),
             ],
-            
+
             const SizedBox(height: AppSpacing.xl),
-            
+
             PrimaryButton(
               label: _isUploading ? 'Submitting...' : 'Submit for Review',
               isFullWidth: true,
               isDisabled: _isUploading,
               onTap: _isUploading ? null : _submit,
             ),
-            
+
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Your documents will be manually reviewed by our team. This usually takes 1-2 business days.',

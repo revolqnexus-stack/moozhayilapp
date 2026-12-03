@@ -117,8 +117,15 @@ class _StoreLocatorScreenState extends ConsumerState<StoreLocatorScreen> {
               decoration: AppInputStyle.decoration(
                 hintText: 'Search city, area or pincode',
                 prefix: const Padding(
-                  padding: EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.xs),
-                  child: Icon(AppIcons.search, size: 20, color: AppColors.textSecondary),
+                  padding: EdgeInsets.only(
+                    left: AppSpacing.md,
+                    right: AppSpacing.xs,
+                  ),
+                  child: Icon(
+                    AppIcons.search,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 suffix: _search.text.isEmpty
                     ? null
@@ -177,7 +184,8 @@ class _StoreLocatorScreenState extends ConsumerState<StoreLocatorScreen> {
                       child: EmptyState(
                         icon: AppIcons.store,
                         headline: 'No showrooms match \u201c$_query\u201d',
-                        body: 'Try a different city or pincode, or see all showrooms.',
+                        body:
+                            'Try a different city or pincode, or see all showrooms.',
                         ctaLabel: 'Show all showrooms',
                         onCtaTap: _clearSearch,
                       ),
@@ -186,9 +194,12 @@ class _StoreLocatorScreenState extends ConsumerState<StoreLocatorScreen> {
                   // Nothing configured server-side yet: show the flagship.
                   if (list.isEmpty) list = [_flagship];
                   if (_lat != null) {
-                    list = [...list]..sort(
-                      (a, b) => (a.distanceKm ?? 1e9).compareTo(b.distanceKm ?? 1e9),
-                    );
+                    list = [...list]
+                      ..sort(
+                        (a, b) => (a.distanceKm ?? 1e9).compareTo(
+                          b.distanceKm ?? 1e9,
+                        ),
+                      );
                   }
                   return RefreshIndicator(
                     color: AppColors.brandBurgundy,
@@ -201,7 +212,8 @@ class _StoreLocatorScreenState extends ConsumerState<StoreLocatorScreen> {
                         AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
                       ),
                       itemCount: list.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacing.md),
                       itemBuilder: (_, i) => _StoreCard(store: list[i]),
                     ),
                   );
@@ -270,8 +282,10 @@ class _StoreCard extends StatelessWidget {
     if (parts.length != 2) return store.isOpenNow;
     int mins(String t) {
       final p = t.split(':');
-      return (int.tryParse(p[0]) ?? 0) * 60 + (int.tryParse(p.length > 1 ? p[1] : '0') ?? 0);
+      return (int.tryParse(p[0]) ?? 0) * 60 +
+          (int.tryParse(p.length > 1 ? p[1] : '0') ?? 0);
     }
+
     final m = now.hour * 60 + now.minute;
     return m >= mins(parts[0]) && m <= mins(parts[1]);
   }
@@ -279,7 +293,11 @@ class _StoreCard extends StatelessWidget {
   Future<void> _launch(BuildContext context, Uri uri) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && context.mounted) {
-      showPremiumSnackBar(context, 'Could not open. Please try again.', haptic: false);
+      showPremiumSnackBar(
+        context,
+        'Could not open. Please try again.',
+        haptic: false,
+      );
     }
   }
 
@@ -320,20 +338,26 @@ class _StoreCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(store.name, style: AppTypography.headingSM)),
+                    Expanded(
+                      child: Text(store.name, style: AppTypography.headingSM),
+                    ),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xs,
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: open ? AppColors.successSurface : AppColors.pearl,
+                        color: open
+                            ? AppColors.successSurface
+                            : AppColors.pearl,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text(
                         open ? 'Open now' : 'Closed',
                         style: AppTypography.uiLabel.copyWith(
-                          color: open ? AppColors.success : AppColors.textSecondary,
+                          color: open
+                              ? AppColors.success
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -348,7 +372,9 @@ class _StoreCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${store.distanceKm!.toStringAsFixed(1)} km away',
-                    style: AppTypography.uiBodySM.copyWith(color: AppColors.goldText),
+                    style: AppTypography.uiBodySM.copyWith(
+                      color: AppColors.goldText,
+                    ),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.sm),
@@ -357,7 +383,11 @@ class _StoreCard extends StatelessWidget {
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(top: 2),
-                      child: Icon(AppIcons.clock, size: 16, color: AppColors.textSecondary),
+                      child: Icon(
+                        AppIcons.clock,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
@@ -368,19 +398,24 @@ class _StoreCard extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: _hoursFor(store.openingHours[_days[today]]),
-                              style: const TextStyle(fontWeight: FontWeight.w400),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                             if (store.openingHours.values.toSet().length > 1)
                               TextSpan(
-                                text: ' \u00b7 ${[
-                                  for (var i = 0; i < 7; i++)
-                                    if (store.openingHours[_days[i]] == 'closed') 'closed ${_dayNames[i]}',
-                                ].join(', ')}',
-                                style: const TextStyle(fontWeight: FontWeight.w400),
+                                text:
+                                    ' \u00b7 ${[for (var i = 0; i < 7; i++)
+                                      if (store.openingHours[_days[i]] == 'closed') 'closed ${_dayNames[i]}'].join(', ')}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
                           ],
                         ),
-                        style: AppTypography.uiBodySM.copyWith(color: AppColors.textPrimary),
+                        style: AppTypography.uiBodySM.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -393,7 +428,8 @@ class _StoreCard extends StatelessWidget {
                         label: 'Call',
                         iconLeft: AppIcons.phone,
                         isFullWidth: true,
-                        onTap: () => _launch(context, Uri.parse('tel:$phoneDigits')),
+                        onTap: () =>
+                            _launch(context, Uri.parse('tel:$phoneDigits')),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),

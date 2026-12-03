@@ -75,7 +75,8 @@ class AddressesScreen extends ConsumerWidget {
               child: EmptyState(
                 icon: AppIcons.addresses,
                 headline: 'No saved addresses yet',
-                body: 'Add a delivery address and it will be ready at checkout.',
+                body:
+                    'Add a delivery address and it will be ready at checkout.',
                 ctaLabel: '+ Add new address',
                 onCtaTap: () => _add(context),
               ),

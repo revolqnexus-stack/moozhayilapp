@@ -85,7 +85,9 @@ class StaticMap extends StatelessWidget {
                         Icons.location_on,
                         size: 32,
                         color: AppColors.brandBurgundy,
-                        shadows: [Shadow(color: Color(0x55000000), blurRadius: 6)],
+                        shadows: [
+                          Shadow(color: Color(0x55000000), blurRadius: 6),
+                        ],
                       ),
                     ),
                     Positioned(

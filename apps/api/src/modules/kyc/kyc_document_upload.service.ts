@@ -52,7 +52,7 @@ export class KycDocumentUploadService {
     const { userId, contentType, fileSizeBytes } = params;
 
     // Validate content type
-    if (!ALLOWED_DOCUMENT_TYPES.includes(contentType as any)) {
+    if (!(ALLOWED_DOCUMENT_TYPES as readonly string[]).includes(contentType)) {
       throw new AppError(
         400,
         "BAD_REQUEST",

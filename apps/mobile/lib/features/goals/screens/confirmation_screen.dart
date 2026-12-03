@@ -75,7 +75,8 @@ class _ConfirmationScreenState extends ConsumerState<ConfirmationScreen> {
       if (!mounted) return;
       // Show the server's reason (e.g. KYC required, amount limit) so the
       // customer knows what to fix; fall back to the generic copy.
-      final message = error is ApiException &&
+      final message =
+          error is ApiException &&
               error.statusCode != null &&
               error.statusCode! < 500 &&
               error.message.trim().isNotEmpty

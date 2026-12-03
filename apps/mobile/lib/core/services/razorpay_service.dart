@@ -86,10 +86,7 @@ class RazorpayCheckout implements RazorpayCheckoutGateway {
       'amount': amountPaise,
       'name': 'Moozhayil Gold',
       'description': description,
-      'prefill': {
-        'contact': ?userPhone,
-        'method': ?preferredMethod,
-      },
+      'prefill': {'contact': ?userPhone, 'method': ?preferredMethod},
       'theme': {'color': '#6B1020'},
     };
     _razorpay.open(options);

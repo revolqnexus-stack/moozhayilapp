@@ -165,11 +165,11 @@ class _DreamVaultPreviewCard extends StatelessWidget {
             height: AppSpacing.x3l,
             width: double.infinity,
             child: EditorialImage(
-                  url: CatalogImagery.resolveProduct(
-                    product.primaryImage,
-                    product.id,
-                  ),
-                ),
+              url: CatalogImagery.resolveProduct(
+                product.primaryImage,
+                product.id,
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

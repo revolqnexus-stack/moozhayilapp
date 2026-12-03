@@ -194,7 +194,7 @@ class VaultActions extends _$VaultActions {
     final auth = ref.read(authControllerProvider).value;
     debugPrint('[VAULT] saveProduct called: $productId');
     debugPrint('[VAULT] Auth state: ${auth?.step}');
-    
+
     if (auth?.step != AuthFlowStep.signedIn) {
       debugPrint('[VAULT] Guest mode - saving to local Hive store');
       await ref.read(guestVaultStoreProvider.notifier).add(productId);
@@ -204,16 +204,22 @@ class VaultActions extends _$VaultActions {
     try {
       debugPrint('[VAULT] Calling API POST /vault');
       final response = await ref.read(vaultRepositoryProvider).add(productId);
-      debugPrint('[VAULT] API success - vault item ID: ${response.vaultItem.id}');
-      debugPrint('[VAULT] Invalidating vaultItemsProvider and vaultProductIdsProvider');
-      
+      debugPrint(
+        '[VAULT] API success - vault item ID: ${response.vaultItem.id}',
+      );
+      debugPrint(
+        '[VAULT] Invalidating vaultItemsProvider and vaultProductIdsProvider',
+      );
+
       ref.invalidate(vaultItemsProvider);
       ref.invalidate(vaultProductIdsProvider);
       return response;
     } on ApiException catch (error) {
       debugPrint('[VAULT] API error: ${error.code} - ${error.message}');
       if (error.code == 'CONFLICT') {
-        debugPrint('[VAULT] CONFLICT - product already in vault, invalidating providers');
+        debugPrint(
+          '[VAULT] CONFLICT - product already in vault, invalidating providers',
+        );
         ref.invalidate(vaultItemsProvider);
         return null;
       }

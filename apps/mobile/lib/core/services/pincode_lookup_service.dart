@@ -59,7 +59,8 @@ class PincodeLookupService {
       _cache[pincode] = null;
       return null;
     }
-    final offices = (first['PostOffice'] as List?)
+    final offices =
+        (first['PostOffice'] as List?)
             ?.whereType<Map<dynamic, dynamic>>()
             .toList() ??
         const [];

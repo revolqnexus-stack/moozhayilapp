@@ -24,10 +24,7 @@ class MenuGroup extends StatelessWidget {
               left: AppSpacing.xxs,
               bottom: AppSpacing.xs,
             ),
-            child: Text(
-              title!.toUpperCase(),
-              style: AppTypography.uiMicro,
-            ),
+            child: Text(title!.toUpperCase(), style: AppTypography.uiMicro),
           ),
         Container(
           decoration: BoxDecoration(
@@ -100,7 +97,9 @@ class MenuRow extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 18,
-                  color: destructive ? AppColors.error : AppColors.brandBurgundy,
+                  color: destructive
+                      ? AppColors.error
+                      : AppColors.brandBurgundy,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),

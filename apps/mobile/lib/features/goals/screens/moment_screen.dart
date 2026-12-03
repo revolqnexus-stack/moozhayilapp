@@ -76,7 +76,9 @@ class MomentScreen extends ConsumerWidget {
               isFullWidth: true,
               isDisabled: _nameError(draft.name) != null,
               onTap: () {
-                final notifier = ref.read(goalCreateDraftStoreProvider.notifier);
+                final notifier = ref.read(
+                  goalCreateDraftStoreProvider.notifier,
+                );
                 if (draft.name.trim().isEmpty) {
                   notifier.setName(autoPlanName(scheme.displayName));
                 } else {
@@ -97,8 +99,18 @@ class MomentScreen extends ConsumerWidget {
 /// "Aura Plan · Dec 2026" — used when the customer leaves the name blank.
 String autoPlanName(String schemeName, [DateTime? when]) {
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   final d = when ?? DateTime.now();
   return '$schemeName \u00b7 ${months[d.month - 1]} ${d.year}';

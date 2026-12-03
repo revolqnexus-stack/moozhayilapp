@@ -126,7 +126,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
 
   // ── Quote (rate lock) ──────────────────────────────────────────────────
 
-  Future<void> _applyQuote(PriceQuote quote, {String? previousTotalDisplay}) async {
+  Future<void> _applyQuote(
+    PriceQuote quote, {
+    String? previousTotalDisplay,
+  }) async {
     final serverTime = DateTime.tryParse(quote.serverTime)?.toUtc();
     if (serverTime != null) {
       ref.read(serverClockProvider).syncFromServerInstant(serverTime);
@@ -152,8 +155,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
       _quoteError = null;
     });
     try {
-      final quote = await ref.read(cartRepositoryProvider).createQuoteFromCart();
-      await _applyQuote(quote, previousTotalDisplay: forceRefresh ? previous : null);
+      final quote = await ref
+          .read(cartRepositoryProvider)
+          .createQuoteFromCart();
+      await _applyQuote(
+        quote,
+        previousTotalDisplay: forceRefresh ? previous : null,
+      );
     } catch (error) {
       if (mounted) setState(() => _quoteError = error);
     } finally {
@@ -179,7 +187,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
   int _orderTotal(CartSummary cart) => _quote?.totalPaise ?? cart.subtotalPaise;
 
   int _goldCredit(int total, GoldBalance? balance) {
-    if (!_useGoldBalance || _method == CheckoutPayMethod.cod || balance == null) {
+    if (!_useGoldBalance ||
+        _method == CheckoutPayMethod.cod ||
+        balance == null) {
       return 0;
     }
     return balance.totalValuePaise.clamp(0, total);
@@ -211,7 +221,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
         .read(pincodeServiceabilityProvider(address.pincode))
         .value
         ?.serviceable;
-    if (serviceable == false) return 'We don\u2019t deliver to ${address.pincode} yet';
+    if (serviceable == false) {
+      return 'We don\u2019t deliver to ${address.pincode} yet';
+    }
     if (CheckoutRules.panRequired(_orderTotal(cart)) && !_panOnFile()) {
       return 'Verify your PAN to continue';
     }
@@ -225,7 +237,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
 
   // ── Actions ────────────────────────────────────────────────────────────
 
-  Future<void> _changeAddress(List<UserAddress> list, UserAddress? current) async {
+  Future<void> _changeAddress(
+    List<UserAddress> list,
+    UserAddress? current,
+  ) async {
     final picked = await showModalBottomSheet<Object>(
       context: context,
       isScrollControlled: true,
@@ -318,7 +333,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
     }
   }
 
-  Future<void> _placeOrder(CartSummary cart, UserAddress address, int etaDays) async {
+  Future<void> _placeOrder(
+    CartSummary cart,
+    UserAddress address,
+    int etaDays,
+  ) async {
     final guard = _guardForQuote();
     if (_quote == null || guard == null) {
       await _ensureQuote();
@@ -445,7 +464,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
 
       if (mounted) {
         AppHaptics.error();
-        showPremiumSnackBar(context, CustomerErrorCopy.message(error), haptic: false);
+        showPremiumSnackBar(
+          context,
+          CustomerErrorCopy.message(error),
+          haptic: false,
+        );
       }
     } finally {
       if (mounted) setState(() => _isPlacing = false);
@@ -523,7 +546,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
   }
 
   Widget _buildContent(CartSummary cart, List<UserAddress> addressList) {
-    final address = preferredAddress(addressList, selectedId: _selectedAddressId);
+    final address = preferredAddress(
+      addressList,
+      selectedId: _selectedAddressId,
+    );
     final guard = _guardForQuote();
     final total = _orderTotal(cart);
     final goldBalance = ref.watch(goldBalanceProvider);
@@ -547,7 +573,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
         : ref.watch(pincodeServiceabilityProvider(address.pincode));
     final etaDays = service?.value?.estimatedDeliveryDays ?? 7;
 
-    final reason = _blockedReason(cart: cart, address: address, amountDue: amountDue);
+    final reason = _blockedReason(
+      cart: cart,
+      address: address,
+      amountDue: amountDue,
+    );
     final step = address == null ? 1 : 2;
 
     final payLabel = amountDue <= 0
@@ -566,7 +596,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
           )
         else if (_quoteError != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
             child: Row(
               children: [
                 const Icon(AppIcons.alert, size: 18, color: AppColors.error),
@@ -574,7 +609,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                 Expanded(
                   child: Text(
                     CustomerErrorCopy.message(_quoteError),
-                    style: AppTypography.uiBodySM.copyWith(color: AppColors.error),
+                    style: AppTypography.uiBodySM.copyWith(
+                      color: AppColors.error,
+                    ),
                   ),
                 ),
                 TextButton(onPressed: _ensureQuote, child: const Text('Retry')),
@@ -627,12 +664,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
-                    children: [for (final item in cart.items) CheckoutLine(item: item)],
+                    children: [
+                      for (final item in cart.items) CheckoutLine(item: item),
+                    ],
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              AuraMcWaiverBanner(usingGoldBalance: _useGoldBalance && _method != CheckoutPayMethod.cod),
+              AuraMcWaiverBanner(
+                usingGoldBalance:
+                    _useGoldBalance && _method != CheckoutPayMethod.cod,
+              ),
               PriceBreakdownCard(
                 breakdown: PriceBreakdown.fromCart(cart, quote: _quote),
                 initiallyExpanded: true,
@@ -640,9 +682,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                 totalLabel: 'Order total',
                 extraRows: [
                   if (credit > 0)
-                    ('My Gold applied', '\u2212${IndianFormat.formatInrPaise(credit)}', AppColors.success),
+                    (
+                      'My Gold applied',
+                      '\u2212${IndianFormat.formatInrPaise(credit)}',
+                      AppColors.success,
+                    ),
                   if (credit > 0)
-                    ('Amount to pay', IndianFormat.formatInrPaise(amountDue), null),
+                    (
+                      'Amount to pay',
+                      IndianFormat.formatInrPaise(amountDue),
+                      null,
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -669,7 +719,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                 title: 'Payment',
                 child: Column(
                   children: [
-                    if (balance != null && (double.tryParse(balance.totalGrams) ?? 0) > 0) ...[
+                    if (balance != null &&
+                        (double.tryParse(balance.totalGrams) ?? 0) > 0) ...[
                       Container(
                         decoration: BoxDecoration(
                           color: AppColors.bgWhite,
@@ -677,14 +728,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                           border: Border.all(color: AppColors.border),
                         ),
                         child: SwitchListTile.adaptive(
-                          value: _useGoldBalance && _method != CheckoutPayMethod.cod,
+                          value:
+                              _useGoldBalance &&
+                              _method != CheckoutPayMethod.cod,
                           activeTrackColor: AppColors.brandBurgundy,
                           onChanged: _method == CheckoutPayMethod.cod
                               ? null
                               : (v) => setState(() => _useGoldBalance = v),
                           title: Text(
                             'Use My Gold (${balance.totalGramsDisplay})',
-                            style: AppTypography.uiBodyLG.copyWith(color: AppColors.textPrimary),
+                            style: AppTypography.uiBodyLG.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           subtitle: Text(
                             'Worth ${IndianFormat.formatInrPaise(balance.totalValuePaise)} today',
@@ -701,7 +756,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                         subtitle: 'Pay with any UPI app',
                         badges: const ['GPay', 'PhonePe', 'Paytm'],
                         selected: _method == CheckoutPayMethod.upi,
-                        onTap: () => setState(() => _method = CheckoutPayMethod.upi),
+                        onTap: () =>
+                            setState(() => _method = CheckoutPayMethod.upi),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       PaymentOptionCard(
@@ -709,7 +765,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                         title: 'Credit / Debit card',
                         subtitle: 'Visa, Mastercard, RuPay, Amex',
                         selected: _method == CheckoutPayMethod.card,
-                        onTap: () => setState(() => _method = CheckoutPayMethod.card),
+                        onTap: () =>
+                            setState(() => _method = CheckoutPayMethod.card),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       PaymentOptionCard(
@@ -717,7 +774,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                         title: 'Net banking',
                         subtitle: 'All major Indian banks',
                         selected: _method == CheckoutPayMethod.netbanking,
-                        onTap: () => setState(() => _method = CheckoutPayMethod.netbanking),
+                        onTap: () => setState(
+                          () => _method = CheckoutPayMethod.netbanking,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       PaymentOptionCard(
@@ -725,7 +784,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                         title: 'EMI',
                         subtitle: 'Card EMI from 3 to 12 months',
                         selected: _method == CheckoutPayMethod.emi,
-                        onTap: () => setState(() => _method = CheckoutPayMethod.emi),
+                        onTap: () =>
+                            setState(() => _method = CheckoutPayMethod.emi),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       PaymentOptionCard(
@@ -741,7 +801,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                       const SizedBox(height: AppSpacing.xs),
                       Row(
                         children: [
-                          const Icon(AppIcons.lock, size: 14, color: AppColors.textSecondary),
+                          const Icon(
+                            AppIcons.lock,
+                            size: 14,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: AppSpacing.xxs),
                           Expanded(
                             child: Text(
@@ -766,24 +830,34 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(AppIcons.info, size: 14, color: AppColors.textSecondary),
+                    const Icon(
+                      AppIcons.info,
+                      size: 14,
+                      color: AppColors.textSecondary,
+                    ),
                     const SizedBox(width: AppSpacing.xxs),
                     Flexible(
                       child: Text(
                         reason,
                         textAlign: TextAlign.center,
-                        style: AppTypography.uiCaption.copyWith(color: AppColors.textPrimary),
+                        style: AppTypography.uiCaption.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
                 ),
           child: PrimaryButton(
             label: _isPlacing ? 'Processing' : payLabel,
-            iconLeft: amountDue > 0 && _method != CheckoutPayMethod.cod ? AppIcons.lock : null,
+            iconLeft: amountDue > 0 && _method != CheckoutPayMethod.cod
+                ? AppIcons.lock
+                : null,
             isFullWidth: true,
             isLoading: _isPlacing,
             isDisabled: reason != null || _isRefreshingQuote,
-            onTap: address == null ? null : () => _placeOrder(cart, address, etaDays),
+            onTap: address == null
+                ? null
+                : () => _placeOrder(cart, address, etaDays),
           ),
         ),
       ],
@@ -816,9 +890,16 @@ class _NoAddressCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xxs),
-          Text('Add an address to see your delivery date.', style: AppTypography.uiBodySM),
+          Text(
+            'Add an address to see your delivery date.',
+            style: AppTypography.uiBodySM,
+          ),
           const SizedBox(height: AppSpacing.sm),
-          SecondaryButton(label: '+ Add delivery address', isFullWidth: true, onTap: onAdd),
+          SecondaryButton(
+            label: '+ Add delivery address',
+            isFullWidth: true,
+            onTap: onAdd,
+          ),
         ],
       ),
     );
@@ -835,7 +916,8 @@ class _EtaLine extends StatelessWidget {
     final value = service;
     if (value == null) return const SizedBox.shrink();
     return value.when(
-      loading: () => Text('Checking delivery date\u2026', style: AppTypography.uiBodySM),
+      loading: () =>
+          Text('Checking delivery date\u2026', style: AppTypography.uiBodySM),
       error: (_, _) => Text(
         'Delivery date will be confirmed after payment',
         style: AppTypography.uiBodySM,
@@ -865,7 +947,9 @@ class _EtaLine extends StatelessWidget {
                     const TextSpan(text: ' \u00b7 Insured, free'),
                   ],
                 ),
-                style: AppTypography.uiBodySM.copyWith(color: AppColors.success),
+                style: AppTypography.uiBodySM.copyWith(
+                  color: AppColors.success,
+                ),
               ),
             ),
           ],
@@ -972,6 +1056,8 @@ class _PanForm extends StatelessWidget {
 
 class _UpperCase extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
-      newValue.copyWith(text: newValue.text.toUpperCase());
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => newValue.copyWith(text: newValue.text.toUpperCase());
 }

@@ -26,7 +26,9 @@ extension GoalDisplay on Goal {
       isAwaitingFirstPayment ? 'Awaiting first payment' : statusLabel;
 
   bool get isPayable =>
-      status != 'completed' && status != 'cancelled' && status != 'discontinued';
+      status != 'completed' &&
+      status != 'cancelled' &&
+      status != 'discontinued';
 
   /// "₹5,000 of ₹55,000 paid" for instalment plans, else the value saved.
   String get paidOfTotal {
@@ -108,7 +110,9 @@ class GoalCard extends StatelessWidget {
                           ),
                           child: Text(
                             goal.displayStatus,
-                            style: AppTypography.uiLabel.copyWith(color: chipFg),
+                            style: AppTypography.uiLabel.copyWith(
+                              color: chipFg,
+                            ),
                           ),
                         ),
                       ],
@@ -155,10 +159,7 @@ class _Fact extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label, style: AppTypography.uiBodySM)),
-          Text(
-            value,
-            style: AppTypography.priceTabular.copyWith(fontSize: 13),
-          ),
+          Text(value, style: AppTypography.priceTabular.copyWith(fontSize: 13)),
         ],
       ),
     );
@@ -194,7 +195,11 @@ class CompletedGoalCard extends StatelessWidget {
                   color: AppColors.successSurface,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(AppIcons.check, color: AppColors.success, size: 20),
+                child: const Icon(
+                  AppIcons.check,
+                  color: AppColors.success,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

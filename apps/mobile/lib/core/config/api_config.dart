@@ -15,18 +15,18 @@ String resolveApiBaseUrl() {
   }
 
   if (kReleaseMode) {
-    return 'https://moozhayilapp-fyz6.onrender.com/v1';
+    return 'https://moozhayilapp-prod.onrender.com/v1';
   }
 
   if (kIsWeb) {
-    return 'https://moozhayilapp-fyz6.onrender.com/v1';
+    return 'https://moozhayilapp-prod.onrender.com/v1';
   }
 
   if (!kIsWeb && Platform.isAndroid) {
-    return 'https://moozhayilapp-fyz6.onrender.com/v1';
+    return 'https://moozhayilapp-prod.onrender.com/v1';
   }
 
-  return 'https://moozhayilapp-fyz6.onrender.com/v1';
+  return 'https://moozhayilapp-prod.onrender.com/v1';
 }
 
 /// Whether push registration should use Firebase in this build.

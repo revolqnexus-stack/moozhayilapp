@@ -5,11 +5,11 @@
   "rewrites": [
     {
       "source": "/v1/:path*",
-      "destination": "https://moozhayilapp-fyz6.onrender.com/v1/:path*"
+      "destination": "https://moozhayilapp-prod.onrender.com/v1/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://moozhayilapp-fyz6.onrender.com/health"
+      "destination": "https://moozhayilapp-prod.onrender.com/health"
     },
     {
       "source": "/(.*)",

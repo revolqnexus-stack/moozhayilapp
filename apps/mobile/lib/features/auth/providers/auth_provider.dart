@@ -68,8 +68,13 @@ class AuthController extends _$AuthController {
 
     final user = await ref.read(authServiceProvider).restoreSession();
 
+    // Keep an OTP flow that is still in progress. A signed-in state is never
+    // "in flight": returning it here would hand back a stale user (e.g. the
+    // name-less user from right after OTP), which looped new users through
+    // onboarding until the app was restarted.
     final inFlight = state.value;
     if (inFlight != null &&
+        inFlight.step != AuthFlowStep.signedIn &&
         (inFlight.otpSendInProgress ||
             inFlight.otpChallenge != null ||
             inFlight.step == AuthFlowStep.otpSent)) {
@@ -182,6 +187,10 @@ class AuthController extends _$AuthController {
         previous.copyWith(
           step: AuthFlowStep.signedIn,
           user: result.user,
+          // The OTP session is used up. Keeping it made later rebuilds of this
+          // provider treat the session as an OTP flow still in progress.
+          otpChallenge: null,
+          otp: '',
           otpVerifyInProgress: false,
           verifyOtpError: null,
         ),
@@ -196,6 +205,16 @@ class AuthController extends _$AuthController {
       );
       return null;
     }
+  }
+
+  /// Replaces the signed-in user with one the server just returned (e.g. the
+  /// response of PATCH /user/me), without a loading state. A loading state
+  /// sends the router back to the boot screen mid-flow.
+  void setUser(User user) {
+    final current = state.value ?? const AuthState();
+    state = AsyncData(
+      current.copyWith(step: AuthFlowStep.signedIn, user: user),
+    );
   }
 
   /// Re-reads the signed-in user after a profile/KYC change.

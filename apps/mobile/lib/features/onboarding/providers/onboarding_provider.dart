@@ -58,20 +58,30 @@ class OnboardingController extends _$OnboardingController {
     });
   }
 
-  Future<User> saveName() async {
+  /// Saves the name. Returns the updated user, or null when the save failed.
+  Future<User?> saveName() async {
     final current = state.value ?? const OnboardingState();
     state = const AsyncLoading<OnboardingState>();
+    User? saved;
     final result = await AsyncValue.guard(() async {
       final user = await ref
           .read(authServiceProvider)
           .updateMe(
             name: current.name.trim().isEmpty ? null : current.name.trim(),
           );
-      ref.invalidate(authControllerProvider);
+      saved = user;
       return current.copyWith(name: user.name ?? '', nameSaved: true);
     });
     state = result;
-    final authState = await ref.read(authControllerProvider.future);
-    return authState.user!;
+    final user = saved;
+    if (user == null) {
+      // Save failed: the error is in [state] for the screen to show.
+      return null;
+    }
+    // Hand the saved user straight to the session. Invalidating the auth
+    // provider instead put it into a loading state, which bounced the router
+    // to the boot screen and then back into onboarding.
+    ref.read(authControllerProvider.notifier).setUser(user);
+    return user;
   }
 }

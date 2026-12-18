@@ -20,7 +20,11 @@ import {
   sha256,
 } from "../../utils/crypto";
 import { checkPanRateLimit } from "../../utils/pan_rate_limit";
-import { storeKycSelfie } from "../../utils/kyc_storage";
+import {
+  detectKycDocumentKind,
+  storeKycDocument,
+  storeKycSelfie,
+} from "../../utils/kyc_storage";
 import { namesMatch } from "../../utils/name_match";
 import { maskName, maskPan } from "../../utils/pii";
 import type {
@@ -36,6 +40,8 @@ import {
   StampMitraError,
   stampMitraClient,
 } from "../stampmitra/stampmitra.client";
+
+export const KYC_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
 function piiSecret(): string {
   const secret = loadEnv().PII_ENCRYPTION_SECRET;
@@ -724,6 +730,26 @@ export class KycService {
       "UNPROCESSABLE",
       "Insufficient verified documents for approval",
     );
+  }
+
+  /**
+   * Store a nominee/supporting document sent through the API.
+   * Returns the key the client passes to submitWithNominee.
+   */
+  async uploadDocument(userId: string, file: { buffer: Buffer; size: number }) {
+    await assertCanStartKyc(userId);
+
+    if (file.size > KYC_DOCUMENT_MAX_BYTES) {
+      throw new AppError(422, "UNPROCESSABLE", "Document must be under 10MB");
+    }
+
+    const kind = detectKycDocumentKind(file.buffer);
+    if (!kind) {
+      throw new AppError(422, "UNPROCESSABLE", "Document must be a JPG, PNG, or PDF");
+    }
+
+    const stored = await storeKycDocument(userId, file.buffer, kind);
+    return { s3_key: stored.s3Key };
   }
 
   /**

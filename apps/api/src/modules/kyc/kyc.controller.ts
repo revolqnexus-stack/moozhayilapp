@@ -24,6 +24,27 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
 });
 
+const documentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+});
+
+export const uploadDocumentMiddleware: RequestHandler = (req, res, next) => {
+  documentUpload.single("document")(req, res, (error) => {
+    if (error instanceof multer.MulterError) {
+      next(new AppError(422, "UNPROCESSABLE", error.message));
+      return;
+    }
+
+    if (error) {
+      next(error);
+      return;
+    }
+
+    next();
+  });
+};
+
 export const uploadSelfieMiddleware: RequestHandler = (req, res, next) => {
   upload.single("selfie")(req, res, (error) => {
     if (error instanceof multer.MulterError) {
@@ -94,6 +115,20 @@ export class KycController {
       await kycService.uploadSelfie(requireUserId(req), {
         buffer: file.buffer,
         mimetype: file.mimetype,
+        size: file.size,
+      }),
+    );
+  }
+
+  async uploadDocument(req: Request, res: Response): Promise<void> {
+    const file = req.file;
+    if (!file) {
+      throw new AppError(422, "UNPROCESSABLE", "Document file is required");
+    }
+
+    res.status(200).json(
+      await kycService.uploadDocument(requireUserId(req), {
+        buffer: file.buffer,
         size: file.size,
       }),
     );

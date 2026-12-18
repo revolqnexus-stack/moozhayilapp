@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../auth/auth.middleware";
 import {
   kycController,
+  uploadDocumentMiddleware,
   uploadSelfieMiddleware,
 } from "./kyc.controller";
 import { isPanMaintenanceMode } from "./kyc.maintenance";
@@ -54,7 +55,12 @@ kycRouter.post("/submit", (req, res, next) => {
   void kycController.submit(req, res).catch(next);
 });
 
-// Document upload presigned URL
+// Document upload through the API (used by app builds after 1.0.0+16)
+kycRouter.post("/document", uploadDocumentMiddleware, (req, res, next) => {
+  void kycController.uploadDocument(req, res).catch(next);
+});
+
+// Document upload presigned URL (kept for app builds up to 1.0.0+16)
 kycRouter.post("/document/upload-url", (req, res, next) => {
   void kycController.generateDocumentUploadUrl(req, res).catch(next);
 });

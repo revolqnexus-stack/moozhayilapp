@@ -277,6 +277,41 @@ class KycFlowActions extends _$KycFlowActions {
     }
   }
 
+  /// Sends the document to the API, which stores it. Returns its storage key.
+  Future<String> uploadDocument({
+    required String filePath,
+    required String contentType,
+  }) async {
+    final extension = switch (contentType) {
+      'image/png' => 'png',
+      'application/pdf' => 'pdf',
+      _ => 'jpg',
+    };
+    try {
+      final formData = FormData.fromMap({
+        'document': await MultipartFile.fromFile(
+          filePath,
+          filename: 'document.$extension',
+          contentType: DioMediaType.parse(contentType),
+        ),
+      });
+      final response = await ref
+          .read(apiServiceProvider)
+          .client
+          .post<Map<String, dynamic>>(
+            '/kyc/document',
+            data: formData,
+            options: Options(
+              sendTimeout: const Duration(seconds: 90),
+              receiveTimeout: const Duration(seconds: 60),
+            ),
+          );
+      return response.data!['s3_key'] as String;
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
   Future<void> submitWithNominee({
     required String nomineeName,
     required String nomineeRelationship,

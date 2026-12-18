@@ -102,51 +102,29 @@ class _KycNomineeScreenState extends ConsumerState<KycNomineeScreen> {
     setState(() => _isUploading = true);
 
     try {
-      // 1. Get presigned upload URL
-      final fileBytes = await _selectedDocument!.readAsBytes();
-      final fileSizeBytes = fileBytes.length;
-
-      // Determine content type
-      String contentType = 'image/jpeg';
       final path = _selectedDocument!.path.toLowerCase();
+      var contentType = 'image/jpeg';
       if (path.endsWith('.png')) {
         contentType = 'image/png';
       } else if (path.endsWith('.pdf')) {
         contentType = 'application/pdf';
       }
 
-      final uploadData = await ref
+      // 1. Send the document to the API, which stores it.
+      final s3Key = await ref
           .read(kycFlowActionsProvider.notifier)
-          .generateDocumentUploadUrl(
+          .uploadDocument(
+            filePath: _selectedDocument!.path,
             contentType: contentType,
-            fileSizeBytes: fileSizeBytes,
           );
 
-      // 2. Upload file to S3
-      final client = HttpClient();
-      try {
-        final request = await client.putUrl(
-          Uri.parse(uploadData['upload_url']!),
-        );
-        request.headers.set('Content-Type', contentType);
-        request.headers.set('Content-Length', fileSizeBytes.toString());
-        request.add(fileBytes);
-
-        final response = await request.close();
-        if (response.statusCode != 200) {
-          throw Exception('Upload failed with status ${response.statusCode}');
-        }
-      } finally {
-        client.close();
-      }
-
-      // 3. Submit KYC with nominee
+      // 2. Submit KYC with nominee
       await ref
           .read(kycFlowActionsProvider.notifier)
           .submitWithNominee(
             nomineeName: _nomineeNameController.text.trim(),
             nomineeRelationship: _relationshipController.text.trim(),
-            additionalDocumentS3Key: uploadData['s3_key']!,
+            additionalDocumentS3Key: s3Key,
             additionalDocumentType: _documentType,
           );
 

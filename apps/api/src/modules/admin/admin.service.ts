@@ -5,7 +5,7 @@ import { writeAuditLog } from "../../utils/audit";
 import { openKycSelfieStream } from "../../utils/kyc_storage";
 import { kycService } from "../kyc/kyc.service";
 import { notifyKycRejected, notifyKycVerified } from "../notifications/notifications.triggers";
-import type { RejectKycInput } from "./admin.schema";
+import type { ApproveKycInput, RejectKycInput } from "./admin.schema";
 
 export class AdminService {
   async listKycReviews() {
@@ -27,6 +27,7 @@ export class AdminService {
             nomineeRelationship: true,
             additionalDocumentS3Key: true,
             additionalDocumentType: true,
+            additionalDocumentVerified: true,
           },
         },
       },
@@ -74,6 +75,8 @@ export class AdminService {
         nominee_relationship: user.kycDocument?.nomineeRelationship ?? null,
         additional_document_s3_key: user.kycDocument?.additionalDocumentS3Key ?? null,
         additional_document_type: user.kycDocument?.additionalDocumentType ?? null,
+        additional_document_verified:
+          user.kycDocument?.additionalDocumentVerified ?? false,
       })),
     };
   }
@@ -147,6 +150,7 @@ export class AdminService {
   async approveKyc(
     userId: string,
     adminId: string,
+    input: ApproveKycInput = {},
     requestId?: string,
     ipAddress?: string,
   ) {
@@ -163,23 +167,39 @@ export class AdminService {
       throw new AppError(409, "CONFLICT", "KYC is not pending review");
     }
 
+    const doc = user.kycDocument;
+    const hasDocument = Boolean(doc.additionalDocumentS3Key);
+    const documentVerified = hasDocument && input.document_verified === true;
+
     // Admin approval does NOT bypass the ownership verification requirement.
-    // resolveVerifiedTier will throw if PAN is verified but Aadhaar is not.
+    // Ownership is proven either by Aadhaar OTP, or by the reviewer checking
+    // the identity/address document the customer uploaded with their nominee.
     let nextStatus: KycStatus;
-    try {
-      nextStatus = kycService.resolveVerifiedTier(user.kycDocument);
-    } catch (error) {
-      if (error instanceof AppError && error.statusCode === 422) {
-        // Re-throw with admin-specific guidance
-        throw new AppError(
-          422,
-          "UNPROCESSABLE",
-          "Cannot approve: PAN verification alone is insufficient. " +
-            "User must complete Aadhaar verification for identity ownership proof, " +
-            "or admin must verify identity through an alternative documented process.",
-        );
+    if (doc.panVerified && !doc.aadhaarVerified && documentVerified) {
+      nextStatus = "basic_verified";
+    } else {
+      try {
+        nextStatus = kycService.resolveVerifiedTier(doc);
+      } catch (error) {
+        if (error instanceof AppError && error.statusCode === 422) {
+          if (doc.panVerified && !doc.aadhaarVerified && hasDocument) {
+            throw new AppError(
+              422,
+              "UNPROCESSABLE",
+              "Open the customer's uploaded document and confirm it is valid before approving.",
+            );
+          }
+          // Re-throw with admin-specific guidance
+          throw new AppError(
+            422,
+            "UNPROCESSABLE",
+            "Cannot approve: PAN verification alone is insufficient. " +
+              "User must complete Aadhaar verification for identity ownership proof, " +
+              "or upload a supporting document for the admin to verify.",
+          );
+        }
+        throw error;
       }
-      throw error;
     }
 
     const now = new Date();
@@ -200,6 +220,7 @@ export class AdminService {
           reviewedAt: now,
           reviewerId: adminId,
           rejectionReason: null,
+          ...(documentVerified ? { additionalDocumentVerified: true } : {}),
         },
       });
     });
@@ -211,7 +232,10 @@ export class AdminService {
       entityType: "user",
       entityId: userId,
       before,
-      after: { kyc_status: nextStatus },
+      after: {
+        kyc_status: nextStatus,
+        document_verified: documentVerified,
+      },
       requestId,
       ipAddress,
     });

@@ -18,6 +18,11 @@ export interface KycReview {
   pan_verified: boolean;
   selfie_verified: boolean;
   selfie_preview_available: boolean;
+  nominee_name: string | null;
+  nominee_relationship: string | null;
+  additional_document_s3_key: string | null;
+  additional_document_type: string | null;
+  additional_document_verified: boolean;
 }
 
 export interface KycVerifiedCustomer {
@@ -36,12 +41,16 @@ export async function listKycReviews() {
   );
 }
 
-export async function approveKyc(userId: string) {
+export async function approveKyc(
+  userId: string,
+  options: { documentVerified?: boolean } = {},
+) {
   return api<{ success: boolean; kyc_status: string }>(
     `/v1/admin/kyc/${userId}/approve`,
     {
       method: "POST",
       headers: stepUpHeaders(),
+      body: JSON.stringify({ document_verified: options.documentVerified === true }),
     },
   );
 }
@@ -57,6 +66,22 @@ export async function rejectKyc(userId: string, reason: string) {
 export async function fetchKycSelfieUrl(userId: string): Promise<string | null> {
   const session = loadSession();
   const response = await fetch(`${API_BASE}/v1/admin/kyc/${userId}/selfie`, {
+    headers: session?.accessToken
+      ? { Authorization: `Bearer ${session.accessToken}` }
+      : undefined,
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
+}
+
+export async function fetchKycDocumentUrl(userId: string): Promise<string | null> {
+  const session = loadSession();
+  const response = await fetch(`${API_BASE}/v1/admin/kyc/${userId}/document`, {
     headers: session?.accessToken
       ? { Authorization: `Bearer ${session.accessToken}` }
       : undefined,

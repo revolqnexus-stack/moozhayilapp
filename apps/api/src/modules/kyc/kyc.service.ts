@@ -762,6 +762,11 @@ export class KycService {
       );
     }
 
+    // The key must come from this user's presigned upload, not someone else's.
+    if (!input.additional_document_s3_key.startsWith(`kyc-documents/${userId}/`)) {
+      throw new AppError(400, "BAD_REQUEST", "Invalid document reference");
+    }
+
     const now = new Date();
 
     await prisma.$transaction(async (tx) => {

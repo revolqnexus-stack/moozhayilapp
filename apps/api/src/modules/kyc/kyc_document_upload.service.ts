@@ -37,6 +37,10 @@ export class KycDocumentUploadService {
         secretAccessKey: env.S3_SECRET_ACCESS_KEY,
       },
       forcePathStyle: env.S3_FORCE_PATH_STYLE === true,
+      // Presigned PUTs are signed before the body exists. With the SDK's default
+      // ("WHEN_SUPPORTED") it bakes the CRC32 of an empty body into the URL, so
+      // the real upload fails with a checksum mismatch.
+      requestChecksumCalculation: "WHEN_REQUIRED",
     });
   }
 

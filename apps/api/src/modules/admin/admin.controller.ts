@@ -24,6 +24,7 @@ import {
   goldRateOverrideSchema,
   inventoryStockUpdateSchema,
   ledgerAdjustmentCreateSchema,
+  approveKycSchema,
   rejectKycSchema,
   sarReviewDecisionSchema,
 } from "./admin.schema";
@@ -135,10 +136,12 @@ export class AdminController {
 
   async approveKyc(req: Request, res: Response): Promise<void> {
     const userId = z.string().uuid().parse(req.params.userId);
+    const input = approveKycSchema.parse(req.body ?? {});
     res.status(200).json(
       await adminService.approveKyc(
         userId,
         requireAdminId(req),
+        input,
         getRequestId(req),
         req.ip,
       ),

@@ -9,6 +9,10 @@ import {
 } from "../api/kyc";
 import { Button } from "../components/Button";
 import { EmptyState } from "../components/EmptyState";
+import {
+  KycDocumentPreview,
+  kycDocumentTypeLabel,
+} from "../components/KycDocumentPreview";
 import { Input } from "../components/Input";
 import { LoadingState } from "../components/LoadingState";
 import { PageHeader } from "../components/PageHeader";
@@ -24,6 +28,7 @@ export function KycPage() {
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [actingOn, setActingOn] = useState<string | null>(null);
+  const [documentChecked, setDocumentChecked] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -43,11 +48,21 @@ export function KycPage() {
     void load();
   }, [load]);
 
-  const handleApprove = async (userId: string) => {
+  const handleApprove = async (review: KycReview) => {
+    const userId = review.user_id;
+    const needsDocumentCheck =
+      Boolean(review.additional_document_s3_key) && !review.aadhaar_verified;
+    if (needsDocumentCheck && !documentChecked[userId]) {
+      setActionError(
+        'Open the uploaded document, check it matches the customer, and tick "Document checked" before approving.',
+      );
+      return;
+    }
+
     setActingOn(userId);
     setActionError(null);
     try {
-      await approveKyc(userId);
+      await approveKyc(userId, { documentVerified: documentChecked[userId] === true });
       await load();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Approval failed");
@@ -81,7 +96,7 @@ export function KycPage() {
       <PageHeader
         eyebrow="Operations"
         title="KYC"
-        subtitle="Customers are verified automatically when their PAN is valid and the name matches. Approve and reject require a step-up token from Settings."
+        subtitle="Customers who verify PAN and upload a nominee document wait here for review. Check the document, then approve or reject. Approve and reject require a step-up token from Settings."
       />
 
       {loading ? <LoadingState label="Loading KYC queue…" /> : null}
@@ -144,6 +159,8 @@ export function KycPage() {
                 <th>Phone</th>
                 <th>Submitted</th>
                 <th>Checks</th>
+                <th>Nominee</th>
+                <th>Document</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -172,11 +189,50 @@ export function KycPage() {
                     </div>
                   </td>
                   <td>
+                    {review.nominee_name ? (
+                      <>
+                        <div>{review.nominee_name}</div>
+                        <div className="muted">{review.nominee_relationship ?? "—"}</div>
+                      </>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
+                  <td>
+                    {review.additional_document_s3_key ? (
+                      <div className="kyc-document">
+                        <StatusBadge tone="pending">
+                          {kycDocumentTypeLabel(review.additional_document_type)}
+                        </StatusBadge>
+                        <KycDocumentPreview
+                          userId={review.user_id}
+                          documentKey={review.additional_document_s3_key}
+                        />
+                        <label className="field field--checkbox">
+                          <input
+                            type="checkbox"
+                            checked={documentChecked[review.user_id] === true}
+                            onChange={(event) =>
+                              setDocumentChecked((current) => ({
+                                ...current,
+                                [review.user_id]: event.target.checked,
+                              }))
+                            }
+                            disabled={actingOn === review.user_id}
+                          />
+                          Document checked
+                        </label>
+                      </div>
+                    ) : (
+                      <span className="muted">No document</span>
+                    )}
+                  </td>
+                  <td>
                     <div className="table-actions">
                       <Button
                         type="button"
                         loading={actingOn === review.user_id}
-                        onClick={() => void handleApprove(review.user_id)}
+                        onClick={() => void handleApprove(review)}
                       >
                         Approve
                       </Button>

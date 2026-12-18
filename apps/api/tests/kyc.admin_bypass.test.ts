@@ -199,4 +199,83 @@ describe("KYC Admin Approval Bypass Prevention", () => {
 
     expect(user?.kycStatus).toBe("enhanced_verified");
   });
+
+  async function seedPanWithDocument(phone: string) {
+    const { userId } = await signIn(app, phone);
+    await prisma.kycDocument.create({
+      data: {
+        userId,
+        panVerified: true,
+        aadhaarVerified: false,
+        nomineeName: "Asha",
+        nomineeRelationship: "Sibling",
+        additionalDocumentS3Key: `kyc-documents/${userId}/doc.jpg`,
+        additionalDocumentType: "identity_proof",
+        submittedAt: new Date(),
+      },
+    });
+    await prisma.user.update({
+      where: { id: userId },
+      data: { kycStatus: "in_review" },
+    });
+    return userId;
+  }
+
+  it("lists nominee and document for review", async () => {
+    const admin = await seedAdmin();
+    const userId = await seedPanWithDocument("+919000000203");
+
+    const response = await request(app)
+      .get("/v1/admin/kyc/reviews")
+      .set(adminAuthHeaders(admin.id, "kyc_reviewer"))
+      .expect(200);
+
+    const review = response.body.reviews.find(
+      (item: { user_id: string }) => item.user_id === userId,
+    );
+    expect(review).toMatchObject({
+      nominee_name: "Asha",
+      nominee_relationship: "Sibling",
+      additional_document_type: "identity_proof",
+      additional_document_verified: false,
+    });
+  });
+
+  it("requires the reviewer to confirm the document before approving PAN + document", async () => {
+    const admin = await seedAdmin();
+    const userId = await seedPanWithDocument("+919000000204");
+
+    const response = await request(app)
+      .post(`/v1/admin/kyc/${userId}/approve`)
+      .set(adminAuthHeaders(admin.id, "kyc_reviewer"))
+      .send({})
+      .expect(422);
+
+    expect(response.body.error.message).toMatch(/uploaded document/i);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { kycStatus: true },
+    });
+    expect(user?.kycStatus).toBe("in_review");
+  });
+
+  it("approves PAN + reviewer-verified document as basic_verified", async () => {
+    const admin = await seedAdmin();
+    const userId = await seedPanWithDocument("+919000000205");
+
+    const response = await request(app)
+      .post(`/v1/admin/kyc/${userId}/approve`)
+      .set(adminAuthHeaders(admin.id, "kyc_reviewer"))
+      .send({ document_verified: true })
+      .expect(200);
+
+    expect(response.body.kyc_status).toBe("basic_verified");
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { kycDocument: true },
+    });
+    expect(user?.kycStatus).toBe("basic_verified");
+    expect(user?.kycDocument?.additionalDocumentVerified).toBe(true);
+    expect(user?.kycDocument?.reviewerId).toBe(admin.id);
+  });
 });

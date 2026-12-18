@@ -7,6 +7,13 @@ export const rejectKycSchema = z.object({
 
 export type RejectKycInput = z.infer<typeof rejectKycSchema>;
 
+export const approveKycSchema = z.object({
+  // Reviewer confirms they opened and checked the uploaded document.
+  document_verified: z.boolean().optional(),
+});
+
+export type ApproveKycInput = z.infer<typeof approveKycSchema>;
+
 export const adminLoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),

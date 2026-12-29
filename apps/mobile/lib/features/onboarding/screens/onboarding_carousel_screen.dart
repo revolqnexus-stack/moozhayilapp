@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../components/buttons/primary_button.dart';
 import '../../../components/editorial/editorial_image.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/routing/app_routes.dart';
@@ -76,22 +77,26 @@ class _OnboardingCarouselScreenState extends State<OnboardingCarouselScreen> {
                       ),
                     ),
                   ),
-                  Row(
-                    children: List.generate(_slides.length, (index) {
-                      final active = index == _page;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        margin: const EdgeInsets.only(left: 6),
-                        width: active ? 20 : 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? AppColors.maroon
-                              : AppColors.smokeLine,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      );
-                    }),
+                  Semantics(
+                    label: 'Page ${_page + 1} of ${_slides.length}',
+                    excludeSemantics: true,
+                    child: Row(
+                      children: List.generate(_slides.length, (index) {
+                        final active = index == _page;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          margin: const EdgeInsets.only(left: 6),
+                          width: active ? 20 : 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: active
+                                ? AppColors.maroon
+                                : AppColors.smokeLine,
+                            borderRadius: BorderRadius.circular(AppRadius.full),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
                 ],
               ),

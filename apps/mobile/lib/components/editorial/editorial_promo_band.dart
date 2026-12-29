@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import 'editorial_brand_surface.dart';
 import 'editorial_image.dart';
 
 /// Full-bleed promotional band — ink overlay, ghost gold CTA, square corners.
@@ -33,8 +34,11 @@ class EditorialPromoBand extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          EditorialImage(url: imageUrl),
-          const ColoredBox(color: Color(0x731C1612)),
+          EditorialImage(
+            placeholder: const EditorialBrandSurface(),
+            url: imageUrl,
+          ),
+          ColoredBox(color: AppColors.ink.withValues(alpha: 0.45)),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.screenPaddingLG),
             child: Column(
@@ -68,9 +72,9 @@ class EditorialPromoBand extends StatelessWidget {
                         child: Text(
                           ctaLabel!.toUpperCase(),
                           style: GoogleFonts.inter(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w300,
-                            letterSpacing: 9 * 0.22,
+                            letterSpacing: 11 * 0.22,
                             color: AppColors.goldLight,
                           ),
                         ),
@@ -119,8 +123,12 @@ class EditorialFeatureBand extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          EditorialImage(url: imageUrl, alignment: Alignment.topCenter),
-          const ColoredBox(color: Color(0x731C1612)),
+          EditorialImage(
+            placeholder: const EditorialBrandSurface(),
+            url: imageUrl,
+            alignment: Alignment.topCenter,
+          ),
+          ColoredBox(color: AppColors.ink.withValues(alpha: 0.45)),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenPaddingLG,
@@ -164,10 +172,10 @@ class EditorialFeatureBand extends StatelessWidget {
                     child: Text(
                       linkLabel!.toUpperCase(),
                       style: AppTypography.uiMicro.copyWith(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w300,
                         color: AppColors.goldLight,
-                        letterSpacing: 9 * 0.22,
+                        letterSpacing: 11 * 0.22,
                       ),
                     ),
                   ),

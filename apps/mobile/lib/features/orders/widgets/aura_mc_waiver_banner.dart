@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/icons/app_icons.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/goal.dart';
 import '../../goals/providers/goals_provider.dart';
+import 'checkout_parts.dart';
 
 /// Shows when the customer has an active Aura making-charge waiver and
 /// is paying with gold balance at checkout.
@@ -54,8 +56,7 @@ class AuraMcWaiverBanner extends ConsumerWidget {
             title: 'Aura Plan making-charge benefit earned',
             body:
                 'Aura Plan only: your ${plan.name} plan qualifies for 0% making charges up to '
-                '${plan.mcWaiverMaxPct ?? 20}% of gold value. Use My Gold within your '
-                'redemption window (days 332–352) at checkout.',
+                '${plan.mcWaiverMaxPct ?? 20}% of gold value. ${_windowCopy(plan)}',
           );
         }
 
@@ -63,6 +64,16 @@ class AuraMcWaiverBanner extends ConsumerWidget {
       },
       orElse: () => const SizedBox.shrink(),
     );
+  }
+
+  static String _windowCopy(Goal plan) {
+    final start = DateTime.tryParse(plan.redemptionWindowStart ?? '');
+    final end = DateTime.tryParse(plan.redemptionWindowEnd ?? '');
+    if (start == null || end == null) {
+      return 'Use My Gold at checkout during your plan\u2019s redemption window.';
+    }
+    return 'Use My Gold at checkout in your redemption window, '
+        '${longDate(start.toLocal())}\u2013${longDate(end.toLocal())}.';
   }
 }
 
@@ -84,21 +95,21 @@ class _InfoCard extends StatelessWidget {
     final isActive = tone == _BannerTone.active;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: isActive ? const Color(0xFFFDF8EE) : AppColors.pureWhite,
+        color: isActive ? AppColors.pearl : AppColors.bgWhite,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: isActive ? AppColors.antiqueGold : AppColors.smokeLine,
+          color: isActive ? AppColors.borderGold : AppColors.border,
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            isActive ? Icons.verified_outlined : Icons.info_outline,
-            color: isActive ? AppColors.antiqueGold : AppColors.maroon,
+            isActive ? AppIcons.shield : AppIcons.info,
+            color: isActive ? AppColors.goldText : AppColors.brandBurgundy,
             size: 22,
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -111,7 +122,7 @@ class _InfoCard extends StatelessWidget {
                 Text(
                   body,
                   style: AppTypography.uiBodySM.copyWith(
-                    color: AppColors.slateMist,
+                    color: AppColors.textSecondary,
                     height: 1.5,
                   ),
                 ),

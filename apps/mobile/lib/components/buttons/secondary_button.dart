@@ -39,7 +39,6 @@ class SecondaryButton extends StatelessWidget {
       background: Colors.transparent,
       pressedBackground: AppColors.pearl,
       elevated: false,
-      height: 48,
       border: Border.all(color: AppColors.brandBurgundy),
       child: Row(
         mainAxisSize: MainAxisSize.min,

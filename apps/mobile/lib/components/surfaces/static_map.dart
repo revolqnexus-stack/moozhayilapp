@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/radii.dart';
 import '../../core/constants/typography.dart';
+import '../icons/app_icons.dart';
 
 /// Lightweight map preview: 3×3 OpenStreetMap tiles centred on a point with
 /// a maroon pin. No map SDK or API key needed; tap to open full maps.
@@ -43,7 +44,7 @@ class StaticMap extends StatelessWidget {
     final py = (1 + (yTile - ty)) * _tile;
 
     return Semantics(
-      label: 'Map. Tap to open directions.',
+      label: onTap != null ? 'Map. Tap to open directions.' : 'Map',
       button: onTap != null,
       child: GestureDetector(
         onTap: onTap,
@@ -82,7 +83,7 @@ class StaticMap extends StatelessWidget {
                       left: c.maxWidth / 2 - 16,
                       top: height / 2 - 32,
                       child: const Icon(
-                        Icons.location_on,
+                        AppIcons.mapPin,
                         size: 32,
                         color: AppColors.brandBurgundy,
                         shadows: [

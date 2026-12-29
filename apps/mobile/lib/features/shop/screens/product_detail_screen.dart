@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../components/feedback/error_state.dart';
-import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/editorial/section_header.dart';
+import '../../../components/feedback/skeletons.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../components/overlays/price_breakdown_sheet.dart';
 import '../../../components/product/product_image_gallery.dart';
@@ -63,12 +64,7 @@ class ProductDetailScreen extends ConsumerWidget {
         return Scaffold(
           backgroundColor: AppColors.paper,
           appBar: AppTopBar.minimal(),
-          body: const Center(
-            child: LoadingShimmer(
-              width: double.infinity,
-              height: AppSpacing.x3l * 4,
-            ),
-          ),
+          body: const _ProductDetailSkeleton(),
         );
       },
       error: (error, _) {
@@ -138,8 +134,8 @@ class _ProductDetailBodyState extends ConsumerState<_ProductDetailBody> {
                   Text(
                     eyebrow.toUpperCase(),
                     style: AppTypography.uiMicro.copyWith(
-                      color: AppColors.gold,
-                      letterSpacing: 9 * 0.2,
+                      color: AppColors.goldText,
+                      letterSpacing: 11 * 0.2,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -156,9 +152,22 @@ class _ProductDetailBodyState extends ConsumerState<_ProductDetailBody> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   displayItem.price.totalDisplay,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.priceLG.copyWith(
                     fontSize: 18,
                     color: AppColors.textPrimary,
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SectionActionLink(
+                    label: 'View price breakdown',
+                    color: AppColors.brandBurgundy,
+                    onTap: () => showPriceBreakdownSheet(
+                      context: context,
+                      product: displayItem,
+                    ),
                   ),
                 ),
                 if (!displayItem.stockAvailable) ...[
@@ -181,16 +190,6 @@ class _ProductDetailBodyState extends ConsumerState<_ProductDetailBody> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  displayItem.description ??
-                      'A Moozhayil jewellery piece, crafted in hallmarked '
-                          'gold to be worn today and treasured for a lifetime.',
-                  style: AppTypography.uiBodySM.copyWith(
-                    height: 1.8,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.lg),
                 ProductDetailAccordion(
                   title: 'About',
@@ -206,11 +205,6 @@ class _ProductDetailBodyState extends ConsumerState<_ProductDetailBody> {
                 ProductDetailAccordion(
                   title: 'Shipping & returns',
                   body: 'Insured delivery across India. Returns within 7 days.',
-                  onActionTap: () => showPriceBreakdownSheet(
-                    context: context,
-                    product: displayItem,
-                  ),
-                  actionLabel: 'View price breakdown',
                 ),
               ],
             ),
@@ -331,5 +325,47 @@ class _ProductDetailBodyState extends ConsumerState<_ProductDetailBody> {
     if (context.mounted) {
       await showBagCelebrationOverlay(context);
     }
+  }
+}
+
+/// Gallery square plus title, price and spec lines, mirroring the loaded page.
+class _ProductDetailSkeleton extends StatelessWidget {
+  const _ProductDetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return Semantics(
+      label: 'Loading piece',
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          SizedBox(
+            width: width,
+            height: width,
+            child: const ColoredBox(color: AppColors.pearl),
+          ),
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonLine(width: 90, height: 10),
+                SizedBox(height: AppSpacing.sm),
+                SkeletonLine(width: 220, height: 24),
+                SizedBox(height: AppSpacing.sm),
+                SkeletonLine(width: 110, height: 18),
+                SizedBox(height: AppSpacing.lg),
+                SkeletonLine(height: 12),
+                SizedBox(height: AppSpacing.xs),
+                SkeletonLine(height: 12),
+                SizedBox(height: AppSpacing.xs),
+                SkeletonLine(width: 180, height: 12),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

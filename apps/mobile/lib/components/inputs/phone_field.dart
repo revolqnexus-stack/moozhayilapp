@@ -5,6 +5,7 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/radii.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import '../icons/app_icons.dart';
 import '../../core/utils/phone_utils.dart';
 import 'text_input.dart';
 
@@ -116,7 +117,7 @@ class _IndianPhoneFieldState extends State<IndianPhoneField> {
             prefix: const _CountryChip(),
             suffix: isValidIndianMobileDigits(_digits)
                 ? const Icon(
-                    Icons.check_circle,
+                    AppIcons.checkCircle,
                     size: 20,
                     color: AppColors.success,
                   )

@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/animations/section_reveal.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../components/editorial/editorial_brand_surface.dart';
 import '../../../components/editorial/editorial_footer.dart';
 import '../../../components/editorial/editorial_image.dart';
 import '../../../components/feedback/error_state.dart';
@@ -15,7 +18,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/utils/cms_navigation.dart';
 import '../../../core/utils/sample_catalog.dart';
 import '../../../core/utils/sample_banners.dart';
-import '../../../core/utils/sample_imagery.dart';
+import '../../../core/utils/catalog_imagery.dart';
 import '../../shop/providers/products_provider.dart';
 import '../../my_gold/providers/gold_balance_provider.dart';
 import '../../../core/services/connectivity_service.dart';
@@ -37,6 +40,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final featuredAsync = ref.watch(featuredProductsProvider);
     final products = editorialList(featuredAsync, SampleCatalog.products);
+    final productsLoading = editorialIsLoading(featuredAsync);
+    final productsError = editorialHasError(featuredAsync);
     final goldRate = ref.watch(goldBalanceProvider);
     final clock = ref.watch(serverClockProvider);
     final isOffline = ref.watch(isOfflineProvider);
@@ -68,66 +73,87 @@ class HomeScreen extends ConsumerWidget {
         // The shell body already ends above the bottom nav.
         MediaQuery.paddingOf(context).bottom + _scrollBottomInset;
 
+    Future<void> refresh() async {
+      ref.invalidate(featuredProductsProvider);
+      ref.invalidate(goldBalanceProvider);
+      ref.invalidate(categoriesProvider);
+      ref.invalidate(cmsBannersProvider('home_hero'));
+      try {
+        await ref.read(featuredProductsProvider.future);
+      } catch (_) {
+        // Sections render their own error state.
+      }
+    }
+
     return ColoredBox(
       color: AppColors.warmIvory,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SectionReveal(
-              index: 0,
-              child: LiveGoldRateStrip(
-                ratePaise: ratePaise,
-                rateDisplay: rateDisplay,
-                rateUpdatedAtIso: rateUpdatedAt,
-                serverIsStale: serverIsStale,
-                clock: clock,
-                purityLabel: purityLabel,
-                isLoading: isLoading,
-                isRefreshing: isRefreshing,
-                isOffline: isOffline,
-                onRefreshRate: () {
-                  ref.invalidate(goldBalanceProvider);
-                },
-              ),
-            ),
-
-            const SectionReveal(index: 1, child: _HomeHeroSection()),
-
-            const SectionReveal(index: 2, child: CategoryPopCarousel()),
-
-            const SectionReveal(index: 3, child: SchemesBannerCarousel()),
-
-            SectionReveal(
-              index: 4,
-              child: !DevPreview.enabled && featuredAsync.hasError
-                  ? _HomeSectionError(
-                      onRetry: () => ref.invalidate(featuredProductsProvider),
-                    )
-                  : FeaturedJewellerySection(products: products),
-            ),
-
-            SectionReveal(
-              index: 5,
-              child: OurWorksShowcaseCarousel(
-                items: ourWorksFromProducts(products),
-              ),
-            ),
-
-            SectionReveal(
-              index: 6,
-              child: HomeSectionInset(
-                top: 8,
-                bottom: 16,
-                child: _HomeShowroomCard(
-                  onVisit: () => context.push(AppRoutes.storeLocator),
+      child: RefreshIndicator(
+        onRefresh: refresh,
+        color: AppColors.brandBurgundy,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionReveal(
+                index: 0,
+                child: LiveGoldRateStrip(
+                  ratePaise: ratePaise,
+                  rateDisplay: rateDisplay,
+                  rateUpdatedAtIso: rateUpdatedAt,
+                  serverIsStale: serverIsStale,
+                  clock: clock,
+                  purityLabel: purityLabel,
+                  isLoading: isLoading,
+                  isRefreshing: isRefreshing,
+                  isOffline: isOffline,
+                  onRefreshRate: () {
+                    ref.invalidate(goldBalanceProvider);
+                  },
                 ),
               ),
-            ),
 
-            const SectionReveal(index: 7, child: EditorialFooter()),
-          ],
+              const SectionReveal(index: 1, child: _HomeHeroSection()),
+
+              const SectionReveal(index: 2, child: CategoryPopCarousel()),
+
+              const SectionReveal(index: 3, child: SchemesBannerCarousel()),
+
+              SectionReveal(
+                index: 4,
+                child: productsError
+                    ? _HomeSectionError(
+                        onRetry: () => ref.invalidate(featuredProductsProvider),
+                      )
+                    : FeaturedJewellerySection(
+                        products: products,
+                        isLoading: productsLoading,
+                      ),
+              ),
+
+              SectionReveal(
+                index: 5,
+                child: OurWorksShowcaseCarousel(
+                  items: ourWorksFromProducts(products),
+                  isLoading: productsLoading,
+                ),
+              ),
+
+              SectionReveal(
+                index: 6,
+                child: HomeSectionInset(
+                  top: 8,
+                  bottom: 16,
+                  child: _HomeShowroomCard(
+                    onVisit: () => context.push(AppRoutes.storeLocator),
+                  ),
+                ),
+              ),
+
+              const SectionReveal(index: 7, child: EditorialFooter()),
+            ],
+          ),
         ),
       ),
     );
@@ -157,8 +183,14 @@ class _HomeShowroomCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // Stock portrait only in debug preview; release shows the brand
+            // surface until real showroom photography is supplied.
             EditorialImage(
-              url: SampleImagery.editorial('showroom-pala', width: 1200),
+              url: CatalogImagery.resolveEditorial(null, 'showroom-pala'),
+              placeholder: const EditorialBrandSurface(
+                icon: LucideIcons.mapPin,
+                iconSize: 26,
+              ),
             ),
             DecoratedBox(
               decoration: BoxDecoration(
@@ -181,8 +213,8 @@ class _HomeShowroomCard extends StatelessWidget {
                   Text(
                     'VISIT OUR SHOWROOM',
                     style: AppTypography.uiMicro.copyWith(
-                      color: AppColors.gold,
-                      fontSize: 10,
+                      color: AppColors.goldLight,
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 2.0,
                     ),
@@ -323,8 +355,8 @@ class _HeroFallback extends StatelessWidget {
                 Text(
                   'MOOZHAYIL',
                   style: AppTypography.uiMicro.copyWith(
-                    color: AppColors.gold,
-                    fontSize: 10,
+                    color: AppColors.goldLight,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 2.4,
                   ),

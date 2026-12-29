@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
+import '../icons/app_icons.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 import '../../core/models/product.dart';
-import '../../core/utils/sample_imagery.dart';
+import '../../core/utils/catalog_imagery.dart';
+import 'editorial_brand_surface.dart';
 import 'editorial_image.dart';
 
 /// Large image-led category row — the Coral Venor / NYMIRA catalog moment.
@@ -29,7 +31,7 @@ class EditorialCategoryStack extends StatelessWidget {
           if (i > 0) const SizedBox(height: AppSpacing.sm),
           EditorialCategoryTile(
             title: items[i].name,
-            imageUrl: SampleImagery.editorialOr(
+            imageUrl: CatalogImagery.resolveEditorial(
               items[i].coverImage ?? items[i].imageUrl,
               items[i].id,
               width: 1200,
@@ -54,7 +56,7 @@ class EditorialCategoryTile extends StatelessWidget {
   });
 
   final String title;
-  final String imageUrl;
+  final String? imageUrl;
   final String? subtitle;
   final VoidCallback? onTap;
   final double height;
@@ -70,7 +72,10 @@ class EditorialCategoryTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            EditorialImage(url: imageUrl),
+            EditorialImage(
+              url: imageUrl,
+              placeholder: const EditorialBrandSurface(),
+            ),
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -119,7 +124,7 @@ class EditorialCategoryTile extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       const Icon(
-                        Icons.arrow_forward,
+                        AppIcons.arrowRight,
                         size: 16,
                         color: AppColors.champagneVeil,
                       ),

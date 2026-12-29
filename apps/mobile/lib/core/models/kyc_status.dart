@@ -5,6 +5,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'kyc_status.freezed.dart';
 part 'kyc_status.g.dart';
 
+/// KYC is PAN + nominee. `aadhaar_verified`, `bank_verified` and
+/// `selfie_verified` are legacy fields some API versions still send; they are
+/// parsed tolerantly and not shown anywhere in the app.
 @freezed
 abstract class KycStatusResponse with _$KycStatusResponse {
   const factory KycStatusResponse({
@@ -22,6 +25,8 @@ abstract class KycStatusResponse with _$KycStatusResponse {
       _$KycStatusResponseFromJson(json);
 }
 
+/// Legacy (Aadhaar OTP is no longer part of KYC). Unused; kept only so the
+/// generated code stays valid until the next build_runner clean-up.
 @freezed
 abstract class AadhaarOtpSession with _$AadhaarOtpSession {
   const factory AadhaarOtpSession({
@@ -31,54 +36,6 @@ abstract class AadhaarOtpSession with _$AadhaarOtpSession {
 
   factory AadhaarOtpSession.fromJson(Map<String, dynamic> json) =>
       _$AadhaarOtpSessionFromJson(json);
-}
-
-class BankVerifyResponse {
-  const BankVerifyResponse({
-    required this.verified,
-    this.referenceId,
-    this.accountStatus,
-    this.nameMatchResult,
-    this.nameAtBankMasked,
-    this.bankName,
-    this.branch,
-    this.accountMasked,
-    this.message,
-  });
-
-  final bool verified;
-  final String? referenceId;
-  final String? accountStatus;
-  final String? nameMatchResult;
-  final String? nameAtBankMasked;
-  final String? bankName;
-  final String? branch;
-  final String? accountMasked;
-  final String? message;
-
-  factory BankVerifyResponse.fromJson(Map<String, dynamic> json) {
-    return BankVerifyResponse(
-      verified: json['verified'] as bool? ?? false,
-      referenceId: json['reference_id'] as String?,
-      accountStatus: json['account_status'] as String?,
-      nameMatchResult: json['name_match_result'] as String?,
-      nameAtBankMasked: json['name_at_bank_masked'] as String?,
-      bankName: json['bank_name'] as String?,
-      branch: json['branch'] as String?,
-      accountMasked: json['account_masked'] as String?,
-      message: json['message'] as String?,
-    );
-  }
-
-  bool get isNameMismatch {
-    final result = nameMatchResult?.toUpperCase();
-    if (result == null || result.isEmpty) {
-      return false;
-    }
-    return result != 'GOOD_MATCH' &&
-        result != 'MATCH' &&
-        result != 'PARTIAL_MATCH';
-  }
 }
 
 class PanVerifyResponse {

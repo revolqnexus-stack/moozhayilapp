@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../components/editorial/section_header.dart';
+import '../../../components/icons/app_icons.dart';
+import '../../../components/inputs/select_pill_row.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
@@ -16,6 +19,8 @@ class ShopBrowseControls extends StatelessWidget {
     required this.onPurityChanged,
     required this.onStockChanged,
     this.resultCount,
+    this.resultLabel,
+    this.onClearFilters,
   });
 
   final ShopSortOption sort;
@@ -26,27 +31,60 @@ class ShopBrowseControls extends StatelessWidget {
   final ValueChanged<ShopStockFilter> onStockChanged;
   final int? resultCount;
 
+  /// Overrides the default "N pieces" line (e.g. search results copy).
+  final String? resultLabel;
+
+  /// Shown as "Clear filters" when any filter differs from its default.
+  final VoidCallback? onClearFilters;
+
+  bool get _hasActiveFilters =>
+      sort != ShopSortOption.featured ||
+      purity != ShopPurityFilter.all ||
+      stock != ShopStockFilter.all;
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (resultCount != null) ...[
+        if (resultLabel != null || resultCount != null)
           Text(
-            '$resultCount pieces',
+            resultLabel ??
+                '$resultCount ${resultCount == 1 ? 'piece' : 'pieces'}',
             style: AppTypography.uiCaption.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
         Wrap(
           spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _FilterChip(label: sort.label, onTap: () => _pickSort(context)),
-            _FilterChip(label: purity.label, onTap: () => _pickPurity(context)),
-            _FilterChip(label: stock.label, onTap: () => _pickStock(context)),
+            SelectPill(
+              label: sort.label,
+              uppercase: false,
+              trailingIcon: AppIcons.chevronDown,
+              onTap: () => _pickSort(context),
+            ),
+            SelectPill(
+              label: purity.label,
+              uppercase: false,
+              isActive: purity != ShopPurityFilter.all,
+              trailingIcon: AppIcons.chevronDown,
+              onTap: () => _pickPurity(context),
+            ),
+            SelectPill(
+              label: stock.label,
+              uppercase: false,
+              isActive: stock != ShopStockFilter.all,
+              trailingIcon: AppIcons.chevronDown,
+              onTap: () => _pickStock(context),
+            ),
+            if (onClearFilters != null && _hasActiveFilters)
+              SectionActionLink(
+                label: 'Clear filters',
+                onTap: onClearFilters!,
+                color: AppColors.brandBurgundy,
+              ),
           ],
         ),
       ],
@@ -96,37 +134,6 @@ class ShopBrowseControls extends StatelessWidget {
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.border, width: 0.5),
-          color: AppColors.bgWhite,
-        ),
-        child: Text(
-          label,
-          style: AppTypography.uiCaption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _OptionSheet<T> extends StatelessWidget {
   const _OptionSheet({
     required this.title,
@@ -156,7 +163,11 @@ class _OptionSheet<T> extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(label(option)),
                 trailing: option == selected
-                    ? const Icon(Icons.check, color: AppColors.gold, size: 18)
+                    ? const Icon(
+                        AppIcons.check,
+                        color: AppColors.goldText,
+                        size: 18,
+                      )
                     : null,
                 onTap: () => Navigator.of(context).pop(option),
               ),

@@ -4,6 +4,7 @@ import '../constants/colors.dart';
 import '../constants/spacing.dart';
 import '../constants/typography.dart';
 import 'payment_processing_animation.dart';
+import '../constants/radii.dart';
 
 /// Non-blocking overlay shown only while the server verifies a Razorpay payment.
 ///
@@ -46,7 +47,7 @@ Future<T> withPaymentVerifyingOverlay<T>(
               ),
               decoration: BoxDecoration(
                 color: AppColors.pureWhite,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.base),
                 border: Border.all(color: AppColors.smokeLine),
               ),
               child: Column(

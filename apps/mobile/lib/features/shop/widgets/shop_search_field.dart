@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/animations/premium_pressable.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 
@@ -51,6 +53,7 @@ class _ShopSearchFieldState extends State<ShopSearchField> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.bgWhite,
+        borderRadius: BorderRadius.circular(AppRadius.input),
         border: Border.all(color: AppColors.border, width: 0.5),
       ),
       child: Padding(
@@ -61,7 +64,7 @@ class _ShopSearchFieldState extends State<ShopSearchField> {
         child: Row(
           children: [
             Icon(
-              Icons.search,
+              AppIcons.search,
               size: 20,
               color: AppColors.brandBurgundy.withValues(alpha: 0.7),
             ),
@@ -95,7 +98,7 @@ class _ShopSearchFieldState extends State<ShopSearchField> {
                 child: const Padding(
                   padding: EdgeInsets.all(6),
                   child: Icon(
-                    Icons.close,
+                    AppIcons.close,
                     size: 18,
                     color: AppColors.textMuted,
                   ),
@@ -122,6 +125,7 @@ class ShopSearchEntry extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.bgWhite,
+          borderRadius: BorderRadius.circular(AppRadius.input),
           border: Border.all(color: AppColors.border, width: 0.5),
         ),
         child: Padding(
@@ -132,7 +136,7 @@ class ShopSearchEntry extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.search,
+                AppIcons.search,
                 size: 20,
                 color: AppColors.brandBurgundy.withValues(alpha: 0.7),
               ),

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../components/buttons/primary_button.dart';
+import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/premium_snackbar.dart';
+import '../../../components/feedback/skeletons.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/animations/luxury_success.dart';
 import '../../../core/constants/colors.dart';
@@ -11,13 +13,18 @@ import '../../../core/constants/customer_copy.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/kyc/kyc_gate_coordinator.dart';
+import '../../../core/models/goal.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/services/razorpay_service.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/customer_error_copy.dart';
 import '../../../core/utils/indian_format.dart';
 import '../providers/goal_create_provider.dart';
 import '../providers/goals_provider.dart';
+import '../widgets/goal_card.dart';
 import '../widgets/goal_enrollment_step_header.dart';
+import '../widgets/installment_ledger_section.dart' show formatLedgerDate;
+import '../widgets/keyboard_aware_bottom_bar.dart';
 import '../../my_gold/providers/gold_balance_provider.dart';
 
 class ContributeScreen extends ConsumerStatefulWidget {
@@ -30,6 +37,8 @@ class ContributeScreen extends ConsumerStatefulWidget {
 
   final String goalId;
   final bool firstPayment;
+
+  /// Fixed amount from the route (first payment or scheduled instalment).
   final int? lockedAmountPaise;
 
   @override
@@ -37,26 +46,66 @@ class ContributeScreen extends ConsumerStatefulWidget {
 }
 
 class _ContributeScreenState extends ConsumerState<ContributeScreen> {
-  var _amountPaise = 300000;
+  /// Chosen deposit for open-ended plans; null until the customer moves the
+  /// slider.
+  int? _depositPaise;
   var _submitting = false;
   late final RazorpayCheckoutGateway _razorpayCheckout;
 
   bool get _isFirstPayment => widget.firstPayment;
 
+  int? get _routeLockedPaise {
+    final locked = widget.lockedAmountPaise;
+    return locked != null && locked > 0 ? locked : null;
+  }
+
   @override
   void initState() {
     super.initState();
     _razorpayCheckout = RazorpayCheckout();
-    final locked = widget.lockedAmountPaise;
-    if (_isFirstPayment && locked != null && locked > 0) {
-      _amountPaise = locked;
-    }
   }
 
   @override
   void dispose() {
     _razorpayCheckout.dispose();
     super.dispose();
+  }
+
+  /// The amount to charge, or null while the plan is still loading.
+  ///
+  /// Fixed plans always charge what the schedule says is due (from the route,
+  /// else from the plan). Only open-ended plans take a chosen amount.
+  int? _amountPaise(GoalDetailResponse? detail) {
+    final locked = _routeLockedPaise;
+    if (locked != null) return locked;
+    if (detail == null) return null;
+    final goal = detail.goal;
+    final scheme = goal.scheme;
+    if (scheme.isOpenEnded) {
+      return _depositPaise ??
+          goal.monthlyAmountPaise.clamp(
+            scheme.minAmountPaise,
+            scheme.maxAmountPaise,
+          );
+    }
+    final next = nextPayableInstalment(detail.installments);
+    return next == null ? goal.monthlyAmountPaise : instalmentAmountOwed(next);
+  }
+
+  String get _returnRoute {
+    final locked = _routeLockedPaise;
+    if (locked == null) {
+      return AppRoutes.goalContribute.replaceFirst(':goalId', widget.goalId);
+    }
+    return _isFirstPayment
+        ? AppRoutes.goalContributeFirstPayment(
+            goalId: widget.goalId,
+            amountPaise: locked,
+          )
+        : AppRoutes.goalContributeInstalment(
+            goalId: widget.goalId,
+            amountPaise: locked,
+          );
   }
 
   Future<void> _showContributionSuccess(String amountDisplay) async {
@@ -74,16 +123,13 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
     );
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(int amountPaise) async {
     final allowed = await ensureKycAllowsAction(
       context: context,
       ref: ref,
       reason: KycGateReason.contribution,
-      returnRoute: AppRoutes.goalContribute.replaceFirst(
-        ':goalId',
-        widget.goalId,
-      ),
-      contributionAmountPaise: _amountPaise,
+      returnRoute: _returnRoute,
+      contributionAmountPaise: amountPaise,
     );
     if (!allowed || !mounted) return;
 
@@ -92,7 +138,7 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
     try {
       final result = await ref
           .read(goalsRepositoryProvider)
-          .contribute(goalId: widget.goalId, amountPaise: _amountPaise);
+          .contribute(goalId: widget.goalId, amountPaise: amountPaise);
 
       ref.invalidate(goalDetailProvider(widget.goalId));
       ref.invalidate(goalsListProvider);
@@ -114,21 +160,44 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
           return;
         }
 
-        final captured = await ref
+        final outcome = await ref
             .read(razorpayServiceProvider)
-            .pay(
+            .payWithOutcome(
               context: context,
               checkout: _razorpayCheckout,
               keyId: keyId,
               razorpayOrderId: rzpOrderId,
               amountPaise: result.contribution.amountPaise,
-              paymentSessionId: sessionId,
               description: _isFirstPayment
                   ? 'Scheme booking advance'
-                  : 'Gold contribution',
+                  : 'Scheme instalment',
             );
 
-        if (!mounted || !captured) return;
+        if (!mounted) return;
+        switch (outcome) {
+          case PaymentOutcome.captured:
+            break;
+          case PaymentOutcome.cancelled:
+            return;
+          case PaymentOutcome.failed:
+            showPremiumSnackBar(context, PaymentCopy.failed, haptic: false);
+            return;
+          case PaymentOutcome.verificationPending:
+            // Money may have left the account. Leave this screen so the
+            // customer can't pay the same instalment twice; the webhook
+            // confirms (or refunds) it and the plan page shows the result.
+            ref.invalidate(goalDetailProvider(widget.goalId));
+            ref.invalidate(goalsListProvider);
+            showPremiumSnackBar(
+              context,
+              PaymentCopy.confirmingBody,
+              haptic: false,
+            );
+            context.go(
+              AppRoutes.goalDetail.replaceFirst(':goalId', widget.goalId),
+            );
+            return;
+        }
 
         // Server has verified the payment: reload so the schedule shows Paid.
         ref.invalidate(goalDetailProvider(widget.goalId));
@@ -154,10 +223,7 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
         ref: ref,
         error: error,
         reason: KycGateReason.contribution,
-        returnRoute: AppRoutes.goalContribute.replaceFirst(
-          ':goalId',
-          widget.goalId,
-        ),
+        returnRoute: _returnRoute,
       )) {
         return;
       }
@@ -179,23 +245,48 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
         : CustomerCopy.firstPaymentSecureBooking;
   }
 
+  String _amountHeading(bool openEnded, int? number, String? dueDate) {
+    if (openEnded) return 'Deposit amount';
+    if (number == null || dueDate == null) return 'Instalment amount';
+    return 'Instalment $number \u00b7 due ${formatLedgerDate(dueDate)}';
+  }
+
+  String _amountNote(bool openEnded, GoldenWishSchemeType? scheme) {
+    if (_isFirstPayment) return CustomerCopy.firstPaymentLockedAmount;
+    if (openEnded && scheme != null) {
+      return 'Minimum ${IndianFormat.formatInrPaise(scheme.minAmountPaise)} '
+          '\u00b7 multiples of ${IndianFormat.formatInrPaise(scheme.stepPaise)}';
+    }
+    return 'This is the amount due on your plan schedule.';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final amountLabel = IndianFormat.formatInrPaise(_amountPaise);
-    final goalAsync = _isFirstPayment
-        ? ref.watch(goalDetailProvider(widget.goalId))
-        : null;
-    final scheme = goalAsync?.value?.goal.schemeType;
-    final schemeType = scheme == null
-        ? null
-        : GoldenWishSchemeType.fromApiValue(scheme);
+    final detailAsync = ref.watch(goalDetailProvider(widget.goalId));
+    final detail = detailAsync.value;
+    final goal = detail?.goal;
+    final scheme = goal?.scheme;
+    final amountPaise = _amountPaise(detail);
+    final openEnded =
+        _routeLockedPaise == null && (scheme?.isOpenEnded ?? false);
+    final next = openEnded ? null : nextPayableInstalment(detail?.installments);
 
-    return Scaffold(
-      backgroundColor: AppColors.warmIvory,
-      appBar: AppTopBar.detail(
-        title: _isFirstPayment ? 'Secure your booking' : 'Contribute',
-      ),
-      body: Padding(
+    final title = _isFirstPayment
+        ? 'Secure your booking'
+        : openEnded
+        ? 'Add a deposit'
+        : 'Pay instalment';
+
+    final Widget body;
+    if (amountPaise == null) {
+      body = detailAsync.hasError
+          ? ErrorState(
+              body: CustomerErrorCopy.message(detailAsync.error!),
+              onRetry: () => ref.invalidate(goalDetailProvider(widget.goalId)),
+            )
+          : const SkeletonList();
+    } else {
+      body = SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,48 +294,110 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
             if (_isFirstPayment)
               GoalEnrollmentStepHeader(
                 step: GoalEnrollmentStep.firstPayment,
-                title: _firstPaymentTitle(schemeType),
+                title: _firstPaymentTitle(scheme),
                 subtitle: CustomerCopy.firstPaymentBody,
               )
-            else
-              Text('Contribution amount', style: AppTypography.headingMD),
-            const SizedBox(height: AppSpacing.lg),
-            if (!_isFirstPayment)
-              Slider(
-                value: (_amountPaise ~/ 100).toDouble().clamp(1000, 50000),
-                min: 1000,
-                max: 50000,
-                divisions: 49,
-                label: amountLabel,
-                onChanged: (value) =>
-                    setState(() => _amountPaise = value.round() * 100),
-              ),
-            Text(
-              amountLabel,
-              style: AppTypography.priceTabular.copyWith(
-                fontSize: AppTypography.headingSM.fontSize,
-                fontWeight: FontWeight.w400,
-                fontFamily: AppTypography.headingSM.fontFamily,
-              ),
-            ),
-            if (_isFirstPayment) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                CustomerCopy.firstPaymentLockedAmount,
-                style: AppTypography.uiBodySM.copyWith(
-                  color: AppColors.textSecondary,
+            else ...[
+              if (goal != null) ...[
+                Text(
+                  goal.name,
+                  style: AppTypography.uiLabel.copyWith(
+                    color: AppColors.goldText,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                const SizedBox(height: AppSpacing.xxs),
+              ],
+              Text(
+                _amountHeading(openEnded, next?.number, next?.dueDate),
+                style: AppTypography.headingMD,
               ),
             ],
-            const Spacer(),
-            PrimaryButton(
-              label: _submitting
-                  ? 'Processing…'
-                  : (_isFirstPayment ? 'Pay now' : 'Contribute now'),
-              onTap: _submitting ? null : _submit,
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              IndianFormat.formatInrPaise(amountPaise),
+              style: AppTypography.displayLG.copyWith(
+                fontSize: 36,
+                fontWeight: FontWeight.w300,
+                color: AppColors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            if (openEnded && scheme != null)
+              _DepositSlider(
+                scheme: scheme,
+                amountPaise: amountPaise,
+                onChanged: (paise) => setState(() => _depositPaise = paise),
+              ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              _amountNote(openEnded, scheme),
+              style: AppTypography.uiBodySM.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.warmIvory,
+      appBar: AppTopBar.detail(title: title),
+      bottomNavigationBar: amountPaise == null
+          ? null
+          : KeyboardAwareBottomBar(
+              child: PrimaryButton(
+                label: 'Pay ${IndianFormat.formatInrPaise(amountPaise)}',
+                isFullWidth: true,
+                isLoading: _submitting,
+                onTap: _submitting ? null : () => _submit(amountPaise),
+              ),
+            ),
+      body: body,
+    );
+  }
+}
+
+/// Slider for open-ended deposits, stepped by the scheme's own min/step/max.
+class _DepositSlider extends StatelessWidget {
+  const _DepositSlider({
+    required this.scheme,
+    required this.amountPaise,
+    required this.onChanged,
+  });
+
+  final GoldenWishSchemeType scheme;
+  final int amountPaise;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final min = scheme.minAmountPaise;
+    final max = scheme.maxAmountPaise;
+    final step = scheme.stepPaise;
+    final value = amountPaise.clamp(min, max);
+
+    return SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        activeTrackColor: AppColors.brandBurgundy,
+        inactiveTrackColor: AppColors.border,
+        thumbColor: AppColors.brandBurgundy,
+        overlayColor: AppColors.brandBurgundy.withValues(alpha: 0.12),
+      ),
+      child: Slider(
+        value: value.toDouble(),
+        min: min.toDouble(),
+        max: max.toDouble(),
+        divisions: (max - min) ~/ step,
+        label: IndianFormat.formatInrPaise(value),
+        semanticFormatterCallback: (v) =>
+            IndianFormat.formatInrPaise(v.round()),
+        onChanged: (v) {
+          final steps = ((v - min) / step).round();
+          onChanged((min + steps * step).clamp(min, max));
+        },
       ),
     );
   }

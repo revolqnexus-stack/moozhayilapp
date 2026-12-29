@@ -497,12 +497,15 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                             child: SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.brandBurgundy,
+                              ),
                             ),
                           )
                         : (_pinInfo != null
                               ? const Icon(
-                                  Icons.check_circle,
+                                  AppIcons.check,
                                   size: 20,
                                   color: AppColors.success,
                                 )

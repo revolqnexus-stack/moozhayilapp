@@ -5,10 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../components/buttons/primary_button.dart';
+import '../../../components/buttons/secondary_button.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/skeletons.dart';
 import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/feedback/premium_snackbar.dart';
+import '../../../components/icons/app_icons.dart';
+import '../../../components/inputs/text_input.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/radii.dart';
@@ -28,8 +33,10 @@ class ReferralsScreen extends ConsumerStatefulWidget {
 
 class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
   final _codeController = TextEditingController();
+  var _code = '';
   bool _isApplying = false;
   String? _applyMessage;
+  String? _applyError;
 
   @override
   void dispose() {
@@ -38,24 +45,33 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
   }
 
   Future<void> _applyCode() async {
-    final code = _codeController.text.trim();
-    if (code.isEmpty) return;
+    final code = _code.trim();
+    if (code.isEmpty) {
+      setState(() => _applyError = 'Enter a referral code');
+      return;
+    }
 
     setState(() {
       _isApplying = true;
       _applyMessage = null;
+      _applyError = null;
     });
 
     try {
       final response = await ref
           .read(referralActionsProvider.notifier)
           .apply(code);
-      setState(() => _applyMessage = response.reward);
+      if (!mounted) return;
+      setState(() {
+        _applyMessage = response.reward;
+        _code = '';
+      });
       _codeController.clear();
     } catch (error) {
-      setState(() => _applyMessage = CustomerErrorCopy.message(error));
+      if (!mounted) return;
+      setState(() => _applyError = CustomerErrorCopy.message(error));
     } finally {
-      setState(() => _isApplying = false);
+      if (mounted) setState(() => _isApplying = false);
     }
   }
 
@@ -72,7 +88,7 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
         data: (state) {
           if (state.step != AuthFlowStep.signedIn) {
             return EmptyState(
-              icon: Icons.card_giftcard_outlined,
+              icon: AppIcons.referrals,
               headline: 'Refer friends, earn gold',
               body: 'Sign in to share your code and track referral rewards.',
               ctaLabel: 'Sign in',
@@ -102,33 +118,40 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
               const SizedBox(height: AppSpacing.xl),
               Text('Have a code?', style: AppTypography.headingSM),
               const SizedBox(height: AppSpacing.md),
-              TextField(
+              AppTextInput(
                 controller: _codeController,
-                decoration: const InputDecoration(
-                  labelText: 'Referral code',
-                  hintText: 'PRIYA2026',
-                ),
+                label: 'Referral code',
+                placeholder: 'Enter referral code',
+                placeholderIsExample: false,
+                value: _code,
+                errorText: _applyError,
+                enabled: !_isApplying,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.done,
+                onChanged: (value) => setState(() {
+                  _code = value;
+                  _applyError = null;
+                }),
+                onSubmit: (_) => _applyCode(),
               ),
               const SizedBox(height: AppSpacing.md),
-              FilledButton(
-                onPressed: _isApplying ? null : _applyCode,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.maroon,
-                ),
-                child: _isApplying
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.pureWhite,
-                        ),
-                      )
-                    : const Text('Apply code'),
+              PrimaryButton(
+                label: 'Apply code',
+                isFullWidth: true,
+                isLoading: _isApplying,
+                onTap: _isApplying ? null : _applyCode,
               ),
               if (_applyMessage != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                Text(_applyMessage!, style: AppTypography.uiBodySM),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _applyMessage!,
+                    style: AppTypography.uiBodySM.copyWith(
+                      color: AppColors.successFill,
+                    ),
+                  ),
+                ),
               ],
               const SizedBox(height: AppSpacing.xl),
               Text('Referral history', style: AppTypography.headingSM),
@@ -182,6 +205,11 @@ class _ReferralCodeCard extends StatelessWidget {
 
   final ReferralCodeResponse data;
 
+  Future<void> _copy(BuildContext context, String text, String done) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (context.mounted) showPremiumSnackBar(context, done);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -207,16 +235,20 @@ class _ReferralCodeCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              OutlinedButton(
-                onPressed: () =>
-                    Clipboard.setData(ClipboardData(text: data.referralCode)),
-                child: const Text('Copy code'),
+              Expanded(
+                child: SecondaryButton(
+                  label: 'Copy code',
+                  isFullWidth: true,
+                  onTap: () => _copy(context, data.referralCode, 'Code copied'),
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              OutlinedButton(
-                onPressed: () =>
-                    Clipboard.setData(ClipboardData(text: data.shareUrl)),
-                child: const Text('Copy link'),
+              Expanded(
+                child: SecondaryButton(
+                  label: 'Copy link',
+                  isFullWidth: true,
+                  onTap: () => _copy(context, data.shareUrl, 'Link copied'),
+                ),
               ),
             ],
           ),
@@ -241,19 +273,28 @@ class _ReferralHistoryCard extends StatelessWidget {
         border: Border.all(color: AppColors.smokeLine),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(item.referralCode, style: AppTypography.uiBodyMD),
-              Text(item.status, style: AppTypography.uiCaption),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.referralCode, style: AppTypography.uiBodyMD),
+                Text(_statusLabel(item.status), style: AppTypography.uiCaption),
+              ],
+            ),
           ),
-          if (item.rewardValueDisplay != null)
+          if (item.rewardValueDisplay != null) ...[
+            const SizedBox(width: AppSpacing.sm),
             Text(item.rewardValueDisplay!, style: AppTypography.priceMD),
+          ],
         ],
       ),
     );
   }
+}
+
+String _statusLabel(String status) {
+  final text = status.replaceAll('_', ' ').trim();
+  if (text.isEmpty) return status;
+  return '${text[0].toUpperCase()}${text.substring(1).toLowerCase()}';
 }

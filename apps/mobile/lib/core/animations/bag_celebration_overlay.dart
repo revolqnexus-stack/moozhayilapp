@@ -5,6 +5,7 @@ import '../constants/motion.dart';
 import '../constants/spacing.dart';
 import '../constants/typography.dart';
 import '../utils/app_haptics.dart';
+import '../../components/icons/app_icons.dart';
 
 /// High-visibility “added to bag” burst — impossible to miss on PDP.
 Future<void> showBagCelebrationOverlay(
@@ -132,7 +133,7 @@ class _BagCelebrationDialogState extends State<_BagCelebrationDialog>
                           Transform.scale(
                             scale: _check.value,
                             child: Icon(
-                              Icons.check_rounded,
+                              AppIcons.check,
                               size: 40,
                               color: AppColors.brandBurgundy,
                             ),

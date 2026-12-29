@@ -49,6 +49,42 @@ String? watchSignedInUserId(Ref ref) {
   );
 }
 
+/// Last transient session-restore failure, or null while restoring normally.
+///
+/// Non-null means the saved session could not be checked (network, timeout,
+/// 5xx). The boot screen shows a retry state; [SessionRestoreFailureNotifier.retry]
+/// resumes the restore. Hand-written (no codegen) so [AuthState] is unchanged.
+final sessionRestoreFailureProvider =
+    NotifierProvider<SessionRestoreFailureNotifier, SessionRestoreException?>(
+      SessionRestoreFailureNotifier.new,
+    );
+
+class SessionRestoreFailureNotifier extends Notifier<SessionRestoreException?> {
+  Completer<void>? _retry;
+
+  @override
+  SessionRestoreException? build() => null;
+
+  /// Retries the session restore after a transient failure.
+  void retry() => _resolve();
+
+  Future<void> _waitForRetry(SessionRestoreException failure) {
+    state = failure;
+    return (_retry ??= Completer<void>()).future;
+  }
+
+  void _resolve() {
+    if (state != null) {
+      state = null;
+    }
+    final pending = _retry;
+    _retry = null;
+    if (pending != null && !pending.isCompleted) {
+      pending.complete();
+    }
+  }
+}
+
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
   @override
@@ -66,7 +102,10 @@ class AuthController extends _$AuthController {
       );
     }
 
-    final user = await ref.read(authServiceProvider).restoreSession();
+    final user = await _restoreSessionWithRetry();
+    if (!ref.mounted) {
+      return const AuthState();
+    }
 
     // Keep an OTP flow that is still in progress. A signed-in state is never
     // "in flight": returning it here would hand back a stale user (e.g. the
@@ -93,6 +132,29 @@ class AuthController extends _$AuthController {
     }
 
     return const AuthState();
+  }
+
+  /// Restores the saved session. On a transient failure (offline, timeout,
+  /// 5xx) the tokens are kept and this waits for the customer to tap
+  /// "Try again" on the boot screen, so the provider stays loading and the
+  /// router holds on boot instead of dropping a signed-in customer at Sign in.
+  Future<User?> _restoreSessionWithRetry() async {
+    final restoreStatus = ref.read(sessionRestoreFailureProvider.notifier);
+    while (true) {
+      try {
+        final user = await ref.read(authServiceProvider).restoreSession();
+        restoreStatus._resolve();
+        return user;
+      } on SessionRestoreException catch (failure) {
+        if (!ref.mounted) {
+          return null;
+        }
+        await restoreStatus._waitForRetry(failure);
+        if (!ref.mounted) {
+          return null;
+        }
+      }
+    }
   }
 
   void setPhone(String phone) {

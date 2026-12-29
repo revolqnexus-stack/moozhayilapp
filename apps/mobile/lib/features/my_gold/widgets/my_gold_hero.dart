@@ -98,7 +98,8 @@ class _BalanceGramsDisplay extends StatelessWidget {
     final grams = double.tryParse(balance.totalGrams) ?? 0;
     return AnimatedCounter(
       value: grams,
-      formatter: (v) => IndianFormat.formatGrams(v.toStringAsFixed(4)),
+      // Truncate, never round: a balance must not display more than it is.
+      formatter: (v) => IndianFormat.formatGramsDouble(v),
       style: style,
       builder: (text, textStyle) =>
           GoldShimmerText(text: text, style: textStyle ?? style),

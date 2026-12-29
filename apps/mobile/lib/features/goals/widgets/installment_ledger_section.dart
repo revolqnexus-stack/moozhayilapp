@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../components/buttons/ghost_button.dart';
 import '../../../components/editorial/editorial_panel.dart';
 import '../../../components/editorial/section_header.dart';
 import '../../../components/feedback/premium_snackbar.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../components/progress/linear_progress_bar.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/radii.dart';
@@ -81,6 +83,33 @@ String formatIstInstant(String iso) {
   }
 }
 
+/// Customer label for a contribution's status (API ContributionStatus).
+({String label, Color color}) contributionStatusStyle(String status) {
+  switch (status) {
+    case 'completed':
+      return (label: 'Paid', color: AppColors.successFill);
+    case 'processing':
+    case 'pending_payment':
+      return (label: 'Confirming', color: AppColors.goldDeep);
+    case 'scheduled':
+      return (label: 'Scheduled', color: AppColors.textMuted);
+    case 'payment_failed':
+      return (label: 'Payment failed', color: AppColors.errorFill);
+    case 'cancelled':
+      return (label: 'Cancelled', color: AppColors.textMuted);
+    case 'refunded':
+      return (label: 'Refunded', color: AppColors.textMuted);
+    default:
+      final text = status.replaceAll('_', ' ').trim();
+      return (
+        label: text.isEmpty
+            ? 'Unknown'
+            : '${text[0].toUpperCase()}${text.substring(1)}',
+        color: AppColors.textMuted,
+      );
+  }
+}
+
 /// Month-by-month schedule for a plan, built by the server from verified
 /// payments. Paid rows open a receipt.
 class InstallmentLedgerSection extends StatefulWidget {
@@ -114,7 +143,7 @@ class _InstallmentLedgerSectionState extends State<InstallmentLedgerSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          eyebrow: 'Installments',
+          eyebrow: 'Instalments',
           title: ledger.openEnded ? 'Monthly deposits' : 'Payment schedule',
         ),
         const SizedBox(height: AppSpacing.md),
@@ -132,21 +161,16 @@ class _InstallmentLedgerSectionState extends State<InstallmentLedgerSection> {
                 goalName: widget.goalName,
                 installmentLabel: ledger.openEnded
                     ? formatLedgerMonth(row.dueDate)
-                    : 'Installment ${row.number}',
+                    : 'Instalment ${row.number}',
               ),
             ),
           ),
         ),
         if (visible.length < rows.length)
           Center(
-            child: TextButton(
-              onPressed: () => setState(() => _expanded = true),
-              child: Text(
-                'Show all ${rows.length}',
-                style: AppTypography.uiLabel.copyWith(
-                  color: AppColors.goldDeep,
-                ),
-              ),
+            child: GhostButton(
+              label: 'Show all ${rows.length}',
+              onTap: () => setState(() => _expanded = true),
             ),
           ),
       ],
@@ -190,8 +214,8 @@ class _LedgerSummary extends StatelessWidget {
       noticeColor = AppColors.goldDeep;
     } else if (summary.overdueCount > 0) {
       notice = summary.overdueCount == 1
-          ? '1 installment is overdue.'
-          : '${summary.overdueCount} installments are overdue.';
+          ? '1 instalment is overdue.'
+          : '${summary.overdueCount} instalments are overdue.';
       noticeColor = AppColors.errorFill;
     }
 
@@ -286,7 +310,7 @@ class _InstallmentRow extends StatelessWidget {
 
     final title = openEnded
         ? formatLedgerMonth(row.dueDate)
-        : 'Installment ${row.number}';
+        : 'Instalment ${row.number}';
 
     final String subtitle;
     if (paid && receipt != null) {
@@ -386,7 +410,7 @@ class _NumberSeal extends StatelessWidget {
         ),
       ),
       child: paid
-          ? const Icon(Icons.check_rounded, size: 18, color: AppColors.bgWhite)
+          ? const Icon(AppIcons.check, size: 18, color: AppColors.bgWhite)
           : Text(
               '$number',
               style: AppTypography.uiLabel.copyWith(
@@ -489,7 +513,7 @@ class InstallmentReceiptSheet extends StatelessWidget {
             Text(
               'PAYMENT RECEIPT',
               style: AppTypography.uiMicro.copyWith(
-                color: AppColors.gold,
+                color: AppColors.goldText,
                 letterSpacing: 1.6,
               ),
             ),
@@ -498,7 +522,7 @@ class InstallmentReceiptSheet extends StatelessWidget {
               children: [
                 Expanded(child: Text('Paid', style: AppTypography.headingMD)),
                 const Icon(
-                  Icons.verified_rounded,
+                  AppIcons.shield,
                   color: AppColors.successFill,
                   size: 22,
                 ),

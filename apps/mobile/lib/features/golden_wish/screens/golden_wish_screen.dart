@@ -4,6 +4,8 @@ import '../../../core/utils/customer_error_copy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../components/icons/app_icons.dart';
+
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/loading_shimmer.dart';
@@ -181,7 +183,7 @@ class _GoldenWishScreenState extends ConsumerState<GoldenWishScreen> {
                       data: (response) {
                         if (response.goals.isEmpty) {
                           return EmptyState(
-                            icon: Icons.auto_awesome_outlined,
+                            icon: AppIcons.sparkles,
                             headline: CustomerCopy.myPlansEmptyHeadlineInline,
                             body: CustomerCopy.myPlansEmptyBodyInline,
                             ctaLabel: CustomerCopy.exploreSchemesCta,

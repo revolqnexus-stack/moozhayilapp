@@ -70,5 +70,9 @@
 	<string>Light</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Moozhayil uses your location to fill in your delivery address and show the nearest showroom.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Moozhayil uses your camera to take a selfie and photograph your ID document and nominee document for KYC verification.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Moozhayil needs access to your photos so you can upload your ID document for KYC verification.</string>
 </dict>
 </plist>

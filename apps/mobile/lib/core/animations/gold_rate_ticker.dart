@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/motion.dart';
 import '../constants/colors.dart';
+import '../../components/icons/app_icons.dart';
 
 /// Premium gold rate ticker: digits roll vertically like a market ticker.
 /// Shows rate increase/decrease with subtle gold/red indicator.
@@ -166,7 +167,7 @@ class _RateChangeIndicatorState extends State<_RateChangeIndicator>
             ],
           ),
           child: Icon(
-            isIncrease ? Icons.arrow_upward : Icons.arrow_downward,
+            isIncrease ? AppIcons.arrowUp : AppIcons.arrowDown,
             size: 12,
             color: color,
           ),
@@ -248,7 +249,7 @@ class _GoldBellAnimationState extends State<GoldBellAnimation>
           child: Transform.rotate(
             angle: _rotation.value,
             child: Icon(
-              Icons.notifications,
+              AppIcons.bell,
               size: widget.size,
               color: AppColors.gold,
             ),

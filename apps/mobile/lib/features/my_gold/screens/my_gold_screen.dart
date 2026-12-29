@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../components/buttons/secondary_button.dart';
 import '../../../components/cards/product_card.dart';
 import '../../../components/editorial/section_header.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/skeletons.dart';
 import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
@@ -27,6 +29,9 @@ import '../../../core/kyc/kyc_gate_coordinator.dart';
 import '../../profile/providers/kyc_provider.dart';
 import '../widgets/kyc_redemption_panel.dart';
 import '../widgets/my_gold_hero.dart';
+
+/// Card width on the "Ready to redeem" rail (same as the Home rail).
+const _railCardWidth = AppSpacing.x3l * 2 + AppSpacing.lg;
 
 class MyGoldScreen extends ConsumerWidget {
   const MyGoldScreen({super.key});
@@ -111,24 +116,34 @@ class MyGoldScreen extends ConsumerWidget {
                     );
                   }
 
+                  // Photo block plus text that grows with the text scale
+                  // (2-line name, caption, price), as on the Home rail.
+                  final textScale = MediaQuery.textScalerOf(context).scale(1);
                   return SizedBox(
-                    height: AppSpacing.x3l * 5,
+                    height: 190 + 112 * textScale,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       clipBehavior: Clip.none,
                       itemCount: products.length > 6 ? 6 : products.length,
                       separatorBuilder: (_, _) =>
                           const SizedBox(width: AppSpacing.md),
-                      itemBuilder: (context, index) => VaultAwareProductCard(
-                        product: products[index],
-                        variant: ProductCardVariant.horizontal,
+                      itemBuilder: (context, index) => SizedBox(
+                        width: _railCardWidth,
+                        child: VaultAwareProductCard(
+                          product: products[index],
+                          variant: ProductCardVariant.horizontal,
+                        ),
                       ),
                     ),
                   );
                 },
                 loading: () =>
                     const LoadingShimmer(width: double.infinity, height: 80),
-                error: (_, _) => const SizedBox.shrink(),
+                error: (error, _) => ErrorState(
+                  headline: 'We couldn’t load redeemable pieces',
+                  body: CustomerErrorCopy.message(error),
+                  onRetry: () => ref.invalidate(redeemableProductsProvider),
+                ),
               ),
               if (redemptionBlock != null) ...[
                 const SizedBox(height: AppSpacing.lg),
@@ -139,8 +154,11 @@ class MyGoldScreen extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
-              OutlinedButton(
-                onPressed: redemptionBlocked
+              SecondaryButton(
+                label: 'Browse all redeemable pieces',
+                isFullWidth: true,
+                isDisabled: redemptionBlocked,
+                onTap: redemptionBlocked
                     ? null
                     : () {
                         if (user == null) {
@@ -155,7 +173,6 @@ class MyGoldScreen extends ConsumerWidget {
 
                         context.push(AppRoutes.myGoldRedeem);
                       },
-                child: const Text('Browse all redeemable pieces'),
               ),
             ],
           ),
@@ -228,7 +245,7 @@ class RedeemScreen extends ConsumerWidget {
         data: (products) {
           if (products.isEmpty) {
             return const EmptyState(
-              icon: Icons.diamond_outlined,
+              icon: AppIcons.gem,
               headline: 'Not enough gold yet',
               body: 'Keep contributing to unlock redeemable jewellery.',
             );
@@ -249,11 +266,11 @@ class RedeemScreen extends ConsumerWidget {
                     children: [
                       Text(
                         'Redeem with My Gold',
-                        style: AppTypography.displayItalic(28),
+                        style: AppTypography.headingXL,
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '${products.length} pieces within your balance. '
+                        '${products.length == 1 ? '1 piece' : '${products.length} pieces'} within your balance. '
                         'Tap a piece to redeem with My Gold.',
                         style: AppTypography.uiBodySM.copyWith(
                           color: AppColors.textSecondary,
@@ -282,7 +299,7 @@ class RedeemScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.md),
                   itemBuilder: (context, index) => VaultAwareProductCard(
                     product: products[index],
-                    variant: ProductCardVariant.horizontal,
+                    variant: ProductCardVariant.list,
                     onTap: redemptionBlocked
                         ? null
                         : () =>

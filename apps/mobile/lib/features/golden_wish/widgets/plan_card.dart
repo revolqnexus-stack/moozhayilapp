@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../components/icons/plan_monogram_seal.dart';
+import '../../../core/constants/shadows.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../models/golden_wish_plan.dart';
@@ -34,13 +35,7 @@ class PlanCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent.background,
         border: Border.all(color: accent.borderColor, width: 0.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x081A1612),
-            blurRadius: 8,
-            offset: Offset(0, 1),
-          ),
-        ],
+        boxShadow: const [AppShadows.sm],
       ),
       child: IntrinsicHeight(
         child: Row(

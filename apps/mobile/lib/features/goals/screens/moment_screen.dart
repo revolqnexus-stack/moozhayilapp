@@ -12,6 +12,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/utils/text_normalise.dart';
 import '../providers/goal_create_provider.dart';
 import '../widgets/goal_enrollment_step_header.dart';
+import '../widgets/keyboard_aware_bottom_bar.dart';
 
 class MomentScreen extends ConsumerWidget {
   const MomentScreen({super.key});
@@ -33,8 +34,27 @@ class MomentScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.paper,
       appBar: AppTopBar.detail(title: 'Start ${scheme.displayName}'),
-      body: Padding(
+      bottomNavigationBar: KeyboardAwareBottomBar(
+        child: PrimaryButton(
+          label: 'Continue',
+          isFullWidth: true,
+          isDisabled: _nameError(draft.name) != null,
+          onTap: () {
+            final notifier = ref.read(goalCreateDraftStoreProvider.notifier);
+            if (draft.name.trim().isEmpty) {
+              notifier.setName(autoPlanName(scheme.displayName));
+            } else {
+              notifier.setName(
+                draft.name.trim().replaceAll(RegExp(r'\s+'), ' '),
+              );
+            }
+            context.push(AppRoutes.goalsCreatePiece);
+          },
+        ),
+      ),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -69,25 +89,6 @@ class MomentScreen extends ConsumerWidget {
               onChanged: (value) => ref
                   .read(goalCreateDraftStoreProvider.notifier)
                   .setName(value),
-            ),
-            const Spacer(),
-            PrimaryButton(
-              label: 'Continue',
-              isFullWidth: true,
-              isDisabled: _nameError(draft.name) != null,
-              onTap: () {
-                final notifier = ref.read(
-                  goalCreateDraftStoreProvider.notifier,
-                );
-                if (draft.name.trim().isEmpty) {
-                  notifier.setName(autoPlanName(scheme.displayName));
-                } else {
-                  notifier.setName(
-                    draft.name.trim().replaceAll(RegExp(r'\s+'), ' '),
-                  );
-                }
-                context.push(AppRoutes.goalsCreatePiece);
-              },
             ),
           ],
         ),

@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../components/buttons/ghost_button.dart';
 import '../../../components/buttons/primary_button.dart';
+import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/premium_snackbar.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../core/animations/section_reveal.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
@@ -15,6 +17,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../components/icons/plan_monogram_seal.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../goals/providers/goal_create_provider.dart';
+import '../../goals/widgets/scheme_terms.dart';
 import '../../../core/kyc/kyc_gate_coordinator.dart';
 import '../../shop/widgets/shop_section.dart';
 import '../models/golden_wish_plan.dart';
@@ -38,9 +41,17 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
   Widget build(BuildContext context) {
     final plan = goldenWishPlanBySlug(widget.planSlug);
     if (plan == null) {
-      return const ColoredBox(
+      return ColoredBox(
         color: AppColors.paper,
-        child: Center(child: Text('Plan not found')),
+        child: Center(
+          child: EmptyState(
+            icon: AppIcons.searchX,
+            headline: 'We couldn’t find this plan',
+            body: 'It may have been renamed or retired. See all our plans.',
+            ctaLabel: 'Back to Schemes',
+            onCtaTap: () => context.go(AppRoutes.goldenWish),
+          ),
+        ),
       );
     }
 
@@ -176,14 +187,14 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Digital enrollment opening soon',
+                            'Digital enrolment opening soon',
                             style: AppTypography.headingSM,
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            'You can already enroll for ${plan.title} at our Pala showroom. '
+                            'You can already enrol for ${plan.title} at our Pala showroom. '
                             'Register your interest here and we will notify you when app '
-                            'enrollment is ready.',
+                            'enrolment is ready.',
                             style: AppTypography.uiBodySM.copyWith(
                               color: AppColors.textSecondary,
                               height: 1.5,
@@ -193,7 +204,7 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
                           if (alreadyRegistered)
                             Text(
                               'Thank you. Our team will reach out when ${plan.title} '
-                              'enrollment is available in the app.',
+                              'enrolment is available in the app.',
                               style: AppTypography.uiBodySM.copyWith(
                                 color: AppColors.sageWhisper,
                               ),
@@ -214,7 +225,9 @@ class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.md),
+                SchemeTermsLink(schemeName: plan.title),
+                const SizedBox(height: AppSpacing.lg),
                 if (plan.enrollmentAvailable)
                   PrimaryButton(
                     label: 'Join ${plan.title}',

@@ -10,6 +10,7 @@ import '../constants/radii.dart';
 import '../constants/spacing.dart';
 import '../constants/typography.dart';
 import '../pricing/price_validity_guard.dart';
+import '../../components/icons/app_icons.dart';
 
 /// Rate-lock banner: live "Gold rate locked for 14:32" countdown.
 ///
@@ -162,7 +163,7 @@ class _PriceValidityBannerState extends State<PriceValidityBanner> {
       child: Row(
         children: [
           Icon(
-            expired ? Icons.update_rounded : Icons.lock_clock_outlined,
+            expired ? AppIcons.refresh : AppIcons.timer,
             size: 20,
             color: fg,
           ),

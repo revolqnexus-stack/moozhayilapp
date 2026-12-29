@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
+import '../icons/app_icons.dart';
 import '../../core/constants/radii.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
@@ -79,7 +80,7 @@ class EditorialStoryBand extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 const Icon(
-                  Icons.arrow_forward,
+                  AppIcons.arrowRight,
                   size: 16,
                   color: AppColors.obsidian,
                 ),

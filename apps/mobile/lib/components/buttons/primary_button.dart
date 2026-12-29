@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/motion.dart';
 import '../../core/constants/radii.dart';
+import '../../core/constants/shadows.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 import '../../core/utils/app_haptics.dart';
@@ -165,24 +166,20 @@ class _AppButtonBodyState extends State<AppButtonBody> {
             child: AnimatedContainer(
               duration: AppMotion.buttonStateChange,
               curve: AppMotion.standard,
-              height: widget.height,
+              // Min height so the label can grow with large text settings.
+              constraints: BoxConstraints(minHeight: widget.height),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: bg,
                 borderRadius: BorderRadius.circular(AppRadius.button),
                 border: widget.border,
                 boxShadow: interactive && widget.elevated && !widget.dimmed
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x1A1F1A17),
-                          blurRadius: 12,
-                          offset: Offset(0, 4),
-                        ),
-                      ]
+                    ? const [AppShadows.button]
                     : null,
               ),
-              child: widget.child,
+              // heightFactor 1: never stretch to a tall parent; width still
+              // fills like the previous centred layout.
+              child: Align(heightFactor: 1, child: widget.child),
             ),
           ),
         ),

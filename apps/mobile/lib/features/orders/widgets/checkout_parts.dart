@@ -1,8 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../components/icons/app_icons.dart';
 import '../../../components/product/product_thumb.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/legal_urls.dart';
 import '../../../core/constants/motion.dart';
 import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
@@ -236,78 +239,85 @@ class PaymentOptionCard extends StatelessWidget {
       selected: selected,
       enabled: !disabled,
       label: title,
-      child: Opacity(
-        opacity: disabled ? 0.6 : 1,
-        child: Material(
-          color: selected ? AppColors.ivory : AppColors.bgWhite,
+      // No Opacity here: the reason text must keep full contrast. Only the
+      // icon tile and radio go grey when disabled.
+      child: Material(
+        color: selected ? AppColors.ivory : AppColors.bgWhite,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            onTap: disabled
-                ? null
-                : () {
-                    AppHaptics.selection();
-                    onTap();
-                  },
-            child: AnimatedContainer(
-              duration: AppMotion.fast,
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(
-                  color: selected ? AppColors.brandBurgundy : AppColors.border,
-                  width: selected ? 1.5 : 1,
-                ),
+          onTap: disabled
+              ? null
+              : () {
+                  AppHaptics.selection();
+                  onTap();
+                },
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(
+                color: selected ? AppColors.brandBurgundy : AppColors.border,
+                width: selected ? 1.5 : 1,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.pearl,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Icon(icon, size: 20, color: AppColors.brandBurgundy),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: disabled ? AppColors.disabledBg : AppColors.pearl,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                  child: Icon(
+                    icon,
+                    size: 20,
+                    color: disabled
+                        ? AppColors.disabledText
+                        : AppColors.brandBurgundy,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTypography.uiBodyLG.copyWith(
+                          color: disabled
+                              ? AppColors.textSecondary
+                              : AppColors.textPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (subtitle != null)
+                        Text(subtitle!, style: AppTypography.uiBodySM),
+                      if (badges.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.xxs,
+                          runSpacing: AppSpacing.xxs,
+                          children: [for (final b in badges) _AppBadge(b)],
+                        ),
+                      ],
+                      if (disabledReason != null) ...[
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          title,
-                          style: AppTypography.uiBodyLG.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w500,
+                          disabledReason!,
+                          style: AppTypography.uiCaption.copyWith(
+                            color: AppColors.warning,
                           ),
                         ),
-                        if (subtitle != null)
-                          Text(subtitle!, style: AppTypography.uiBodySM),
-                        if (badges.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          Wrap(
-                            spacing: AppSpacing.xxs,
-                            runSpacing: AppSpacing.xxs,
-                            children: [for (final b in badges) _AppBadge(b)],
-                          ),
-                        ],
-                        if (disabledReason != null) ...[
-                          const SizedBox(height: AppSpacing.xxs),
-                          Text(
-                            disabledReason!,
-                            style: AppTypography.uiCaption.copyWith(
-                              color: AppColors.warning,
-                            ),
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
-                  _Radio(selected: selected),
-                ],
-              ),
+                ),
+                _Radio(selected: selected, disabled: disabled),
+              ],
             ),
           ),
         ),
@@ -350,9 +360,10 @@ class _AppBadge extends StatelessWidget {
 }
 
 class _Radio extends StatelessWidget {
-  const _Radio({required this.selected});
+  const _Radio({required this.selected, this.disabled = false});
 
   final bool selected;
+  final bool disabled;
 
   @override
   Widget build(BuildContext context) {
@@ -363,8 +374,13 @@ class _Radio extends StatelessWidget {
       margin: const EdgeInsets.only(top: 2),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
+        color: disabled ? AppColors.disabledBg : null,
         border: Border.all(
-          color: selected ? AppColors.brandBurgundy : AppColors.borderStrong,
+          color: disabled
+              ? AppColors.disabledText
+              : selected
+              ? AppColors.brandBurgundy
+              : AppColors.borderStrong,
           width: selected ? 6 : 1.5,
         ),
       ),
@@ -372,40 +388,44 @@ class _Radio extends StatelessWidget {
   }
 }
 
+/// Opens the exchange & returns policy. There is no separate returns page
+/// yet, so this opens Terms (which covers exchange and returns).
+Future<void> openReturnsPolicy() => openLegalUrl(LegalUrls.terms);
+
+Future<void> openLegalUrl(String url) =>
+    launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+
 /// BIS Hallmarked · Insured delivery · Easy exchange · Secure payment.
+/// "Easy exchange" opens the exchange & returns policy.
 class TrustRow extends StatelessWidget {
   const TrustRow({super.key});
 
   @override
   Widget build(BuildContext context) {
     const items = [
-      (AppIcons.award, 'BIS\nHallmarked'),
-      (AppIcons.truck, 'Insured\ndelivery'),
-      (AppIcons.refresh, 'Easy\nexchange'),
-      (AppIcons.lock, 'Secure\npayment'),
+      (AppIcons.award, 'BIS\nHallmarked', false),
+      (AppIcons.truck, 'Insured\ndelivery', false),
+      (AppIcons.refresh, 'Easy\nexchange', true),
+      (AppIcons.lock, 'Secure\npayment', false),
     ];
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: AppColors.pearl,
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (icon, label) in items)
+          for (final (icon, label, opensPolicy) in items)
             Expanded(
-              child: Column(
-                children: [
-                  Icon(icon, size: 22, color: AppColors.goldText),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.uiCaption.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+              child: TrustItem(
+                icon: icon,
+                label: label,
+                onTap: opensPolicy ? openReturnsPolicy : null,
+                semanticsHint: opensPolicy
+                    ? 'Opens exchange and returns policy'
+                    : null,
               ),
             ),
         ],
@@ -413,6 +433,130 @@ class TrustRow extends StatelessWidget {
     );
   }
 }
+
+/// One icon + caption assurance. Tappable (underlined) when [onTap] is set.
+class TrustItem extends StatelessWidget {
+  const TrustItem({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.semanticsHint,
+    this.iconSize = 22,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final String? semanticsHint;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.xs,
+        horizontal: AppSpacing.xxs,
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: iconSize, color: AppColors.goldText),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: AppTypography.uiCaption.copyWith(
+              color: AppColors.textPrimary,
+              decoration: onTap != null ? TextDecoration.underline : null,
+              decorationColor: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return content;
+    return Semantics(
+      button: true,
+      hint: semanticsHint,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: content,
+        ),
+      ),
+    );
+  }
+}
+
+/// "By placing this order you agree to our Terms and Exchange & returns
+/// policy." with both names tappable.
+class CheckoutPolicyNote extends StatefulWidget {
+  const CheckoutPolicyNote({super.key});
+
+  @override
+  State<CheckoutPolicyNote> createState() => _CheckoutPolicyNoteState();
+}
+
+class _CheckoutPolicyNoteState extends State<CheckoutPolicyNote> {
+  late final TapGestureRecognizer _terms = TapGestureRecognizer()
+    ..onTap = () => openLegalUrl(LegalUrls.terms);
+  late final TapGestureRecognizer _returns = TapGestureRecognizer()
+    ..onTap = openReturnsPolicy;
+
+  @override
+  void dispose() {
+    _terms.dispose();
+    _returns.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final link = AppTypography.uiCaption.copyWith(
+      color: AppColors.brandBurgundy,
+      fontWeight: FontWeight.w500,
+      decoration: TextDecoration.underline,
+      decorationColor: AppColors.brandBurgundy,
+    );
+    return Text.rich(
+      TextSpan(
+        text: 'By placing this order you agree to our ',
+        children: [
+          TextSpan(text: 'Terms', style: link, recognizer: _terms),
+          const TextSpan(text: ' and '),
+          TextSpan(
+            text: 'Exchange & returns policy',
+            style: link,
+            recognizer: _returns,
+          ),
+          const TextSpan(text: '.'),
+        ],
+      ),
+      style: AppTypography.uiCaption.copyWith(color: AppColors.textSecondary),
+    );
+  }
+}
+
+/// Date like "12 Dec 2026" (no intl dependency).
+String longDate(DateTime date) =>
+    '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 /// Short date like "Fri, 12 Dec" (no intl dependency).
 String shortDeliveryDate(DateTime date) {

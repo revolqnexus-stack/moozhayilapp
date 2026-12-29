@@ -4,6 +4,7 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 import '../buttons/secondary_button.dart';
+import '../icons/app_icons.dart';
 
 /// Error state with an explicit Retry action.
 class ErrorState extends StatelessWidget {
@@ -35,7 +36,7 @@ class ErrorState extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: const Icon(
-              Icons.wifi_off_rounded,
+              AppIcons.alertCircle,
               size: 24,
               color: AppColors.error,
             ),
@@ -58,7 +59,7 @@ class ErrorState extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             SecondaryButton(
               label: retryLabel,
-              iconLeft: Icons.refresh_rounded,
+              iconLeft: AppIcons.refresh,
               onTap: onRetry,
             ),
           ],

@@ -4,9 +4,9 @@ import '../../core/animations/premium_pressable.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/iconography.dart';
 import '../../core/constants/motion.dart';
+import '../../core/constants/shadows.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
-import '../../core/utils/app_haptics.dart';
 import '../icons/app_icon.dart';
 import '../icons/app_icons.dart';
 
@@ -50,29 +50,29 @@ class AppBottomTabBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.bgWhite,
         border: Border(top: BorderSide(color: AppColors.border)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0D1F1A17),
-            blurRadius: 16,
-            offset: Offset(0, -4),
-          ),
-        ],
+        boxShadow: [AppShadows.top],
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: AppSpacing.shellBottomNavHeight,
-          child: Row(
-            children: [
-              for (final tab in tabs)
-                Expanded(
-                  child: _Tab(
-                    item: tab,
-                    isActive: tab.branchIndex == currentBranchIndex,
-                    onTap: () => onSelect(tab.branchIndex),
+        // Min height (not fixed) so labels can grow with text scaling.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.shellBottomNavHeight,
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final tab in tabs)
+                  Expanded(
+                    child: _Tab(
+                      item: tab,
+                      isActive: tab.branchIndex == currentBranchIndex,
+                      onTap: () => onSelect(tab.branchIndex),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -96,12 +96,11 @@ class _Tab extends StatelessWidget {
       label: item.label,
       selected: isActive,
       child: PremiumPressable(
-        onTap: () {
-          AppHaptics.selection();
-          onTap();
-        },
+        // Haptic is emitted once by NavigationShell when the branch changes.
+        onTap: onTap,
         scaleEnd: 0.94,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AppIcon(item.icon, size: AppIconography.sizeMd, color: color),

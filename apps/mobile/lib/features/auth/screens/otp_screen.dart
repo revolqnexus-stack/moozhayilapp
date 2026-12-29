@@ -11,6 +11,7 @@ import '../../../components/inputs/otp_box_field.dart';
 import '../../../core/config/staging_config.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/motion.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/platform/sms_otp_reader.dart';
@@ -140,144 +141,152 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final sendError = state.sendOtpError;
     final hasVerifyError = _verifyErrorText != null;
 
-    return Scaffold(
-      backgroundColor: AppColors.paper,
-      resizeToAvoidBottomInset: true,
-      appBar: AppBar(
+    // This screen is opened with go(), so there is nothing to pop: system back
+    // would exit the app. Route it to "edit number" like the back arrow.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _editNumber();
+      },
+      child: Scaffold(
         backgroundColor: AppColors.paper,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
-          onPressed: _editNumber,
-        ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.xs,
-            AppSpacing.lg,
-            AppSpacing.lg,
+        resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          backgroundColor: AppColors.paper,
+          elevation: 0,
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
+            onPressed: _editNumber,
           ),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Verify your number', style: AppTypography.headingXL),
-              const SizedBox(height: AppSpacing.sm),
-              AnimatedSwitcher(
-                duration: AppMotion.normal,
-                child: _StatusLine(
-                  key: ValueKey(
-                    sendError != null
-                        ? 'error'
-                        : isSending
-                        ? 'sending'
-                        : 'sent',
-                  ),
-                  phoneLabel: phoneLabel,
-                  isSending: isSending,
-                  sendError: sendError,
-                  resent: _resent,
-                  onEdit: _editNumber,
-                ),
-              ),
-              if (stagingOtpHint.isNotEmpty) ...[
+        ),
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xs,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Verify your number', style: AppTypography.headingXL),
                 const SizedBox(height: AppSpacing.sm),
-                Text(
-                  stagingOtpHint,
-                  style: AppTypography.uiCaption.copyWith(
-                    color: AppColors.goldText,
+                AnimatedSwitcher(
+                  duration: AppMotion.normal,
+                  child: _StatusLine(
+                    key: ValueKey(
+                      sendError != null
+                          ? 'error'
+                          : isSending
+                          ? 'sending'
+                          : 'sent',
+                    ),
+                    phoneLabel: phoneLabel,
+                    isSending: isSending,
+                    sendError: sendError,
+                    resent: _resent,
+                    onEdit: _editNumber,
                   ),
                 ),
-              ],
-              const SizedBox(height: AppSpacing.xl),
-              OtpBoxField(
-                value: state.otp,
-                focusNode: _focusNode,
-                hasError: hasVerifyError,
-                errorTick: _errorTick,
-                enabled: !isVerifying,
-                onChanged: (value) {
-                  if (_verifyErrorText != null) {
-                    setState(() => _verifyErrorText = null);
-                  }
-                  ref.read(authControllerProvider.notifier).setOtp(value);
-                },
-                onCompleted: (_) => _verify(),
-              ),
-              AnimatedSize(
-                duration: AppMotion.normal,
-                curve: AppMotion.standard,
-                child: hasVerifyError
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(top: 1),
-                              child: Icon(
-                                Icons.error_outline,
-                                size: 16,
-                                color: AppColors.error,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.xxs + 2),
-                            Expanded(
-                              child: Text(
-                                _verifyErrorText!,
-                                style: AppTypography.uiBodySM.copyWith(
+                if (stagingOtpHint.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    stagingOtpHint,
+                    style: AppTypography.uiCaption.copyWith(
+                      color: AppColors.goldText,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                OtpBoxField(
+                  value: state.otp,
+                  focusNode: _focusNode,
+                  hasError: hasVerifyError,
+                  errorTick: _errorTick,
+                  enabled: !isVerifying,
+                  onChanged: (value) {
+                    if (_verifyErrorText != null) {
+                      setState(() => _verifyErrorText = null);
+                    }
+                    ref.read(authControllerProvider.notifier).setOtp(value);
+                  },
+                  onCompleted: (_) => _verify(),
+                ),
+                AnimatedSize(
+                  duration: AppMotion.normal,
+                  curve: AppMotion.standard,
+                  child: hasVerifyError
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(top: 1),
+                                child: Icon(
+                                  AppIcons.alertCircle,
+                                  size: 16,
                                   color: AppColors.error,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : const SizedBox(width: double.infinity),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(
-                label: isVerifying ? 'Verifying' : 'Verify and continue',
-                isFullWidth: true,
-                isLoading: isVerifying,
-                isDisabled: state.otp.length != 6 || isSending,
-                onTap: _verify,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              if (codeSent || sendError != null)
-                Center(
-                  child: AnimatedSwitcher(
-                    duration: AppMotion.normal,
-                    child: _resendSeconds > 0 && sendError == null
-                        ? Padding(
-                            key: const ValueKey('countdown'),
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.sm,
-                            ),
-                            child: Text(
-                              _countdownLabel,
-                              style: AppTypography.uiBodyMD.copyWith(
-                                color: AppColors.textSecondary,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                              const SizedBox(width: AppSpacing.xxs + 2),
+                              Expanded(
+                                child: Text(
+                                  _verifyErrorText!,
+                                  style: AppTypography.uiBodySM.copyWith(
+                                    color: AppColors.error,
+                                  ),
+                                ),
                               ),
-                            ),
-                          )
-                        : GhostButton(
-                            key: const ValueKey('resend'),
-                            label: 'Resend code',
-                            icon: AppIcons.refresh,
-                            isDisabled: isVerifying || isSending,
-                            onTap: _resend,
+                            ],
                           ),
-                  ),
+                        )
+                      : const SizedBox(width: double.infinity),
                 ),
-            ],
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(
+                  label: isVerifying ? 'Verifying' : 'Verify and continue',
+                  isFullWidth: true,
+                  isLoading: isVerifying,
+                  isDisabled: state.otp.length != 6 || isSending,
+                  onTap: _verify,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (codeSent || sendError != null)
+                  Center(
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.normal,
+                      child: _resendSeconds > 0 && sendError == null
+                          ? Padding(
+                              key: const ValueKey('countdown'),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.sm,
+                              ),
+                              child: Text(
+                                _countdownLabel,
+                                style: AppTypography.uiBodyMD.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : GhostButton(
+                              key: const ValueKey('resend'),
+                              label: 'Resend code',
+                              icon: AppIcons.refresh,
+                              isDisabled: isVerifying || isSending,
+                              onTap: _resend,
+                            ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -382,19 +391,28 @@ class _StatusLine extends StatelessWidget {
       fontWeight: FontWeight.w500,
     );
 
-    final editLink = InkWell(
-      onTap: onEdit,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.xxs,
-        ),
-        child: Text(
-          'Edit',
-          style: AppTypography.uiBodyMD.copyWith(
-            color: AppColors.brandBurgundy,
-            fontWeight: FontWeight.w500,
+    final editLink = Semantics(
+      button: true,
+      label: 'Edit number',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onEdit,
+        borderRadius: BorderRadius.circular(AppRadius.base),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                'Edit',
+                style: AppTypography.uiBodyMD.copyWith(
+                  color: AppColors.brandBurgundy,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -403,7 +421,7 @@ class _StatusLine extends StatelessWidget {
     if (sendError != null) {
       return Row(
         children: [
-          const Icon(Icons.error_outline, size: 16, color: AppColors.error),
+          const Icon(AppIcons.alertCircle, size: 16, color: AppColors.error),
           const SizedBox(width: AppSpacing.xxs + 2),
           Expanded(
             child: Text(

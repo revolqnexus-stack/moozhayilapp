@@ -4,9 +4,13 @@ import '../models/user.dart';
 
 /// Debug-only helpers to browse the app without a working OTP / API.
 ///
-/// Enabled automatically in debug builds. Never active in release/profile.
+/// On in debug builds unless the build passes `--dart-define=REAL_DATA=true`
+/// (used for client demos on the iOS simulator, which only runs debug builds).
+/// Never active in release/profile.
 abstract final class DevPreview {
-  static bool get enabled => kDebugMode;
+  static const _realData = bool.fromEnvironment('REAL_DATA');
+
+  static bool get enabled => kDebugMode && !_realData;
 
   static const previewUser = User(
     id: 'usr_preview',

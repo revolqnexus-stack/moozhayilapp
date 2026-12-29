@@ -25,6 +25,36 @@ class GoldBalanceRepository {
     }
   }
 
+  /// Public 22K rate (no auth) for signed-out surfaces.
+  ///
+  /// Returns null when the endpoint fails or reports no usable rate.
+  Future<GoldRateUsed?> getPublicRate({String purity = '22k'}) async {
+    try {
+      final response = await _apiService.client.get<Map<String, dynamic>>(
+        '/gold-rate',
+      );
+      final rates = response.data?['rates'];
+      if (rates is! Map) return null;
+      final rate = rates[purity];
+      if (rate is! Map) return null;
+      final paise = (rate['rate_per_gram_paise'] as num?)?.toInt() ?? 0;
+      if (paise <= 0) return null;
+      return GoldRateUsed(
+        purity: purity,
+        ratePaise: paise,
+        rateDisplay:
+            rate['rate_display'] as String? ??
+            '${IndianFormat.formatInrPaise(paise)}/g',
+        updatedAt: rate['updated_at'] as String? ?? '',
+        isStale: rate['is_stale'] as bool?,
+        staleAfterSeconds: (rate['stale_after_seconds'] as num?)?.toInt(),
+      );
+    } catch (_) {
+      // DioException, malformed payloads: treat as "rate unavailable".
+      return null;
+    }
+  }
+
   Future<GoldLedgerResponse> getLedger({String? goalId}) async {
     try {
       final response = await _apiService.client.get<Map<String, dynamic>>(
@@ -72,17 +102,24 @@ GoldBalanceRepository goldBalanceRepository(Ref ref) {
 @riverpod
 Future<GoldBalance> goldBalance(Ref ref) async {
   if (watchSignedInUserId(ref) == null) {
+    // Signed-out: show the public rate. A zero rate means "unavailable"
+    // to GoldRateLabel, never "₹0/g".
+    final publicRate = await ref
+        .watch(goldBalanceRepositoryProvider)
+        .getPublicRate();
     return GoldBalance(
       totalGrams: '0.0000',
       totalGramsDisplay: IndianFormat.formatGrams('0'),
       totalValuePaise: 0,
       totalValueDisplay: IndianFormat.formatInrPaise(0),
-      rateUsed: GoldRateUsed(
-        purity: '22k',
-        ratePaise: 0,
-        rateDisplay: '${IndianFormat.formatInrPaise(0)}/g',
-        updatedAt: '',
-      ),
+      rateUsed:
+          publicRate ??
+          const GoldRateUsed(
+            purity: '22k',
+            ratePaise: 0,
+            rateDisplay: '',
+            updatedAt: '',
+          ),
     );
   }
 

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -10,19 +8,19 @@ import '../../cart/providers/cart_provider.dart';
 
 part 'orders_provider.g.dart';
 
-String _idempotencyKey() =>
-    '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32)}';
-
 class OrdersRepository {
   const OrdersRepository(this._apiService);
 
   final ApiService _apiService;
 
-  Future<OrdersListResponse> list({String status = 'all'}) async {
+  Future<OrdersListResponse> list({
+    String status = 'all',
+    String? cursor,
+  }) async {
     try {
       final response = await _apiService.client.get<Map<String, dynamic>>(
         '/orders',
-        queryParameters: {'status': status},
+        queryParameters: {'status': status, 'cursor': ?cursor},
       );
       return OrdersListResponse.fromJson(response.data!);
     } on DioException catch (error) {
@@ -41,7 +39,11 @@ class OrdersRepository {
     }
   }
 
+  /// POST /orders. [idempotencyKey] must stay the same for every retry of the
+  /// same checkout attempt (same body): the server then returns the order it
+  /// already created instead of creating a second one.
   Future<CreateOrderResponse> create({
+    required String idempotencyKey,
     required String quoteId,
     required List<Map<String, dynamic>> items,
     required String deliveryAddressId,
@@ -60,7 +62,7 @@ class OrdersRepository {
           'payment_method_id': ?paymentMethodId,
           'use_gold_balance_grams': ?useGoldBalanceGrams,
         },
-        options: Options(headers: {'Idempotency-Key': _idempotencyKey()}),
+        options: Options(headers: {'Idempotency-Key': idempotencyKey}),
       );
       return CreateOrderResponse.fromJson(response.data!);
     } on DioException catch (error) {
@@ -107,6 +109,7 @@ class OrderActions extends _$OrderActions {
   FutureOr<void> build() {}
 
   Future<CreateOrderResponse> placeOrder({
+    required String idempotencyKey,
     required String quoteId,
     required List<Map<String, dynamic>> items,
     required String deliveryAddressId,
@@ -117,6 +120,7 @@ class OrderActions extends _$OrderActions {
     final response = await ref
         .read(ordersRepositoryProvider)
         .create(
+          idempotencyKey: idempotencyKey,
           quoteId: quoteId,
           items: items,
           deliveryAddressId: deliveryAddressId,

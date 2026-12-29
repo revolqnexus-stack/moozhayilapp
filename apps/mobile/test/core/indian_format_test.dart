@@ -34,9 +34,9 @@ void main() {
   });
 
   group('IndianFormat.formatGrams', () {
-    test('floors to one decimal and never rounds up', () {
-      expect(IndianFormat.formatGrams('0.99'), '0.9g');
-      expect(IndianFormat.formatGrams('0.19'), '0.1g');
+    test('floors (3 decimals below 1g, 1 above) and never rounds up', () {
+      expect(IndianFormat.formatGrams('0.99'), '0.990g');
+      expect(IndianFormat.formatGrams('0.19'), '0.190g');
       expect(IndianFormat.formatGrams('1.99'), '1.9g');
     });
 
@@ -46,7 +46,7 @@ void main() {
     });
 
     test('floors negative grams toward zero (display rule)', () {
-      expect(IndianFormat.formatGrams('-0.99'), '-0.9g');
+      expect(IndianFormat.formatGrams('-0.99'), '-0.990g');
       expect(IndianFormat.formatGrams('-1.15'), '-1.1g');
     });
 
@@ -60,8 +60,8 @@ void main() {
 
   group('IndianFormat.formatGramsDouble', () {
     test('uses string truncation, not unsafe float scaling', () {
-      expect(IndianFormat.formatGramsDouble(0.99), '0.9g');
-      expect(IndianFormat.formatGramsDouble(0.29), '0.2g');
+      expect(IndianFormat.formatGramsDouble(0.99), '0.990g');
+      expect(IndianFormat.formatGramsDouble(0.29), '0.290g');
       expect(IndianFormat.formatGramsDouble(1.15), '1.1g');
     });
 

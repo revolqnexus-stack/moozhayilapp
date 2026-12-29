@@ -12,6 +12,7 @@ import '../../../core/constants/typography.dart';
 import '../../../core/routing/app_routes.dart';
 import '../providers/goal_create_provider.dart';
 import '../widgets/goal_enrollment_step_header.dart';
+import '../widgets/keyboard_aware_bottom_bar.dart';
 
 class PieceScreen extends ConsumerWidget {
   const PieceScreen({super.key});
@@ -23,7 +24,14 @@ class PieceScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.paper,
       appBar: AppTopBar.detail(title: 'Choose a Piece'),
-      body: Padding(
+      bottomNavigationBar: KeyboardAwareBottomBar(
+        child: PrimaryButton(
+          label: 'Continue',
+          isFullWidth: true,
+          onTap: () => context.push(AppRoutes.goalsCreateAmount),
+        ),
+      ),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -42,7 +50,7 @@ class PieceScreen extends ConsumerWidget {
                     Text(
                       'SELECTED',
                       style: AppTypography.uiMicro.copyWith(
-                        color: AppColors.gold,
+                        color: AppColors.goldText,
                         letterSpacing: 1.6,
                       ),
                     ),
@@ -66,12 +74,6 @@ class PieceScreen extends ConsumerWidget {
                       name: 'Browse catalog later',
                     );
               },
-            ),
-            const Spacer(),
-            PrimaryButton(
-              label: 'Continue',
-              isFullWidth: true,
-              onTap: () => context.push(AppRoutes.goalsCreateAmount),
             ),
           ],
         ),

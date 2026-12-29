@@ -7,6 +7,7 @@ import '../../core/animations/premium_pressable.dart';
 
 import '../../core/constants/motion.dart';
 import '../../core/constants/colors.dart';
+import '../../core/constants/radii.dart';
 import '../../core/constants/spacing.dart';
 
 import '../../core/constants/typography.dart';
@@ -16,6 +17,7 @@ import '../../core/models/product.dart';
 import '../../core/utils/catalog_imagery.dart';
 
 import '../editorial/editorial_image.dart';
+import '../product/product_hero.dart';
 
 enum ProductCardVariant { grid, list, horizontal }
 
@@ -33,6 +35,7 @@ class ProductCard extends StatelessWidget {
     this.onTap,
     this.onVaultTap,
     this.staggerDelay = Duration.zero,
+    this.heroEnabled = true,
   });
 
   final Product? product;
@@ -47,6 +50,10 @@ class ProductCard extends StatelessWidget {
 
   /// Delay before the card fades/slides in — used for staggered grid reveals.
   final Duration staggerDelay;
+
+  /// Shared-element transition into the product page. Disable on duplicate
+  /// cards for the same product within one screen.
+  final bool heroEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -67,17 +74,24 @@ class ProductCard extends StatelessWidget {
         child: PremiumCard(
           onTap: onTap,
           borderColor: AppColors.borderGold.withValues(alpha: 0.5),
-          padding: variant == ProductCardVariant.horizontal
+          // Grid and rail cards run the photo edge-to-edge; list rows keep
+          // an inner inset around the thumbnail.
+          padding: variant == ProductCardVariant.list
               ? AppSpacing.cardPaddingSM
-              : AppSpacing.cardPaddingMD,
+              : 0,
           child: PremiumPressable(
             onTap: onTap,
             child: variant == ProductCardVariant.list
-                ? _ListProductContent(product: item, onVaultTap: onVaultTap)
+                ? _ListProductContent(
+                    product: item,
+                    onVaultTap: onVaultTap,
+                    heroEnabled: heroEnabled,
+                  )
                 : _StackedProductContent(
                     product: item,
                     variant: variant,
                     onVaultTap: onVaultTap,
+                    heroEnabled: heroEnabled,
                   ),
           ),
         ),
@@ -90,34 +104,45 @@ class _StackedProductContent extends StatelessWidget {
   const _StackedProductContent({
     required this.product,
     required this.variant,
+    required this.heroEnabled,
     this.onVaultTap,
   });
 
   final Product product;
   final ProductCardVariant variant;
   final VoidCallback? onVaultTap;
+  final bool heroEnabled;
+
+  static const _textPadding = EdgeInsets.fromLTRB(
+    AppSpacing.sm,
+    AppSpacing.sm,
+    AppSpacing.sm,
+    AppSpacing.sm,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final image = _ProductImage(product: product, onVaultTap: onVaultTap);
+    final image = ClipRRect(
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(AppRadius.card),
+      ),
+      child: _ProductImage(
+        product: product,
+        onVaultTap: onVaultTap,
+        heroEnabled: heroEnabled,
+      ),
+    );
 
     if (variant == ProductCardVariant.horizontal) {
-      return SizedBox(
-        width: AppSpacing.x3l * 3 + AppSpacing.lg,
-        height: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 3, child: image),
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: _ProductText(product: product),
-              ),
-            ),
-          ],
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: image),
+          Padding(
+            padding: _textPadding,
+            child: _ProductText(product: product),
+          ),
+        ],
       );
     }
 
@@ -127,7 +152,7 @@ class _StackedProductContent extends StatelessWidget {
       children: [
         AspectRatio(aspectRatio: 3 / 4, child: image),
         Padding(
-          padding: const EdgeInsets.only(top: 10),
+          padding: _textPadding,
           child: _ProductText(product: product),
         ),
       ],
@@ -136,10 +161,15 @@ class _StackedProductContent extends StatelessWidget {
 }
 
 class _ListProductContent extends StatelessWidget {
-  const _ListProductContent({required this.product, this.onVaultTap});
+  const _ListProductContent({
+    required this.product,
+    required this.heroEnabled,
+    this.onVaultTap,
+  });
 
   final Product product;
   final VoidCallback? onVaultTap;
+  final bool heroEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +179,14 @@ class _ListProductContent extends StatelessWidget {
         SizedBox(
           width: AppSpacing.x3l + AppSpacing.xl,
           height: AppSpacing.x3l + AppSpacing.xl,
-          child: _ProductImage(product: product, onVaultTap: onVaultTap),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.thumbnail),
+            child: _ProductImage(
+              product: product,
+              onVaultTap: onVaultTap,
+              heroEnabled: heroEnabled,
+            ),
+          ),
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(child: _ProductText(product: product)),
@@ -159,10 +196,15 @@ class _ListProductContent extends StatelessWidget {
 }
 
 class _ProductImage extends StatelessWidget {
-  const _ProductImage({required this.product, this.onVaultTap});
+  const _ProductImage({
+    required this.product,
+    this.onVaultTap,
+    this.heroEnabled = true,
+  });
 
   final Product product;
   final VoidCallback? onVaultTap;
+  final bool heroEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -171,12 +213,23 @@ class _ProductImage extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          EditorialImage(
-            url: CatalogImagery.resolveProduct(
-              product.primaryImage,
-              product.id,
+          if (heroEnabled)
+            Hero(
+              tag: productHeroTag(product.id),
+              child: EditorialImage(
+                url: CatalogImagery.resolveProduct(
+                  product.primaryImage,
+                  product.id,
+                ),
+              ),
+            )
+          else
+            EditorialImage(
+              url: CatalogImagery.resolveProduct(
+                product.primaryImage,
+                product.id,
+              ),
             ),
-          ),
           if (!product.stockAvailable)
             ColoredBox(
               color: AppColors.ink.withValues(alpha: 0.35),
@@ -192,55 +245,30 @@ class _ProductImage extends StatelessWidget {
               left: AppSpacing.xs,
               top: AppSpacing.xs,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.gold,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.gold.withValues(alpha: 0.32),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  color: AppColors.paper,
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  border: Border.all(color: AppColors.borderGold, width: 0.5),
                 ),
                 child: Text(
                   'NEW',
                   style: AppTypography.uiMicro.copyWith(
-                    fontSize: 7,
-                    color: AppColors.ink,
-                    letterSpacing: 7 * 0.18,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.goldText,
+                    letterSpacing: 1.2,
                   ),
                 ),
               ),
             ),
           if (onVaultTap != null)
             Positioned(
-              right: AppSpacing.xs,
-              top: AppSpacing.xs,
-              child: Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.warmIvory.withValues(alpha: 0.94),
-                  border: Border.all(
-                    color: AppColors.gold.withValues(alpha: 0.12),
-                    width: 0.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.ink.withValues(alpha: 0.08),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: VaultIconButton(
-                  isInVault: product.isInVault,
-                  onTap: onVaultTap,
-                  size: 14,
-                ),
+              right: 0,
+              top: 0,
+              child: VaultIconButton(
+                isInVault: product.isInVault,
+                onTap: onVaultTap,
+                size: 18,
+                backdrop: true,
               ),
             ),
         ],

@@ -23,12 +23,7 @@ import '../../features/onboarding/screens/name_screen.dart';
 import '../../features/onboarding/screens/onboarding_carousel_screen.dart';
 import '../../features/onboarding/screens/onboarding_screen.dart';
 import '../../features/profile/screens/kyc_landing_screen.dart';
-import '../../features/profile/screens/aadhaar_screen.dart';
-import '../../features/profile/screens/aadhaar_otp_screen.dart';
-import '../../features/profile/screens/bank_account_screen.dart';
 import '../../features/profile/screens/pan_screen.dart';
-import '../../features/profile/screens/selfie_screen.dart';
-import '../../features/profile/screens/kyc_review_screen.dart';
 import '../../features/profile/screens/kyc_nominee_screen.dart';
 import '../../features/profile/screens/kyc_pending_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
@@ -223,36 +218,16 @@ GoRouter createAppRouter({
                   ),
                   routes: [
                     GoRoute(
-                      path: 'aadhaar',
-                      builder: (context, state) => const AadhaarScreen(),
-                      routes: [
-                        GoRoute(
-                          path: 'otp',
-                          builder: (context, state) => const AadhaarOtpScreen(),
-                        ),
-                      ],
-                    ),
-                    GoRoute(
                       path: 'pan',
-                      builder: (context, state) => const PanScreen(),
-                    ),
-                    GoRoute(
-                      path: 'bank',
-                      builder: (context, state) => const BankAccountScreen(),
-                    ),
-                    GoRoute(
-                      path: 'selfie',
-                      builder: (context, state) => const SelfieScreen(),
-                    ),
-                    GoRoute(
-                      path: 'review',
-                      builder: (context, state) => KycReviewScreen(
+                      builder: (context, state) => PanScreen(
                         returnRoute: state.uri.queryParameters['from'],
                       ),
                     ),
                     GoRoute(
                       path: 'nominee',
-                      builder: (context, state) => const KycNomineeScreen(),
+                      builder: (context, state) => KycNomineeScreen(
+                        returnRoute: state.uri.queryParameters['from'],
+                      ),
                     ),
                     GoRoute(
                       path: 'pending',
@@ -352,6 +327,8 @@ GoRouter createAppRouter({
           builder: (context, state) {
             final query = state.uri.queryParameters;
             final firstPayment = query['firstPayment'] == '1';
+            // Present for the first payment and for scheduled instalments,
+            // where the amount is fixed. Absent for open-ended deposits.
             final amountPaise = int.tryParse(query['amountPaise'] ?? '');
             return ContributeScreen(
               goalId: state.pathParameters['goalId']!,

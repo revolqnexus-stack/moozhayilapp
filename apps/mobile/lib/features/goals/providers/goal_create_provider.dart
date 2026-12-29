@@ -95,7 +95,7 @@ class GoalCreateDraft {
   }
 
   String get amountLabel => switch (schemeType) {
-    GoldenWishSchemeType.aura => 'Monthly installment',
+    GoldenWishSchemeType.aura => 'Monthly instalment',
     GoldenWishSchemeType.crest => 'Advance amount',
     GoldenWishSchemeType.dhanam => 'Booking advance',
     GoldenWishSchemeType.goldNidhi => 'Minimum deposit',

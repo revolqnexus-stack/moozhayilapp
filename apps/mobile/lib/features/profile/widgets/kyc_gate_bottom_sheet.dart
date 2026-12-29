@@ -231,53 +231,26 @@ class KycGateBottomSheet extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
           if (showStartCta || showResubmitCta)
-            Semantics(
-              button: true,
-              label: 'Continue verification',
-              child: SizedBox(
-                height: 48,
-                child: PrimaryButton(
-                  label: 'Continue verification',
-                  isFullWidth: true,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.push(
-                      Uri(
-                        path: AppRoutes.profileKyc,
-                        queryParameters: {'from': returnRoute},
-                      ).toString(),
-                    );
-                  },
-                ),
-              ),
+            PrimaryButton(
+              label: showResubmitCta ? 'Resubmit' : 'Continue verification',
+              isFullWidth: true,
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push(
+                  AppRoutes.kycStep(
+                    AppRoutes.profileKyc,
+                    returnRoute: returnRoute,
+                  ),
+                );
+              },
             ),
           if (showRetryCta) ...[
-            Semantics(
-              button: true,
-              label: 'Retry verification check',
-              child: SizedBox(
-                height: 48,
-                child: PrimaryButton(
-                  label: 'Retry',
-                  isFullWidth: true,
-                  onTap: onRetry,
-                ),
-              ),
-            ),
+            PrimaryButton(label: 'Retry', isFullWidth: true, onTap: onRetry),
             const SizedBox(height: AppSpacing.sm),
           ],
-          Semantics(
-            button: true,
-            label: 'Close',
-            child: SizedBox(
-              height: 48,
-              child: GhostButton(
-                label: state == KycBlockState.inReview
-                    ? 'Close'
-                    : 'Skip for now',
-                onTap: () => Navigator.of(context).pop(),
-              ),
-            ),
+          GhostButton(
+            label: state == KycBlockState.inReview ? 'Close' : 'Skip for now',
+            onTap: () => Navigator.of(context).pop(),
           ),
         ],
       ),

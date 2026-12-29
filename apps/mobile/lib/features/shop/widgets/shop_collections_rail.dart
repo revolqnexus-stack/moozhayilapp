@@ -25,8 +25,6 @@ class ShopCollectionsRail extends StatelessWidget {
           ShopSectionHeader(
             title: 'Collections',
             subtitle: 'Curated edits from our atelier.',
-            actionLabel: 'See all',
-            onAction: () => context.push(AppRoutes.shopSearch),
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
@@ -41,10 +39,6 @@ class ShopCollectionsRail extends StatelessWidget {
                 return CollectionCard(
                   collection: item,
                   onTap: () {
-                    if (item.id.startsWith('sample-')) {
-                      context.push(AppRoutes.shopSearch);
-                      return;
-                    }
                     context.push(
                       AppRoutes.shopCollection.replaceFirst(
                         ':collectionId',

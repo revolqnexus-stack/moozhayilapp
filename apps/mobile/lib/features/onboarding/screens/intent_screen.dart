@@ -32,54 +32,65 @@ class IntentScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.warmIvory,
+      // Scrolls so the keyboard, small screens and large text never overflow;
+      // on tall screens the content still sits vertically centred.
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPaddingLG),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Spacer(),
-              Text('What brings you here?', style: AppTypography.headingXL),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Choose the intentions that best describe your gold journey.',
-                style: AppTypography.uiBodyLG.copyWith(
-                  color: AppColors.slateMist,
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.all(AppSpacing.screenPaddingLG),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight:
+                    (constraints.maxHeight - AppSpacing.screenPaddingLG * 2)
+                        .clamp(0.0, double.infinity),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final option in _intentOptions)
-                    _IntentChip(
-                      label: option.$2,
-                      isSelected: state.intents.contains(option.$1),
-                      onTap: () => ref
-                          .read(onboardingControllerProvider.notifier)
-                          .toggleIntent(option.$1),
+                  Text('What brings you here?', style: AppTypography.headingXL),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Choose the intentions that best describe your gold journey.',
+                    style: AppTypography.uiBodyLG.copyWith(
+                      color: AppColors.slateMist,
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final option in _intentOptions)
+                        _IntentChip(
+                          label: option.$2,
+                          isSelected: state.intents.contains(option.$1),
+                          onTap: () => ref
+                              .read(onboardingControllerProvider.notifier)
+                              .toggleIntent(option.$1),
+                        ),
+                    ],
+                  ),
+                  if (onboarding.hasError) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    ErrorState(
+                      headline: 'We could not save this yet',
+                      body: CustomerErrorCopy.message(onboarding.error),
+                      onRetry: () => _continue(context, ref),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.xl),
+                  PrimaryButton(
+                    label: 'Continue',
+                    isFullWidth: true,
+                    isLoading: onboarding.isLoading,
+                    isDisabled: state.intents.isEmpty,
+                    onTap: () => _continue(context, ref),
+                  ),
                 ],
               ),
-              if (onboarding.hasError) ...[
-                const SizedBox(height: AppSpacing.md),
-                ErrorState(
-                  headline: 'We could not save this yet',
-                  body: CustomerErrorCopy.message(onboarding.error),
-                  onRetry: () => _continue(context, ref),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(
-                label: 'Continue',
-                isFullWidth: true,
-                isLoading: onboarding.isLoading,
-                isDisabled: state.intents.isEmpty,
-                onTap: () => _continue(context, ref),
-              ),
-              const Spacer(),
-            ],
+            ),
           ),
         ),
       ),
@@ -111,9 +122,13 @@ class _IntentChip extends StatelessWidget {
       button: true,
       selected: isSelected,
       child: InkWell(
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+        ),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.chip),
         child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
@@ -122,7 +137,7 @@ class _IntentChip extends StatelessWidget {
             color: isSelected ? AppColors.champagneVeil : AppColors.pureWhite,
             borderRadius: BorderRadius.circular(AppRadius.chip),
             border: Border.all(
-              color: isSelected ? AppColors.maroon : AppColors.smokeLine,
+              color: isSelected ? AppColors.maroon : AppColors.controlBorder,
             ),
           ),
           child: Text(

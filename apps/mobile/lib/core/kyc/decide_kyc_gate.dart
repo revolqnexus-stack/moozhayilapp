@@ -63,7 +63,10 @@ KycGateDecision decideKycGate({
   }
 
   final blockState = switch (kycStatus) {
-    'in_review' || 'in_progress' => KycBlockState.inReview,
+    'in_review' => KycBlockState.inReview,
+    // Started but not submitted (e.g. PAN done, nominee missing): offer to
+    // continue, not "we are reviewing".
+    'in_progress' => KycBlockState.notStarted,
     'rejected' => KycBlockState.rejected,
     _ => KycBlockState.notStarted,
   };

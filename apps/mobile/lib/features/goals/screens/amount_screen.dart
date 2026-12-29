@@ -11,6 +11,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/utils/indian_format.dart';
 import '../providers/goal_create_provider.dart';
 import '../widgets/goal_enrollment_step_header.dart';
+import '../widgets/keyboard_aware_bottom_bar.dart';
 
 class AmountScreen extends ConsumerWidget {
   const AmountScreen({super.key});
@@ -29,7 +30,14 @@ class AmountScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.paper,
       appBar: AppTopBar.detail(title: scheme.displayName),
-      body: Padding(
+      bottomNavigationBar: KeyboardAwareBottomBar(
+        child: PrimaryButton(
+          label: 'Continue',
+          isFullWidth: true,
+          onTap: () => context.push(AppRoutes.goalsCreatePayment),
+        ),
+      ),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,12 +89,6 @@ class AmountScreen extends ConsumerWidget {
                 height: 1.55,
               ),
             ),
-            const Spacer(),
-            PrimaryButton(
-              label: 'Continue',
-              isFullWidth: true,
-              onTap: () => context.push(AppRoutes.goalsCreatePayment),
-            ),
           ],
         ),
       ),
@@ -95,10 +97,10 @@ class AmountScreen extends ConsumerWidget {
 
   String _termsCopy(GoldenWishSchemeType scheme) => switch (scheme) {
     GoldenWishSchemeType.aura =>
-      '11 monthly installments · maturity after 11 payments · redemption window from day 332\n\n'
+      '11 monthly instalments · maturity after 11 payments · redemption window from day 332\n\n'
           'Making-charge benefit (Aura only): 0% on jewellery when checking out with My Gold '
-          'during the redemption window (days 332–352), after all 11 installments are paid.\n\n'
-          'Two consecutive missed monthly installments will discontinue your Aura Plan. '
+          'during the redemption window (days 332–352), after all 11 instalments are paid.\n\n'
+          'Two consecutive missed monthly instalments will discontinue your Aura Plan. '
           'Gold accumulated so far stays in your My Gold balance.',
     GoldenWishSchemeType.crest =>
       'Single advance payment · gold weight locked immediately at today\u2019s rate',

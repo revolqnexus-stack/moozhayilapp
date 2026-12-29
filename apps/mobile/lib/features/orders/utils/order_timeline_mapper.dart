@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/animations/order_timeline_animation.dart';
 
@@ -27,22 +27,22 @@ List<OrderTimelineStep> defaultOrderTimelineSteps() {
     OrderTimelineStep(
       title: 'Order placed',
       subtitle: 'We received your order',
-      icon: Icons.receipt_long_outlined,
+      icon: LucideIcons.receiptText,
     ),
     OrderTimelineStep(
       title: 'Confirmed',
       subtitle: 'Payment confirmed — preparing your piece',
-      icon: Icons.verified_outlined,
+      icon: LucideIcons.badgeCheck,
     ),
     OrderTimelineStep(
       title: 'Shipped',
       subtitle: 'On its way with insured delivery',
-      icon: Icons.local_shipping_outlined,
+      icon: LucideIcons.truck,
     ),
     OrderTimelineStep(
       title: 'Delivered',
       subtitle: 'Enjoy your Moozhayil piece',
-      icon: Icons.check_circle_outline,
+      icon: LucideIcons.circleCheck,
     ),
   ];
 }

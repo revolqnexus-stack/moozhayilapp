@@ -26,7 +26,6 @@ class DestructiveButton extends StatelessWidget {
       background: Colors.transparent,
       pressedBackground: AppColors.errorSurface,
       elevated: false,
-      height: 48,
       border: Border.all(color: AppColors.error),
       child: Row(
         mainAxisSize: MainAxisSize.min,

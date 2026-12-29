@@ -148,7 +148,7 @@ class EditorialPrimaryCta extends StatelessWidget {
                 label.toUpperCase(),
                 style: AppTypography.buttonLabelSM.copyWith(
                   color: enabled ? AppColors.paper : AppColors.disabledText,
-                  letterSpacing: 9 * 0.2,
+                  letterSpacing: 11 * 0.2,
                 ),
               ),
       ),
@@ -193,7 +193,7 @@ class EditorialGhostCta extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTypography.buttonLabelSM.copyWith(
               fontWeight: FontWeight.w300,
-              letterSpacing: 9 * 0.22,
+              letterSpacing: 11 * 0.22,
               color: isDisabled ? AppColors.disabledText : AppColors.gold,
             ),
           ),

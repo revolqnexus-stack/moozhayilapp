@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
+import '../icons/app_icons.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 
@@ -29,7 +30,7 @@ class EditorialSearchBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.search, size: 20, color: AppColors.textMuted),
+            const Icon(AppIcons.search, size: 20, color: AppColors.textMuted),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(

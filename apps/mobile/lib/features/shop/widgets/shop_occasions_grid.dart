@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../components/editorial/editorial_brand_surface.dart';
 import '../../../components/editorial/editorial_image.dart';
 import '../../../core/animations/premium_pressable.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/product.dart';
 import '../../../core/routing/app_routes.dart';
-import '../../../core/utils/sample_imagery.dart';
+import '../../../core/utils/catalog_imagery.dart';
 import 'shop_section.dart';
 
 /// Compact 2-column occasion browse — shop discovery, not Home carousel.
@@ -48,10 +51,6 @@ class ShopOccasionsGrid extends StatelessWidget {
               return _OccasionTile(
                 item: item,
                 onTap: () {
-                  if (item.id.startsWith('sample-')) {
-                    context.push(AppRoutes.shopSearch);
-                    return;
-                  }
                   context.push(
                     AppRoutes.shopOccasion.replaceFirst(':occasionId', item.id),
                   );
@@ -73,46 +72,63 @@ class _OccasionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PremiumPressable(
-      onTap: onTap,
-      scaleEnd: 0.98,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          EditorialImage(
-            url: SampleImagery.editorialOr(
-              item.coverImage ?? item.imageUrl,
-              item.id,
-              width: 800,
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  AppColors.ink.withValues(alpha: 0.72),
-                ],
-                stops: const [0.45, 1.0],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: Text(
-                item.name,
-                style: AppTypography.uiBodyMD.copyWith(
-                  color: AppColors.cream,
-                  fontWeight: FontWeight.w600,
+    final imageUrl = CatalogImagery.resolveEditorial(
+      item.coverImage ?? item.imageUrl ?? item.bgImageUrl,
+      item.id,
+      width: 800,
+    );
+
+    return Semantics(
+      button: true,
+      label: 'Shop for ${item.name}',
+      excludeSemantics: true,
+      child: PremiumPressable(
+        onTap: onTap,
+        scaleEnd: 0.98,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              EditorialImage(
+                url: imageUrl,
+                placeholder: const EditorialBrandSurface(
+                  icon: LucideIcons.sparkles,
+                  iconSize: 18,
                 ),
               ),
-            ),
+              if (imageUrl != null)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        AppColors.ink.withValues(alpha: 0.72),
+                      ],
+                      stops: const [0.45, 1.0],
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Text(
+                    item.name,
+                    style: AppTypography.headingSM.copyWith(
+                      color: AppColors.cream,
+                      height: 1.15,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

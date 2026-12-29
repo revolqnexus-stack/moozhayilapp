@@ -41,6 +41,8 @@ class PriceBreakdown {
     var gold = 0, making = 0, stone = 0, gst = 0, total = 0;
     var grams = 0.0;
     int? rate;
+    final purities = <String>{};
+    final rates = <int>{};
     for (final item in cart.items.where((i) => i.isAvailable)) {
       final p = item.product.price;
       final q = item.quantity;
@@ -50,8 +52,12 @@ class PriceBreakdown {
       gst += p.gstPaise * q;
       total += p.totalPaise * q;
       grams += (double.tryParse(item.product.weightGrams) ?? 0) * q;
-      rate ??= p.rateUsedPaise;
+      purities.add(item.product.purity);
+      rates.add(p.rateUsedPaise);
     }
+    // "₹X/g × Y g" is only true when every line uses the same rate, i.e.
+    // the same purity. Mixed bags (22K + 18K) show no rate note.
+    if (purities.length == 1 && rates.length == 1) rate = rates.single;
     final b = quote?.breakdown;
     if (b != null) {
       return PriceBreakdown(
@@ -114,7 +120,8 @@ class _PriceBreakdownCardState extends State<PriceBreakdownCard> {
         (b.ratePerGramPaise != null &&
             b.totalWeightGrams != null &&
             b.totalWeightGrams! > 0)
-        ? '${_inr(b.ratePerGramPaise!)}/g \u00d7 ${b.totalWeightGrams!.toStringAsFixed(3)} g'
+        ? '${_inr(b.ratePerGramPaise!)}/g \u00d7 '
+              '${IndianFormat.formatGramsDouble(b.totalWeightGrams!)}'
         : null;
 
     return Container(
@@ -214,7 +221,23 @@ class _PriceBreakdownCardState extends State<PriceBreakdownCard> {
                     ),
                   ),
                 ),
-                Text(_inr(b.totalPaise), style: AppTypography.priceLG),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      // Totals keep paise so the shown amount is the
+                      // charged amount.
+                      IndianFormat.formatInrPaise(
+                        b.totalPaise,
+                        showPaise: true,
+                      ),
+                      maxLines: 1,
+                      style: AppTypography.priceLG,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -248,10 +271,14 @@ class _Row extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            value,
-            style: AppTypography.priceTabular.copyWith(
-              color: color ?? AppColors.textPrimary,
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.priceTabular.copyWith(
+                color: color ?? AppColors.textPrimary,
+              ),
             ),
           ),
         ],

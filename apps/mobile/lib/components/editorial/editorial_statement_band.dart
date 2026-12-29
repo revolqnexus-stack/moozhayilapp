@@ -55,7 +55,7 @@ class EditorialStatementBand extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppTypography.uiMicro.copyWith(
                       color: AppColors.goldLight,
-                      letterSpacing: 9 * 0.32,
+                      letterSpacing: 11 * 0.32,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -132,7 +132,7 @@ class _StatementCta extends StatelessWidget {
               label.toUpperCase(),
               style: AppTypography.buttonLabelSM.copyWith(
                 color: AppColors.goldLight,
-                letterSpacing: 9 * 0.28,
+                letterSpacing: 11 * 0.28,
               ),
             ),
           ),

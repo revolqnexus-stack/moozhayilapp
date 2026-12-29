@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/animations/premium_pressable.dart';
 import '../../core/constants/colors.dart';
+import '../../core/constants/radii.dart';
 import '../../core/constants/shadows.dart';
+import '../../core/constants/spacing.dart';
 
 /// Frosted glass panel — nav bars, floating CTAs, scheme cards.
 class GlassSurface extends StatelessWidget {
@@ -35,15 +37,7 @@ class GlassSurface extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        boxShadow: elevated
-            ? const [AppShadows.top]
-            : const [
-                BoxShadow(
-                  color: Color(0x0A1A1612),
-                  blurRadius: 8,
-                  offset: Offset(0, 1),
-                ),
-              ],
+        boxShadow: elevated ? const [AppShadows.top] : const [AppShadows.sm],
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
@@ -94,26 +88,15 @@ class LuxuryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = Container(
       width: double.infinity,
-      padding: padding ?? const EdgeInsets.all(16),
+      padding: padding ?? const EdgeInsets.all(AppSpacing.cardPaddingMD),
       decoration: BoxDecoration(
         color: color ?? AppColors.ivory,
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           color: AppColors.gold.withValues(alpha: 0.12),
           width: 0.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: AppColors.gold.withValues(alpha: 0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        boxShadow: const [AppShadows.md],
       ),
       child: child,
     );

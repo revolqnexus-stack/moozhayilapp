@@ -122,44 +122,72 @@ class AuthService {
     }
   }
 
+  /// Restores the saved session.
+  ///
+  /// Returns the signed-in [User], or `null` when there is no usable session
+  /// (no saved tokens, or the server rejected them).
+  ///
+  /// Throws [SessionRestoreException] when the session could not be checked
+  /// because of a network error, timeout, 429 or 5xx. The tokens are kept, so
+  /// the caller can offer a retry instead of signing the customer out.
   Future<User?> restoreSession() async {
-    final accessToken = await _storageService.readAccessToken();
-    final refreshToken = await _storageService.readRefreshToken();
-    if ((accessToken == null || accessToken.isEmpty) &&
-        (refreshToken == null || refreshToken.isEmpty)) {
+    if (!await _hasSavedTokens()) {
       return null;
     }
 
     await warmProductionApi();
 
+    ApiException? transientFailure;
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
         return await me();
       } on ApiException catch (error) {
         if (_isTransientError(error)) {
+          transientFailure = error;
           if (attempt == 0) {
             await Future<void>.delayed(const Duration(milliseconds: 800));
             continue;
           }
-          return null;
+          break;
         }
-        if (await _tryRefreshSession()) {
+        // Not transient. A 401 already went through the ApiService refresh
+        // interceptor, which wipes the tokens if the refresh token was
+        // rejected. Try one explicit refresh for other auth failures.
+        final refresh = await _tryRefreshSession();
+        if (refresh == _RefreshOutcome.transient) {
+          transientFailure = error;
+          break;
+        }
+        if (refresh == _RefreshOutcome.refreshed) {
           try {
             return await me();
           } on ApiException catch (retryError) {
             if (_isTransientError(retryError)) {
-              return null;
+              transientFailure = retryError;
+              break;
             }
           }
         }
         return null;
       }
     }
+
+    // Tokens may have been wiped meanwhile (refresh rejected): signed out.
+    if (transientFailure != null && await _hasSavedTokens()) {
+      throw SessionRestoreException(transientFailure);
+    }
     return null;
   }
 
+  Future<bool> _hasSavedTokens() async {
+    final accessToken = await _storageService.readAccessToken();
+    final refreshToken = await _storageService.readRefreshToken();
+    return (accessToken != null && accessToken.isNotEmpty) ||
+        (refreshToken != null && refreshToken.isNotEmpty);
+  }
+
   bool _isTransientError(ApiException error) {
-    if (error.code == 'RATE_LIMITED') {
+    if (error.isTransient || error.code == 'RATE_LIMITED') {
       return true;
     }
     final message = error.message.toLowerCase();
@@ -167,13 +195,13 @@ class AuthService {
         message.contains('waking up') ||
         message.contains('timeout') ||
         message.contains('connection') ||
-        message.contains('something went wrong');
+        (error.statusCode == null && message.contains('something went wrong'));
   }
 
-  Future<bool> _tryRefreshSession() async {
+  Future<_RefreshOutcome> _tryRefreshSession() async {
     final refreshToken = await _storageService.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
-      return false;
+      return _RefreshOutcome.rejected;
     }
     final refreshDio = Dio(
       BaseOptions(
@@ -191,15 +219,31 @@ class AuthService {
       );
       final result = RefreshTokenResult.fromJson(response.data!);
       await _storageService.saveAccessToken(result.accessToken);
-      return true;
+      return _RefreshOutcome.refreshed;
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       if (status == 401 || status == 403) {
         await _storageService.clearTokens();
+        return _RefreshOutcome.rejected;
       }
-      return false;
+      return ApiException.fromDio(error).isTransient
+          ? _RefreshOutcome.transient
+          : _RefreshOutcome.rejected;
     }
   }
+}
+
+enum _RefreshOutcome { refreshed, rejected, transient }
+
+/// The saved session could not be verified because the server was
+/// unreachable or failing. The tokens are still stored; retrying may succeed.
+class SessionRestoreException implements Exception {
+  const SessionRestoreException(this.cause);
+
+  final ApiException cause;
+
+  @override
+  String toString() => 'SessionRestoreException: ${cause.message}';
 }
 
 @riverpod

@@ -11,6 +11,7 @@ import '../../../core/constants/typography.dart';
 import '../../../core/routing/app_routes.dart';
 import '../providers/goal_create_provider.dart';
 import '../widgets/goal_enrollment_step_header.dart';
+import '../widgets/keyboard_aware_bottom_bar.dart';
 
 class PaymentSetupScreen extends ConsumerWidget {
   const PaymentSetupScreen({super.key});
@@ -27,7 +28,14 @@ class PaymentSetupScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.paper,
       appBar: AppTopBar.detail(title: 'Payment setup'),
-      body: Padding(
+      bottomNavigationBar: KeyboardAwareBottomBar(
+        child: PrimaryButton(
+          label: 'Review & confirm',
+          isFullWidth: true,
+          onTap: () => context.push(AppRoutes.goalsCreateConfirmation),
+        ),
+      ),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +46,7 @@ class PaymentSetupScreen extends ConsumerWidget {
               subtitle:
                   draft.schemeType.isLumpSum || draft.schemeType.isRateProtected
                   ? 'Step 1 creates your plan. Step 2 collects your advance to secure your booking.'
-                  : 'Enrollment creates your plan. Pay installments from Contribute when you are ready.',
+                  : 'Enrollment creates your plan. Pay instalments from Contribute when you are ready.',
             ),
             const SizedBox(height: AppSpacing.lg),
             EditorialPanel(
@@ -48,7 +56,7 @@ class PaymentSetupScreen extends ConsumerWidget {
                   Text(
                     draft.schemeType.displayName.toUpperCase(),
                     style: AppTypography.uiMicro.copyWith(
-                      color: AppColors.gold,
+                      color: AppColors.goldText,
                       letterSpacing: 1.6,
                     ),
                   ),
@@ -64,12 +72,6 @@ class PaymentSetupScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            ),
-            const Spacer(),
-            PrimaryButton(
-              label: 'Review & confirm',
-              isFullWidth: true,
-              onTap: () => context.push(AppRoutes.goalsCreateConfirmation),
             ),
           ],
         ),

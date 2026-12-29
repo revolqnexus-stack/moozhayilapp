@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../components/buttons/primary_button.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../components/feedback/loading_shimmer.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/customer_copy.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/kyc/decide_kyc_gate.dart';
@@ -38,7 +40,7 @@ class KycRedemptionPanel extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.warmIvory,
           border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,9 +50,9 @@ class KycRedemptionPanel extends StatelessWidget {
               children: [
                 Semantics(
                   label: 'Verification required',
-                  child: Icon(
-                    Icons.verified_user_outlined,
-                    color: AppColors.gold,
+                  child: const Icon(
+                    AppIcons.kyc,
+                    color: AppColors.goldText,
                     size: 24,
                   ),
                 ),
@@ -78,21 +80,15 @@ class KycRedemptionPanel extends StatelessWidget {
             if (block.state == KycBlockState.notStarted ||
                 block.state == KycBlockState.rejected) ...[
               const SizedBox(height: AppSpacing.md),
-              Semantics(
-                button: true,
-                label: 'Continue verification',
-                child: SizedBox(
-                  height: 48,
-                  width: double.infinity,
-                  child: PrimaryButton(
-                    label: 'Continue verification',
-                    isFullWidth: true,
-                    onTap: () => context.push(
-                      Uri(
-                        path: AppRoutes.profileKyc,
-                        queryParameters: {'from': returnRoute},
-                      ).toString(),
-                    ),
+              PrimaryButton(
+                label: block.state == KycBlockState.rejected
+                    ? 'Resubmit verification'
+                    : 'Continue verification',
+                isFullWidth: true,
+                onTap: () => context.push(
+                  AppRoutes.kycStep(
+                    AppRoutes.profileKyc,
+                    returnRoute: returnRoute,
                   ),
                 ),
               ),

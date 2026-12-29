@@ -5,6 +5,7 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/radii.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import '../icons/app_icons.dart';
 
 /// Input variant: boxed (default) or underline (legacy single-field screens).
 enum InputVariant { boxed, underline }
@@ -40,7 +41,7 @@ abstract final class AppInputStyle {
     Widget? suffix,
     bool enabled = true,
   }) {
-    final idle = hasError ? AppColors.error : AppColors.borderStrong;
+    final idle = hasError ? AppColors.error : AppColors.controlBorder;
     return InputDecoration(
       hintText: hintText,
       hintStyle: hintStyle,
@@ -97,7 +98,7 @@ abstract final class AppInputStyle {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 1),
-            child: Icon(Icons.error_outline, size: 14, color: AppColors.error),
+            child: Icon(AppIcons.alertCircle, size: 14, color: AppColors.error),
           ),
           const SizedBox(width: AppSpacing.xxs),
           Expanded(

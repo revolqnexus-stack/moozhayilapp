@@ -109,7 +109,12 @@ class ApiService {
     final status = error.response?.statusCode;
     final alreadyRetried = error.requestOptions.extra['auth_retry'] == true;
 
-    if (status != 401 || alreadyRetried) {
+    // A 401 from /auth/* (wrong OTP, used OTP session) is not an expired
+    // access token. Refreshing and replaying it would burn an OTP attempt or
+    // wipe the session mid-login.
+    final isAuthEndpoint = error.requestOptions.path.startsWith('/auth/');
+
+    if (status != 401 || alreadyRetried || isAuthEndpoint) {
       handler.next(error);
       return;
     }

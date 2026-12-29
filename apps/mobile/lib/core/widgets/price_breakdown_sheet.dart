@@ -12,16 +12,26 @@ class PriceBreakdownSheet extends StatelessWidget {
     required this.oldTotalDisplay,
     required this.newTotalDisplay,
     required this.onConfirm,
+    this.continuesToPayment = false,
   });
 
   final String oldTotalDisplay;
   final String newTotalDisplay;
   final VoidCallback onConfirm;
 
+  /// True when accepting immediately continues into placing the order
+  /// (price expired while paying). False when the customer only refreshed
+  /// prices, so the button just accepts the new price.
+  final bool continuesToPayment;
+
+  static const acceptLabel = 'Accept new price';
+
+  /// Resolves to true when the customer accepts the new price.
   static Future<bool?> show(
     BuildContext context, {
     required String oldTotalDisplay,
     required String newTotalDisplay,
+    bool continuesToPayment = false,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
@@ -30,6 +40,7 @@ class PriceBreakdownSheet extends StatelessWidget {
       builder: (context) => PriceBreakdownSheet(
         oldTotalDisplay: oldTotalDisplay,
         newTotalDisplay: newTotalDisplay,
+        continuesToPayment: continuesToPayment,
         onConfirm: () => Navigator.of(context).pop(true),
       ),
     );
@@ -71,7 +82,9 @@ class PriceBreakdownSheet extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           PrimaryButton(
-            label: CustomerCopy.priceLockConfirmPay,
+            label: continuesToPayment
+                ? CustomerCopy.priceLockConfirmPay
+                : acceptLabel,
             isFullWidth: true,
             onTap: onConfirm,
           ),
@@ -90,13 +103,13 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTypography.uiBodySM),
+        Expanded(child: Text(label, style: AppTypography.uiBodySM)),
+        const SizedBox(width: AppSpacing.sm),
         Text(
           value,
           style: AppTypography.priceTabular.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ],

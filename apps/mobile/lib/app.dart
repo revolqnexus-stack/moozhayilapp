@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/constants/colors.dart';
+import 'core/constants/radii.dart';
 import 'core/routing/app_router.dart';
 import 'core/widgets/server_clock_lifecycle.dart';
 import 'core/services/storage_service.dart';
@@ -68,7 +69,12 @@ class _MoozhayilAppState extends ConsumerState<MoozhayilApp> {
       // when the device is in dark mode.
       themeMode: ThemeMode.light,
       builder: (context, child) {
-        return ServerClockLifecycle(child: child ?? const SizedBox.shrink());
+        // Honour the OS text size but cap it so fixed-layout chrome (bars,
+        // chips, buttons) stays usable at the largest accessibility sizes.
+        return MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.35,
+          child: ServerClockLifecycle(child: child ?? const SizedBox.shrink()),
+        );
       },
     );
   }
@@ -150,13 +156,18 @@ class _MoozhayilAppState extends ConsumerState<MoozhayilApp> {
         fillColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? AppColors.brandBurgundy
-              : AppColors.borderStrong,
+              : AppColors.controlBorder,
         ),
+      ),
+      checkboxTheme: const CheckboxThemeData(
+        side: BorderSide(color: AppColors.controlBorder, width: 1.5),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.bgWhite,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.bottomSheet),
+          ),
         ),
       ),
       snackBarTheme: const SnackBarThemeData(

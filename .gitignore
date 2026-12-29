@@ -97,3 +97,5 @@ apps/web/out/
 *pan-auto-approved*.csv
 *pan_hmac_backfill*.csv
 *duplicates*.csv
+
+.dart_home/

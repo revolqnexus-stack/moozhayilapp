@@ -3,21 +3,28 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../components/buttons/ghost_button.dart';
 import '../../../components/buttons/primary_button.dart';
 import '../../../components/inputs/text_input.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/customer_copy.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/customer_error_copy.dart';
+import '../../goals/widgets/keyboard_aware_bottom_bar.dart';
 import '../providers/kyc_provider.dart';
+import '../widgets/kyc_step_header.dart';
 
 enum _PanUiState { idle, submitting, verified, notValid, nameMismatch, error }
 
 class PanScreen extends ConsumerStatefulWidget {
-  const PanScreen({super.key});
+  const PanScreen({super.key, this.returnRoute});
+
+  /// Where the customer started KYC; carried through to the nominee step.
+  final String? returnRoute;
 
   @override
   ConsumerState<PanScreen> createState() => _PanScreenState();
@@ -94,7 +101,7 @@ class _PanScreenState extends ConsumerState<PanScreen> {
       setState(() {
         _state = _PanUiState.verified;
         _maskPanField = true;
-        _statusMessage = 'PAN verified. Your KYC is complete.';
+        _statusMessage = CustomerCopy.kycPanVerifiedNextStep;
       });
     } catch (error) {
       if (!mounted) return;
@@ -141,25 +148,49 @@ class _PanScreenState extends ConsumerState<PanScreen> {
     });
   }
 
+  void _continue() {
+    context.go(
+      AppRoutes.kycStep(
+        AppRoutes.profileKycNominee,
+        returnRoute: widget.returnRoute,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final submitting = _state == _PanUiState.submitting;
+    final verified = _state == _PanUiState.verified;
 
     return Scaffold(
       backgroundColor: AppColors.warmIvory,
       appBar: AppTopBar.detail(title: 'PAN Verification'),
-      body: Padding(
+      bottomNavigationBar: KeyboardAwareBottomBar(
+        child: verified
+            ? PrimaryButton(
+                label: 'Continue to nominee',
+                isFullWidth: true,
+                onTap: _continue,
+              )
+            : PrimaryButton(
+                label: 'Verify PAN',
+                isFullWidth: true,
+                isLoading: submitting,
+                onTap: _verify,
+              ),
+      ),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Enter your PAN', style: AppTypography.headingMD),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Required for high-value transactions above ₹2,00,000 and enhanced verification.',
-              style: AppTypography.uiBodySM.copyWith(
-                color: AppColors.slateMist,
-              ),
+            const KycStepHeader(
+              step: KycStep.pan,
+              title: 'Enter your PAN',
+              subtitle:
+                  'We check it with the Income Tax records. Required for '
+                  'Schemes and for transactions above ₹2,00,000.',
             ),
             const SizedBox(height: AppSpacing.lg),
             AppTextInput(
@@ -168,6 +199,7 @@ class _PanScreenState extends ConsumerState<PanScreen> {
               value: _visiblePan,
               errorText: _panError,
               maxLength: 10,
+              textCapitalization: TextCapitalization.characters,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
                 TextInputFormatter.withFunction((oldValue, newValue) {
@@ -181,13 +213,10 @@ class _PanScreenState extends ConsumerState<PanScreen> {
                       _panError = null;
                     }),
             ),
-            if (_maskPanField && !submitting)
+            if (_maskPanField && !submitting && !verified)
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: _editPan,
-                  child: const Text('Change PAN'),
-                ),
+                child: GhostButton(label: 'Change PAN', onTap: _editPan),
               ),
             const SizedBox(height: AppSpacing.md),
             AppTextInput(
@@ -197,6 +226,8 @@ class _PanScreenState extends ConsumerState<PanScreen> {
               value: _name,
               errorText: _nameError,
               maxLength: 256,
+              textCapitalization: TextCapitalization.words,
+              enabled: !verified,
               onChanged: submitting
                   ? (_) {}
                   : (value) => setState(() {
@@ -212,34 +243,19 @@ class _PanScreenState extends ConsumerState<PanScreen> {
             ),
             if (_statusMessage != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(
-                _statusMessage!,
-                style: AppTypography.uiBodySM.copyWith(
-                  color: _state == _PanUiState.verified
-                      ? AppColors.successFill
-                      : AppColors.errorFill,
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _statusMessage!,
+                  style: AppTypography.uiBodySM.copyWith(
+                    color: verified
+                        ? AppColors.successFill
+                        : AppColors.errorFill,
+                  ),
                 ),
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
-            PrimaryButton(
-              label: _state == _PanUiState.verified
-                  ? 'PAN verified'
-                  : 'Verify PAN',
-              isFullWidth: true,
-              isLoading: submitting,
-              isDisabled: _state == _PanUiState.verified,
-              onTap: _verify,
-            ),
-            if (_state == _PanUiState.verified) ...[
-              const SizedBox(height: AppSpacing.sm),
-              PrimaryButton(
-                label: 'Continue',
-                isFullWidth: true,
-                onTap: () => context.go(AppRoutes.profileKycNominee),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
           ],
         ),
       ),

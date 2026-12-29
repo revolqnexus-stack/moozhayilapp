@@ -2,16 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../components/editorial/editorial_brand_surface.dart';
 import '../../../components/editorial/editorial_image.dart';
 import '../../../core/animations/fade_slide_in.dart';
 import '../../../core/animations/premium_pressable.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/motion.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/product.dart';
 import '../../../core/utils/cms_navigation.dart';
-import '../../../core/utils/sample_imagery.dart';
+import '../../../core/utils/catalog_imagery.dart';
+import '../../../core/utils/motion_preferences.dart';
 import 'carousel_dots.dart';
 
 /// Cinematic hero banner carousel with swipe, dots, and optional auto-play.
@@ -25,32 +28,69 @@ class HeroBannerCarousel extends StatefulWidget {
   State<HeroBannerCarousel> createState() => _HeroBannerCarouselState();
 }
 
-class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
+class _HeroBannerCarouselState extends State<HeroBannerCarousel>
+    with WidgetsBindingObserver {
   late final PageController _controller;
   Timer? _autoPlay;
   int _index = 0;
   bool _dragging = false;
+  bool _tickerEnabled = true;
+  bool _reduceMotion = false;
+  bool _appActive = true;
 
   @override
   void initState() {
     super.initState();
     _controller = PageController();
-    _startAutoPlay();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Off-stage tabs disable tickers; reduced motion disables auto-advance.
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
+    _reduceMotion = !premiumMotionEnabled(context);
+    _syncAutoPlay();
+  }
+
+  @override
+  void didUpdateWidget(HeroBannerCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.banners.length != widget.banners.length) _syncAutoPlay();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    _syncAutoPlay();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _autoPlay?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  void _startAutoPlay() {
-    _autoPlay?.cancel();
-    if (widget.banners.length <= 1) return;
+  bool get _shouldAutoPlay =>
+      widget.banners.length > 1 &&
+      _tickerEnabled &&
+      _appActive &&
+      !_reduceMotion;
+
+  void _syncAutoPlay() {
+    if (!_shouldAutoPlay) {
+      _autoPlay?.cancel();
+      _autoPlay = null;
+      return;
+    }
+    if (_autoPlay != null) return;
 
     _autoPlay = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted || _dragging) return;
+      if (!mounted || _dragging || !_isOnScreen()) return;
+      if (!_controller.hasClients) return;
       final next = (_index + 1) % widget.banners.length;
       _controller.animateToPage(
         next,
@@ -58,6 +98,18 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         curve: AppMotion.standard,
       );
     });
+  }
+
+  /// True when at least half of the carousel is inside the screen bounds
+  /// (so it does not advance while scrolled away).
+  bool _isOnScreen() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return false;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final height = box.size.height;
+    final screen = MediaQuery.sizeOf(context).height;
+    final visible = (top + height).clamp(0.0, screen) - top.clamp(0.0, screen);
+    return visible >= height / 2;
   }
 
   @override
@@ -75,40 +127,27 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
             onNotification: (notification) {
               if (notification is ScrollStartNotification &&
                   notification.dragDetails != null) {
-                setState(() => _dragging = true);
+                _dragging = true;
               } else if (notification is ScrollEndNotification) {
-                setState(() => _dragging = false);
+                _dragging = false;
               }
               return false;
             },
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                return PageView.builder(
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: banners.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (context, index) {
+                final banner = banners[index];
+                return _HeroSlide(
+                  banner: banner,
                   controller: _controller,
-                  itemCount: banners.length,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (context, index) {
-                    final banner = banners[index];
-                    final page = _controller.hasClients
-                        ? (_controller.page ??
-                              _controller.initialPage.toDouble())
-                        : _controller.initialPage.toDouble();
-                    final delta = (page - index).abs();
-                    final focus = (1 - delta.clamp(0.0, 1.0));
-                    final imageScale =
-                        1.0 + (focus * (AppMotion.heroImageScaleMax - 1.0));
-
-                    return _HeroSlide(
-                      banner: banner,
-                      imageScale: imageScale,
-                      isActive: index == _index,
-                      onTap: () => navigateCmsRoute(context, banner.ctaRoute),
-                      onCta: banner.ctaLabel != null
-                          ? () => navigateCmsRoute(context, banner.ctaRoute)
-                          : null,
-                    );
-                  },
+                  index: index,
+                  isActive: index == _index,
+                  onTap: () => navigateCmsRoute(context, banner.ctaRoute),
+                  onCta: banner.ctaLabel != null
+                      ? () => navigateCmsRoute(context, banner.ctaRoute)
+                      : null,
                 );
               },
             ),
@@ -125,14 +164,16 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
 class _HeroSlide extends StatelessWidget {
   const _HeroSlide({
     required this.banner,
-    required this.imageScale,
+    required this.controller,
+    required this.index,
     required this.isActive,
     required this.onTap,
     this.onCta,
   });
 
   final CmsBanner banner;
-  final double imageScale;
+  final PageController controller;
+  final int index;
   final bool isActive;
   final VoidCallback onTap;
   final VoidCallback? onCta;
@@ -142,6 +183,11 @@ class _HeroSlide extends StatelessWidget {
     final parts = banner.title.split('\n');
     final lineOne = parts.first;
     final lineTwo = parts.length > 1 ? parts.sublist(1).join(' ') : null;
+    final imageUrl = CatalogImagery.resolveEditorial(
+      banner.imageUrl,
+      banner.id,
+      width: 1400,
+    );
 
     return PremiumPressable(
       onTap: onTap,
@@ -154,16 +200,28 @@ class _HeroSlide extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Transform.scale(
-                scale: imageScale,
-                alignment: Alignment.center,
+              // Only the image scales per scroll frame.
+              AnimatedBuilder(
+                animation: controller,
                 child: EditorialImage(
-                  url: SampleImagery.editorialOr(
-                    banner.imageUrl,
-                    banner.id,
-                    width: 1400,
+                  url: imageUrl,
+                  placeholder: const EditorialBrandSurface(
+                    iconAlignment: Alignment(0.82, -0.82),
+                    iconSize: 28,
                   ),
                 ),
+                builder: (context, child) {
+                  final page =
+                      controller.hasClients &&
+                          controller.position.haveDimensions
+                      ? (controller.page ?? controller.initialPage.toDouble())
+                      : controller.initialPage.toDouble();
+                  final focus = 1 - (page - index).abs().clamp(0.0, 1.0);
+                  return Transform.scale(
+                    scale: 1.0 + (focus * (AppMotion.heroImageScaleMax - 1.0)),
+                    child: child,
+                  );
+                },
               ),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -197,8 +255,8 @@ class _HeroSlide extends StatelessWidget {
                         child: Text(
                           'MOOZHAYIL',
                           style: AppTypography.uiMicro.copyWith(
-                            color: AppColors.gold,
-                            fontSize: 10,
+                            color: AppColors.goldLight,
+                            fontSize: 11,
                             fontWeight: FontWeight.w500,
                             letterSpacing: 2.4,
                           ),
@@ -208,8 +266,8 @@ class _HeroSlide extends StatelessWidget {
                       Text(
                         'MOOZHAYIL',
                         style: AppTypography.uiMicro.copyWith(
-                          color: AppColors.gold,
-                          fontSize: 10,
+                          color: AppColors.goldLight,
+                          fontSize: 11,
                           fontWeight: FontWeight.w500,
                           letterSpacing: 2.4,
                         ),
@@ -222,6 +280,8 @@ class _HeroSlide extends StatelessWidget {
                         offsetY: 12,
                         child: Text(
                           lineOne,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.headingLG.copyWith(
                             color: AppColors.ivory,
                             fontSize: 38,
@@ -233,6 +293,8 @@ class _HeroSlide extends StatelessWidget {
                     else
                       Text(
                         lineOne,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.headingLG.copyWith(
                           color: AppColors.ivory,
                           fontSize: 38,
@@ -248,6 +310,8 @@ class _HeroSlide extends StatelessWidget {
                               offsetY: 12,
                               child: Text(
                                 lineTwo,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.displayItalic(
                                   36,
                                   color: AppColors.ivory,
@@ -256,6 +320,8 @@ class _HeroSlide extends StatelessWidget {
                             )
                           : Text(
                               lineTwo,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTypography.displayItalic(
                                 36,
                                 color: AppColors.ivory,
@@ -281,6 +347,9 @@ class _HeroSlide extends StatelessWidget {
                                     ),
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.button,
+                                      ),
                                       gradient: LinearGradient(
                                         colors: [
                                           AppColors.ivory,
@@ -331,12 +400,15 @@ class _HeroSlide extends StatelessWidget {
                                 top: AppSpacing.md,
                               ),
                               child: Container(
-                                height: 46,
+                                height: 50,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.lg,
                                 ),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.button,
+                                  ),
                                   color: AppColors.brandBurgundy,
                                   border: Border.all(
                                     color: AppColors.gold.withValues(

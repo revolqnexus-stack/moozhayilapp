@@ -23,50 +23,67 @@ class NameScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.warmIvory,
+      // Scrolls so the keyboard, small screens and large text never overflow;
+      // on tall screens the content still sits vertically centred.
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPaddingLG),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Spacer(),
-              Text('What should we call you?', style: AppTypography.headingXL),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Your name keeps the experience personal without feeling noisy.',
-                style: AppTypography.uiBodyLG.copyWith(
-                  color: AppColors.slateMist,
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.all(AppSpacing.screenPaddingLG),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight:
+                    (constraints.maxHeight - AppSpacing.screenPaddingLG * 2)
+                        .clamp(0.0, double.infinity),
               ),
-              const SizedBox(height: AppSpacing.xl),
-              AppTextInput(
-                label: 'Name',
-                placeholder: 'Nikita Liby',
-                value: state.name,
-                textInputAction: TextInputAction.done,
-                onChanged: ref
-                    .read(onboardingControllerProvider.notifier)
-                    .setName,
-                onSubmit: (_) => _continue(context, ref),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'What should we call you?',
+                    style: AppTypography.headingXL,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Your name keeps the experience personal without feeling noisy.',
+                    style: AppTypography.uiBodyLG.copyWith(
+                      color: AppColors.slateMist,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  AppTextInput(
+                    label: 'Name',
+                    placeholder: 'Your full name',
+                    placeholderIsExample: false,
+                    autofillHints: const [AutofillHints.name],
+                    textCapitalization: TextCapitalization.words,
+                    value: state.name,
+                    textInputAction: TextInputAction.done,
+                    onChanged: ref
+                        .read(onboardingControllerProvider.notifier)
+                        .setName,
+                    onSubmit: (_) => _continue(context, ref),
+                  ),
+                  if (onboarding.hasError) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    ErrorState(
+                      headline: 'We could not save your name',
+                      body: CustomerErrorCopy.message(onboarding.error),
+                      onRetry: () => _continue(context, ref),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.xl),
+                  PrimaryButton(
+                    label: 'Continue',
+                    isFullWidth: true,
+                    isLoading: onboarding.isLoading,
+                    isDisabled: state.name.trim().length < 2,
+                    onTap: () => _continue(context, ref),
+                  ),
+                ],
               ),
-              if (onboarding.hasError) ...[
-                const SizedBox(height: AppSpacing.md),
-                ErrorState(
-                  headline: 'We could not save your name',
-                  body: CustomerErrorCopy.message(onboarding.error),
-                  onRetry: () => _continue(context, ref),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(
-                label: 'Continue',
-                isFullWidth: true,
-                isLoading: onboarding.isLoading,
-                isDisabled: state.name.trim().length < 2,
-                onTap: () => _continue(context, ref),
-              ),
-              const Spacer(),
-            ],
+            ),
           ),
         ),
       ),

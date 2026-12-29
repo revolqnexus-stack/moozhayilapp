@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../components/editorial/editorial_image.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../core/animations/premium_pressable.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/motion.dart';
@@ -25,7 +26,7 @@ class OurWorkItem {
   final String title;
   final String category;
   final String productId;
-  final String imageUrl;
+  final String? imageUrl;
 
   factory OurWorkItem.fromProduct(Product product) {
     return OurWorkItem(
@@ -38,48 +39,22 @@ class OurWorkItem {
 }
 
 List<OurWorkItem> ourWorksFromProducts(List<Product> products) {
-  if (products.isEmpty) return _fallbackWorks;
   return products.take(6).map(OurWorkItem.fromProduct).toList();
 }
 
-const _fallbackWorks = <OurWorkItem>[
-  OurWorkItem(
-    title: 'LUNA STUD EARRINGS',
-    category: 'Earrings',
-    productId: 'sample-luna-earrings',
-    imageUrl: '',
-  ),
-  OurWorkItem(
-    title: 'CELESTE NECKLACE',
-    category: 'Necklaces',
-    productId: 'sample-celeste-necklace',
-    imageUrl: '',
-  ),
-  OurWorkItem(
-    title: 'TEMPLE NECKLACE SET',
-    category: 'Bridal',
-    productId: 'sample-temple-set',
-    imageUrl: '',
-  ),
-  OurWorkItem(
-    title: 'HALF ROUND BAND',
-    category: 'Rings',
-    productId: 'sample-half-round-band',
-    imageUrl: '',
-  ),
-  OurWorkItem(
-    title: 'GINKGO PENDANT',
-    category: 'Pendant',
-    productId: 'sample-ginkgo-pendant',
-    imageUrl: '',
-  ),
-];
-
 /// Premium portfolio carousel — center-focused editorial showcase.
+///
+/// Shows a skeleton while [isLoading]; renders nothing when there are no
+/// real items (empty or failed load), never made-up pieces.
 class OurWorksShowcaseCarousel extends StatefulWidget {
-  const OurWorksShowcaseCarousel({super.key, required this.items});
+  const OurWorksShowcaseCarousel({
+    super.key,
+    required this.items,
+    this.isLoading = false,
+  });
 
   final List<OurWorkItem> items;
+  final bool isLoading;
 
   @override
   State<OurWorksShowcaseCarousel> createState() =>
@@ -92,8 +67,7 @@ class _OurWorksShowcaseCarouselState extends State<OurWorksShowcaseCarousel> {
   late final PageController _controller;
   int _index = 0;
 
-  List<OurWorkItem> get _items =>
-      widget.items.isEmpty ? _fallbackWorks : widget.items;
+  List<OurWorkItem> get _items => widget.items;
 
   @override
   void initState() {
@@ -108,6 +82,7 @@ class _OurWorksShowcaseCarouselState extends State<OurWorksShowcaseCarousel> {
   }
 
   void _goTo(int index) {
+    if (_items.isEmpty) return;
     final target = index.clamp(0, _items.length - 1);
     _controller.animateToPage(
       target,
@@ -119,6 +94,7 @@ class _OurWorksShowcaseCarouselState extends State<OurWorksShowcaseCarousel> {
   @override
   Widget build(BuildContext context) {
     final items = _items;
+    if (items.isEmpty && !widget.isLoading) return const SizedBox.shrink();
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -158,7 +134,7 @@ class _OurWorksShowcaseCarouselState extends State<OurWorksShowcaseCarousel> {
                         'SIGNATURE PIECES',
                         style: AppTypography.uiMicro.copyWith(
                           color: AppColors.goldLight,
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.w500,
                           letterSpacing: 2.2,
                         ),
@@ -188,72 +164,78 @@ class _OurWorksShowcaseCarouselState extends State<OurWorksShowcaseCarousel> {
             const SizedBox(height: 24),
             SizedBox(
               height: 300,
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) {
-                  return PageView.builder(
-                    controller: _controller,
-                    itemCount: items.length,
-                    onPageChanged: (i) => setState(() => _index = i),
-                    itemBuilder: (context, index) {
-                      final page = _controller.hasClients
-                          ? (_controller.page ??
-                                _controller.initialPage.toDouble())
-                          : _controller.initialPage.toDouble();
-                      final delta = (page - index).abs();
-                      final focus = (1 - delta.clamp(0.0, 1.0));
-                      final scale = 0.86 + (focus * 0.14);
-                      final opacity = 0.68 + (focus * 0.32);
-                      final lift = (1 - focus) * 8;
-
-                      return Transform.translate(
-                        offset: Offset(0, lift),
-                        child: Transform.scale(
-                          scale: scale,
-                          child: Opacity(
-                            opacity: opacity,
-                            child: _ShowcaseCard(
-                              item: items[index],
-                              isFocused: focus > 0.85,
-                              onTap: () => context.push(
-                                AppRoutes.shopProduct.replaceFirst(
-                                  ':productId',
-                                  items[index].productId,
-                                ),
-                              ),
+              child: items.isEmpty
+                  ? const _ShowcaseSkeleton()
+                  : PageView.builder(
+                      controller: _controller,
+                      itemCount: items.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (context, index) {
+                        final card = _ShowcaseCard(
+                          item: items[index],
+                          onTap: () => context.push(
+                            AppRoutes.shopProduct.replaceFirst(
+                              ':productId',
+                              items[index].productId,
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
+                        );
+                        // Only this page rebuilds per scroll frame.
+                        return AnimatedBuilder(
+                          animation: _controller,
+                          child: card,
+                          builder: (context, child) {
+                            final page =
+                                _controller.hasClients &&
+                                    _controller.position.haveDimensions
+                                ? (_controller.page ??
+                                      _controller.initialPage.toDouble())
+                                : _controller.initialPage.toDouble();
+                            final delta = (page - index).abs();
+                            final focus = (1 - delta.clamp(0.0, 1.0));
+                            final scale = 0.86 + (focus * 0.14);
+                            final lift = (1 - focus) * 8;
+                            return Transform.translate(
+                              offset: Offset(0, lift),
+                              child: Transform.scale(
+                                scale: scale,
+                                child: _FocusDim(
+                                  dim: (1 - focus) * 0.32,
+                                  child: child!,
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+            ),
+            if (items.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _NavArrow(
+                    direction: AxisDirection.left,
+                    enabled: _index > 0,
+                    onTap: () => _goTo(_index - 1),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  CarouselDots(
+                    count: items.length,
+                    index: _index,
+                    activeColor: AppColors.gold,
+                    inactiveColor: AppColors.cream.withValues(alpha: 0.28),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  _NavArrow(
+                    direction: AxisDirection.right,
+                    enabled: _index < items.length - 1,
+                    onTap: () => _goTo(_index + 1),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _NavArrow(
-                  direction: AxisDirection.left,
-                  enabled: _index > 0,
-                  onTap: () => _goTo(_index - 1),
-                ),
-                const SizedBox(width: AppSpacing.lg),
-                CarouselDots(
-                  count: items.length,
-                  index: _index,
-                  activeColor: AppColors.gold,
-                  inactiveColor: AppColors.cream.withValues(alpha: 0.28),
-                ),
-                const SizedBox(width: AppSpacing.lg),
-                _NavArrow(
-                  direction: AxisDirection.right,
-                  enabled: _index < items.length - 1,
-                  onTap: () => _goTo(_index + 1),
-                ),
-              ],
-            ),
+            ],
           ],
         ),
       ),
@@ -261,22 +243,66 @@ class _OurWorksShowcaseCarouselState extends State<OurWorksShowcaseCarousel> {
   }
 }
 
+/// Darkens off-centre cards with a colour overlay (cheaper than [Opacity]).
+class _FocusDim extends StatelessWidget {
+  const _FocusDim({required this.dim, required this.child});
+
+  final double dim;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (dim <= 0.001) return child;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.ink.withValues(alpha: dim),
+                  borderRadius: BorderRadius.circular(AppRadius.showcaseCard),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ShowcaseSkeleton extends StatelessWidget {
+  const _ShowcaseSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 3 / 4,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.cream.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.showcaseCard),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ShowcaseCard extends StatelessWidget {
-  const _ShowcaseCard({
-    required this.item,
-    required this.isFocused,
-    required this.onTap,
-  });
+  const _ShowcaseCard({required this.item, required this.onTap});
 
   final OurWorkItem item;
-  final bool isFocused;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = item.imageUrl.isNotEmpty
-        ? item.imageUrl
-        : CatalogImagery.resolveProduct(item.productId, item.productId);
+    final imageUrl = item.imageUrl;
 
     return PremiumPressable(
       onTap: onTap,
@@ -286,15 +312,13 @@ class _ShowcaseCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.showcaseCard),
-            boxShadow: isFocused
-                ? [
-                    BoxShadow(
-                      color: AppColors.ink.withValues(alpha: 0.45),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ]
-                : null,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.ink.withValues(alpha: 0.45),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
+            ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.showcaseCard),
@@ -320,35 +344,34 @@ class _ShowcaseCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (isFocused)
-                    Positioned(
-                      left: AppSpacing.md,
-                      top: AppSpacing.md,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                  Positioned(
+                    left: AppSpacing.md,
+                    top: AppSpacing.md,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.cream.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(
+                          AppRadius.showcaseCard,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.cream.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(
-                            AppRadius.showcaseCard,
-                          ),
-                          border: Border.all(
-                            color: AppColors.cream.withValues(alpha: 0.35),
-                            width: 0.5,
-                          ),
+                        border: Border.all(
+                          color: AppColors.cream.withValues(alpha: 0.35),
+                          width: 0.5,
                         ),
-                        child: Text(
-                          item.category.toUpperCase(),
-                          style: AppTypography.uiMicro.copyWith(
-                            color: AppColors.cream,
-                            fontSize: 8,
-                            letterSpacing: 1.6,
-                          ),
+                      ),
+                      child: Text(
+                        item.category.toUpperCase(),
+                        style: AppTypography.uiMicro.copyWith(
+                          color: AppColors.cream,
+                          fontSize: 11,
+                          letterSpacing: 1.6,
                         ),
                       ),
                     ),
+                  ),
                   Align(
                     alignment: Alignment.bottomLeft,
                     child: Padding(
@@ -358,7 +381,7 @@ class _ShowcaseCard extends StatelessWidget {
                         style: AppTypography.uiBodySM.copyWith(
                           color: AppColors.cream,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           letterSpacing: 1.4,
                         ),
                         maxLines: 2,
@@ -389,30 +412,40 @@ class _NavArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: enabled
-                ? AppColors.cream.withValues(alpha: 0.55)
-                : AppColors.cream.withValues(alpha: 0.18),
-            width: 0.5,
+    final isLeft = direction == AxisDirection.left;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: isLeft ? 'Previous piece' : 'Next piece',
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: enabled
+                      ? AppColors.cream.withValues(alpha: 0.55)
+                      : AppColors.cream.withValues(alpha: 0.18),
+                  width: 0.5,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                isLeft ? AppIcons.chevronLeft : AppIcons.chevronRight,
+                size: 16,
+                color: enabled
+                    ? AppColors.cream
+                    : AppColors.cream.withValues(alpha: 0.35),
+              ),
+            ),
           ),
-        ),
-        alignment: Alignment.center,
-        child: Icon(
-          direction == AxisDirection.left
-              ? Icons.arrow_back
-              : Icons.arrow_forward,
-          size: 16,
-          color: enabled
-              ? AppColors.cream
-              : AppColors.cream.withValues(alpha: 0.35),
         ),
       ),
     );

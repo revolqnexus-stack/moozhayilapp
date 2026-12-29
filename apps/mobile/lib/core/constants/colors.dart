@@ -83,6 +83,11 @@ abstract final class AppColors {
   /// Stronger divider / unselected control outline.
   static const Color borderStrong = Color(0xFFC9BCA9);
 
+  /// Idle outline for interactive controls (inputs, OTP boxes, radios,
+  /// checkboxes). Meets WCAG 1.4.11 non-text contrast: 3.7:1 on white,
+  /// 3.5:1 on paper, 3.2:1 on pearl.
+  static const Color controlBorder = Color(0xFF8F8273);
+
   // ── Overlay ───────────────────────────────────────────────────────────────
 
   static const Color glassSurface = Color(0xF4FAF6EF);
@@ -96,7 +101,9 @@ abstract final class AppColors {
   static const Color errorSurface = Color(0xFFFDECEA);
   static const Color success = Color(0xFF1A6647);
   static const Color successSurface = Color(0xFFE7F3EC);
-  static const Color warning = Color(0xFF8C6A20);
+
+  /// Warning text/icon. 5.3:1 on pearl, 5.2:1 on ivory, 5.6:1 on its surface.
+  static const Color warning = Color(0xFF7A5C1B);
   static const Color warningSurface = Color(0xFFFBF3E2);
 
   static const Color successFill = success;

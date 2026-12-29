@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
+import '../../core/constants/radii.dart';
+import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 import '../../core/utils/app_haptics.dart';
 
@@ -8,7 +10,7 @@ import '../../core/utils/app_haptics.dart';
 void showPremiumSnackBar(
   BuildContext context,
   String message, {
-  Duration duration = const Duration(seconds: 2),
+  Duration duration = const Duration(seconds: 4),
   String? actionLabel,
   VoidCallback? onAction,
   bool haptic = true,
@@ -32,8 +34,14 @@ void showPremiumSnackBar(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.ink,
       elevation: 0,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.base),
         side: BorderSide(
           color: AppColors.gold.withValues(alpha: 0.35),
           width: 0.5,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
+import '../../core/constants/shadows.dart';
 import '../../core/constants/spacing.dart';
 
 /// Bottom-pinned action bar that always sits ABOVE the system navigation
@@ -35,13 +36,7 @@ class StickyBottomBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.bgWhite,
         border: Border(top: BorderSide(color: AppColors.border)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0F1F1A17),
-            blurRadius: 12,
-            offset: Offset(0, -2),
-          ),
-        ],
+        boxShadow: [AppShadows.top],
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(

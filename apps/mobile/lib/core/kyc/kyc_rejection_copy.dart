@@ -12,7 +12,6 @@ String kycRejectionMessage(String? reasonCodeOrText) {
   return switch (normalized) {
     'NAME_MISMATCH' => CustomerCopy.kycRejectionNameMismatch,
     'DOCUMENT_UNREADABLE' => CustomerCopy.kycRejectionDocumentUnreadable,
-    'SELFIE_MISMATCH' => CustomerCopy.kycRejectionSelfieMismatch,
     'EXPIRED_DOCUMENT' => CustomerCopy.kycRejectionExpiredDocument,
     _ => CustomerCopy.kycRejectionGeneric,
   };

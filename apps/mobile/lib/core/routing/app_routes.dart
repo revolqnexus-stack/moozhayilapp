@@ -45,6 +45,15 @@ abstract final class AppRoutes {
     path: '/goals/$goalId/contribute',
     queryParameters: {'firstPayment': '1', 'amountPaise': '$amountPaise'},
   ).toString();
+
+  /// Pays a scheduled instalment. The amount is fixed by the plan schedule.
+  static String goalContributeInstalment({
+    required String goalId,
+    required int amountPaise,
+  }) => Uri(
+    path: '/goals/$goalId/contribute',
+    queryParameters: {'amountPaise': '$amountPaise'},
+  ).toString();
   static const goalsCreate = '/goals/create';
   static const goalsCreateMoment = '/goals/create/moment';
   static const goalsCreatePiece = '/goals/create/piece';
@@ -57,14 +66,16 @@ abstract final class AppRoutes {
 
   static const profile = '/profile';
   static const profileKyc = '/profile/kyc';
-  static const profileKycAadhaar = '/profile/kyc/aadhaar';
-  static const profileKycAadhaarOtp = '/profile/kyc/aadhaar/otp';
   static const profileKycPan = '/profile/kyc/pan';
-  static const profileKycBank = '/profile/kyc/bank';
-  static const profileKycSelfie = '/profile/kyc/selfie';
-  static const profileKycReview = '/profile/kyc/review';
   static const profileKycNominee = '/profile/kyc/nominee';
   static const profileKycPending = '/profile/kyc/pending';
+
+  /// A KYC route that remembers where the customer started ([returnRoute]),
+  /// so the flow can send them back there once verification is submitted.
+  static String kycStep(String path, {String? returnRoute}) =>
+      returnRoute == null || returnRoute.isEmpty
+      ? path
+      : Uri(path: path, queryParameters: {'from': returnRoute}).toString();
   static const profileAddresses = '/profile/addresses';
 
   /// Full-screen address form (top-level, so Checkout can open it too).

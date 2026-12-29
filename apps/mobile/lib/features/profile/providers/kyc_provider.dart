@@ -60,32 +60,6 @@ class KycRepository {
     }
   }
 
-  Future<AadhaarOtpSession> sendAadhaarOtp(String aadhaarNumber) async {
-    try {
-      final response = await _apiService.client.post<Map<String, dynamic>>(
-        '/kyc/aadhaar/send-otp',
-        data: {'aadhaar_number': aadhaarNumber},
-      );
-      return AadhaarOtpSession.fromJson(response.data!);
-    } on DioException catch (error) {
-      throw ApiException.fromDio(error);
-    }
-  }
-
-  Future<void> verifyAadhaarOtp({
-    required String sessionId,
-    required String otp,
-  }) async {
-    try {
-      await _apiService.client.post<Map<String, dynamic>>(
-        '/kyc/aadhaar/verify',
-        data: {'session_id': sessionId, 'otp': otp},
-      );
-    } on DioException catch (error) {
-      throw ApiException.fromDio(error);
-    }
-  }
-
   Future<PanVerificationResult> verifyPan({
     required String panNumber,
     required String name,
@@ -104,45 +78,6 @@ class KycRepository {
         data: {'pan_number': panNumber, 'name': trimmedName},
       );
       return PanVerificationResult.fromJson(response.data!);
-    } on DioException catch (error) {
-      throw ApiException.fromDio(error);
-    }
-  }
-
-  Future<BankVerifyResponse> verifyBankAccount(
-    String accountNumber, {
-    required String ifsc,
-    String? name,
-  }) async {
-    final trimmedName = name?.trim();
-    try {
-      final response = await _apiService.client.post<Map<String, dynamic>>(
-        '/kyc/bank/verify',
-        data: {
-          'account_number': accountNumber,
-          'ifsc': ifsc,
-          if (trimmedName != null && trimmedName.isNotEmpty)
-            'name': trimmedName,
-        },
-      );
-      return BankVerifyResponse.fromJson(response.data!);
-    } on DioException catch (error) {
-      throw ApiException.fromDio(error);
-    }
-  }
-
-  Future<void> uploadSelfie(String filePath) async {
-    try {
-      final formData = FormData.fromMap({
-        'selfie': await MultipartFile.fromFile(
-          filePath,
-          filename: 'selfie.jpg',
-        ),
-      });
-      await _apiService.client.post<Map<String, dynamic>>(
-        '/kyc/selfie',
-        data: formData,
-      );
     } on DioException catch (error) {
       throw ApiException.fromDio(error);
     }
@@ -186,33 +121,8 @@ Future<KycStatusResponse> kycStatus(Ref ref) async {
 // provider was torn down mid-request and `ref.invalidate` then threw.
 @Riverpod(keepAlive: true)
 class KycFlowActions extends _$KycFlowActions {
-  String? _aadhaarSessionId;
-
   @override
   FutureOr<void> build() {}
-
-  String? get aadhaarSessionId => _aadhaarSessionId;
-
-  Future<AadhaarOtpSession> sendAadhaarOtp(String aadhaarNumber) async {
-    final session = await ref
-        .read(kycRepositoryProvider)
-        .sendAadhaarOtp(aadhaarNumber);
-    _aadhaarSessionId = session.sessionId;
-    ref.invalidate(kycStatusProvider);
-    return session;
-  }
-
-  Future<void> verifyAadhaarOtp(String otp) async {
-    final sessionId = _aadhaarSessionId;
-    if (sessionId == null) {
-      throw const ApiException('Aadhaar session expired. Please resend OTP.');
-    }
-
-    await ref
-        .read(kycRepositoryProvider)
-        .verifyAadhaarOtp(sessionId: sessionId, otp: otp);
-    ref.invalidate(kycStatusProvider);
-  }
 
   Future<PanVerificationResult> verifyPan({
     required String panNumber,
@@ -222,27 +132,10 @@ class KycFlowActions extends _$KycFlowActions {
         .read(kycRepositoryProvider)
         .verifyPan(panNumber: panNumber, name: name);
     ref.invalidate(kycStatusProvider);
-    // PAN verification completes KYC on the server; refresh the cached user
-    // so Scheme / checkout screens see the new status without a restart.
+    // PAN is step 1 of 2 (nominee is step 2). Refresh the cached user so
+    // Scheme / checkout screens see the new status without a restart.
     await ref.read(authControllerProvider.notifier).refreshMe();
     return result;
-  }
-
-  Future<BankVerifyResponse> verifyBankAccount(
-    String accountNumber, {
-    required String ifsc,
-    String? name,
-  }) async {
-    final result = await ref
-        .read(kycRepositoryProvider)
-        .verifyBankAccount(accountNumber, ifsc: ifsc, name: name);
-    ref.invalidate(kycStatusProvider);
-    return result;
-  }
-
-  Future<void> uploadSelfie(String filePath) async {
-    await ref.read(kycRepositoryProvider).uploadSelfie(filePath);
-    ref.invalidate(kycStatusProvider);
   }
 
   Future<KycSubmitResponse> submit() async {
@@ -278,9 +171,12 @@ class KycFlowActions extends _$KycFlowActions {
   }
 
   /// Sends the document to the API, which stores it. Returns its storage key.
+  ///
+  /// [onProgress] reports the upload fraction (0 to 1) when the size is known.
   Future<String> uploadDocument({
     required String filePath,
     required String contentType,
+    void Function(double fraction)? onProgress,
   }) async {
     final extension = switch (contentType) {
       'image/png' => 'png',
@@ -305,6 +201,11 @@ class KycFlowActions extends _$KycFlowActions {
               sendTimeout: const Duration(seconds: 90),
               receiveTimeout: const Duration(seconds: 60),
             ),
+            onSendProgress: onProgress == null
+                ? null
+                : (sent, total) {
+                    if (total > 0) onProgress((sent / total).clamp(0, 1));
+                  },
           );
       return response.data!['s3_key'] as String;
     } on DioException catch (error) {

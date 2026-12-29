@@ -38,7 +38,8 @@ abstract final class IndianFormat {
     return formatGrams(rawGrams, includeSuffix: includeSuffix);
   }
 
-  /// Floors [gramsRaw] to one decimal place with optional `g` suffix.
+  /// Floors [gramsRaw] for display (see [formatGramsFromMicro]) with optional
+  /// `g` suffix.
   static String formatGrams(String gramsRaw, {bool includeSuffix = true}) {
     return formatGramsFromMicro(
       parseGramsToMicro4(gramsRaw),
@@ -64,22 +65,32 @@ abstract final class IndianFormat {
     return negative ? -micro : micro;
   }
 
-  /// Formats [gramsMicro4] (4 decimal fixed-point) to one decimal, floored.
+  /// Formats [gramsMicro4] (4 decimal fixed-point), floored toward zero.
+  ///
+  /// 1g and above: one decimal ("12.3g"). Below 1g: three decimals
+  /// ("0.042g"). Zero stays "0.0g".
   static String formatGramsFromMicro(
     int gramsMicro4, {
     bool includeSuffix = true,
   }) {
     final negative = gramsMicro4 < 0;
     final abs = gramsMicro4.abs();
+    final sign = negative ? '-' : '';
+    if (abs > 0 && abs < 10000) {
+      final thousandths = abs ~/ 10;
+      if (thousandths > 0) {
+        final body = '${sign}0.${thousandths.toString().padLeft(3, '0')}';
+        return includeSuffix ? '${body}g' : body;
+      }
+    }
     final tenths = abs ~/ 1000;
     final whole = tenths ~/ 10;
     final fractionDigit = tenths % 10;
-    final sign = negative ? '-' : '';
     final body = '$sign$whole.$fractionDigit';
     return includeSuffix ? '${body}g' : body;
   }
 
-  /// Floors [grams] to one decimal via string truncation — never `floor(x * 10^n)`.
+  /// Floors [grams] for display via string truncation — never `floor(x * 10^n)`.
   static String formatGramsDouble(double grams, {bool includeSuffix = true}) {
     return formatGrams(
       doubleToGramsRawTruncated(grams),

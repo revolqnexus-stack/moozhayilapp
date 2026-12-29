@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../components/editorial/editorial_image.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../core/utils/catalog_imagery.dart';
 
 import '../../../components/buttons/ghost_button.dart';
 import '../../../components/buttons/primary_button.dart';
 import '../../../components/buttons/secondary_button.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/vault_item.dart';
@@ -43,6 +45,7 @@ class DreamVaultCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.bgWhite,
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: const Border.fromBorderSide(
           BorderSide(color: AppColors.borderStrong, width: 0.5),
         ),
@@ -64,21 +67,40 @@ class DreamVaultCard extends StatelessWidget {
                 ),
               ),
               Positioned(
-                top: AppSpacing.sm,
-                right: AppSpacing.sm,
+                top: AppSpacing.xxs,
+                right: AppSpacing.xxs,
                 child: Semantics(
                   button: true,
                   label: 'Remove from Dream Vault',
+                  excludeSemantics: true,
                   child: GestureDetector(
                     onTap: onRemoveTap,
                     behavior: HitTestBehavior.opaque,
-                    child: const SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Icon(
-                        Icons.close,
-                        color: AppColors.pureWhite,
-                        size: 20,
+                    // 48dp hit area around a 32dp ivory circle.
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.ivory.withValues(alpha: 0.94),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.ink.withValues(alpha: 0.10),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            AppIcons.close,
+                            color: AppColors.textPrimary,
+                            size: 16,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -95,7 +117,12 @@ class DreamVaultCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(product.name, style: AppTypography.productName),
+                      Text(
+                        product.name,
+                        style: AppTypography.productName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
                         product.category?.name ?? 'Jewellery',
@@ -234,21 +261,21 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     if (canAffordNow) {
       return PrimaryButton(
-        label: 'Buy With My Gold',
+        label: 'Buy with My Gold',
         isFullWidth: true,
         onTap: onBuyTap,
       );
     }
 
     if (goalAttached) {
-      return GhostButton(label: 'View Plan →', onTap: onViewGoalTap);
+      return GhostButton(label: 'View plan', onTap: onViewGoalTap);
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SecondaryButton(
-          label: 'Start Aura Plan →',
+          label: 'Start an Aura Plan',
           onTap: onStartGoalTap,
           isFullWidth: true,
         ),

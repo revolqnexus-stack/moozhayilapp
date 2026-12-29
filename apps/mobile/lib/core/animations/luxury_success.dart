@@ -7,6 +7,7 @@ import '../constants/spacing.dart';
 import '../constants/typography.dart';
 import '../utils/app_haptics.dart';
 import '../utils/motion_preferences.dart';
+import '../../components/icons/app_icons.dart';
 
 /// Calm luxury success experience — ring, check, copy, optional CTAs.
 ///
@@ -219,7 +220,7 @@ class _LuxurySuccessOverlayState extends State<LuxurySuccessOverlay>
                                       ),
                                     )
                                   : const Icon(
-                                      Icons.check,
+                                      AppIcons.check,
                                       color: AppColors.antiqueGold,
                                       size: 36,
                                     ),
@@ -288,7 +289,7 @@ class _LuxurySuccessOverlayState extends State<LuxurySuccessOverlay>
                               widget.secondaryActionLabel!,
                               style: AppTypography.uiBodySM.copyWith(
                                 color: AppColors.brandBurgundy,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),

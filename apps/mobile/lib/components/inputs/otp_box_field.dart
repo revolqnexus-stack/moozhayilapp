@@ -222,7 +222,7 @@ class _OtpBox extends StatelessWidget {
       borderColor = AppColors.textPrimary.withValues(alpha: 0.5);
       borderWidth = 1;
     } else {
-      borderColor = AppColors.borderStrong;
+      borderColor = AppColors.controlBorder;
       borderWidth = 1;
     }
 

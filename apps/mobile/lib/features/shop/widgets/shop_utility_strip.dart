@@ -73,7 +73,7 @@ class _UtilityLink extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.uiCaption.copyWith(
             color: AppColors.brandBurgundy,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),

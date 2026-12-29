@@ -19,6 +19,7 @@ import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/goal.dart';
 import '../providers/goals_provider.dart';
+import '../widgets/goal_card.dart';
 import '../widgets/goal_detail_hero.dart';
 import '../widgets/installment_ledger_section.dart';
 
@@ -34,17 +35,38 @@ class GoalDetailScreen extends ConsumerStatefulWidget {
 class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
   var _closingPlan = false;
 
-  /// Names the next payment when the schedule shows one is due.
+  /// Names the next payment, with its amount, when the schedule shows one.
   String _payLabel(GoalDetailResponse response) {
-    final ledger = response.installments;
-    if (ledger == null || ledger.openEnded) return 'Make a contribution';
-    final next = ledger.installments
-        .where((row) => row.status == 'due' || row.status == 'overdue')
-        .firstOrNull;
-    if (next == null) return 'Make a contribution';
+    final goal = response.goal;
+    if (goal.scheme.isOpenEnded) return 'Add a deposit';
+    final next = nextPayableInstalment(response.installments);
+    if (next == null) {
+      return 'Pay instalment · ${goal.monthlyAmountDisplay}';
+    }
+    final amount = IndianFormat.formatInrPaise(instalmentAmountOwed(next));
     return next.status == 'overdue'
-        ? 'Pay overdue installment ${next.number}'
-        : 'Pay installment ${next.number}';
+        ? 'Pay overdue instalment ${next.number} · $amount'
+        : 'Pay instalment ${next.number} · $amount';
+  }
+
+  String _payRoute(GoalDetailResponse response) {
+    final next = nextPayableInstalment(response.installments);
+    return response.goal.contributeRoute(
+      instalmentPaise: next == null ? null : instalmentAmountOwed(next),
+    );
+  }
+
+  /// "0.7g of 10.0g" when the plan has a gram target, else the value target.
+  String? _progressLine(Goal goal) {
+    final targetGrams = goal.targetGrams;
+    if (targetGrams != null && targetGrams.trim().isNotEmpty) {
+      return '${goal.currentGramsDisplay} of ${IndianFormat.formatGrams(targetGrams)}';
+    }
+    final targetValue = goal.targetAmountDisplay;
+    if (targetValue != null && targetValue.trim().isNotEmpty) {
+      return '${goal.currentValueDisplay} of $targetValue';
+    }
+    return null;
   }
 
   bool _canClosePlan(Goal goal) {
@@ -123,13 +145,16 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        '${goal.currentGramsDisplay} of ${goal.targetGrams ?? goal.targetAmountDisplay ?? 'target'}',
-                        style: AppTypography.uiBodySM.copyWith(
-                          color: AppColors.textSecondary,
+                      if (_progressLine(goal) != null) ...[
+                        Text(
+                          _progressLine(goal)!,
+                          style: AppTypography.uiBodySM.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.xl),
+                      ] else
+                        const SizedBox(height: AppSpacing.md),
                       const SectionHeader(
                         eyebrow: 'Plan details',
                         title: 'Summary',
@@ -139,7 +164,9 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                         child: Column(
                           children: [
                             _InfoRow(
-                              label: 'Installment',
+                              label: goal.scheme.isOpenEnded
+                                  ? 'Minimum deposit'
+                                  : 'Instalment',
                               value: goal.monthlyAmountDisplay,
                             ),
                             _InfoRow(
@@ -151,7 +178,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                                 _InfoRow(
                                   label: 'Progress',
                                   value:
-                                      '${goal.installmentsCompleted ?? 0} of ${goal.installmentsTotal} installments',
+                                      '${goal.installmentsCompleted ?? 0} of ${goal.installmentsTotal} instalments',
                                 ),
                               if (goal.maturityDate != null)
                                 _InfoRow(
@@ -188,9 +215,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                         PrimaryButton(
                           label: _payLabel(response),
                           isFullWidth: true,
-                          onTap: () => context.push(
-                            '/goals/${widget.goalId}/contribute',
-                          ),
+                          onTap: () => context.push(_payRoute(response)),
                         ),
                       ],
                       if (_canClosePlan(goal)) ...[
@@ -245,12 +270,18 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                                       ],
                                     ),
                                   ),
-                                  Text(
-                                    item.status.toUpperCase(),
-                                    style: AppTypography.uiMicro.copyWith(
-                                      color: AppColors.textMuted,
-                                      letterSpacing: 1.2,
-                                    ),
+                                  Builder(
+                                    builder: (context) {
+                                      final style = contributionStatusStyle(
+                                        item.status,
+                                      );
+                                      return Text(
+                                        style.label,
+                                        style: AppTypography.uiLabel.copyWith(
+                                          color: style.color,
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ],
                               ),

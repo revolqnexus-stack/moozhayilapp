@@ -14,11 +14,13 @@ class VaultAwareProductCard extends ConsumerWidget {
     required this.product,
     this.variant = ProductCardVariant.grid,
     this.onTap,
+    this.heroEnabled = true,
   });
 
   final Product product;
   final ProductCardVariant variant;
   final VoidCallback? onTap;
+  final bool heroEnabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,6 +30,7 @@ class VaultAwareProductCard extends ConsumerWidget {
     return ProductCard(
       product: displayProduct,
       variant: variant,
+      heroEnabled: heroEnabled,
       onTap:
           onTap ??
           () => context.push(

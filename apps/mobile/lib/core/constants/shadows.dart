@@ -35,4 +35,20 @@ abstract final class AppShadows {
     blurRadius: 24,
     spreadRadius: 0,
   );
+
+  /// Raised primary button (10% ink, soft drop).
+  static const BoxShadow button = BoxShadow(
+    color: Color(0x1A1F1A17),
+    offset: Offset(0, 4),
+    blurRadius: 12,
+    spreadRadius: 0,
+  );
+
+  /// Emblem (logo disc) lifted off a dark maroon ground.
+  static const BoxShadow emblem = BoxShadow(
+    color: Color(0x33000000),
+    offset: Offset(0, 6),
+    blurRadius: 16,
+    spreadRadius: 0,
+  );
 }

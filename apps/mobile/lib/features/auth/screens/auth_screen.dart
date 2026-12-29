@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,8 @@ import '../../../components/inputs/phone_field.dart';
 import '../../../core/config/staging_config.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/legal_urls.dart';
+import '../../../core/constants/radii.dart';
+import '../../../core/constants/shadows.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/routing/app_routes.dart';
@@ -35,25 +36,12 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  late final TapGestureRecognizer _termsTap;
-  late final TapGestureRecognizer _privacyTap;
-
   @override
   void initState() {
     super.initState();
-    _termsTap = TapGestureRecognizer()..onTap = () => _open(LegalUrls.terms);
-    _privacyTap = TapGestureRecognizer()
-      ..onTap = () => _open(LegalUrls.privacy);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(warmProductionApi());
     });
-  }
-
-  @override
-  void dispose() {
-    _termsTap.dispose();
-    _privacyTap.dispose();
-    super.dispose();
   }
 
   Future<void> _open(String url) async {
@@ -135,23 +123,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       TextSpan(
                         text: 'By continuing you agree to our ',
                         children: [
-                          TextSpan(
-                            text: 'Terms',
-                            style: const TextStyle(
-                              color: AppColors.brandBurgundy,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            recognizer: _termsTap,
-                          ),
+                          _inlineLink('Terms', LegalUrls.terms),
                           const TextSpan(text: ' & '),
-                          TextSpan(
-                            text: 'Privacy Policy',
-                            style: const TextStyle(
-                              color: AppColors.brandBurgundy,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            recognizer: _privacyTap,
-                          ),
+                          _inlineLink('Privacy Policy', LegalUrls.privacy),
                           const TextSpan(text: '.'),
                         ],
                       ),
@@ -163,6 +137,37 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Inline legal link with a padded tap area (about 40dp tall) so it is
+  /// easy to hit, while still flowing inside the sentence.
+  InlineSpan _inlineLink(String label, String url) {
+    return WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: Semantics(
+        link: true,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _open(url),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xxs,
+              vertical: AppSpacing.sm,
+            ),
+            child: Text(
+              label,
+              style: AppTypography.uiCaption.copyWith(
+                color: AppColors.brandBurgundy,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -212,72 +217,79 @@ class _BrandPanel extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
-      height: topInset + (compact ? 120 : 300),
+      // Min height (not fixed) so the brand lines can grow with text size.
+      constraints: BoxConstraints(minHeight: topInset + (compact ? 120 : 300)),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [AppColors.brandBurgundy, AppColors.burgundyDark],
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(AppRadius.lg),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
-        fit: StackFit.expand,
         children: [
-          const MonogramPattern(opacity: 0.06),
+          const Positioned.fill(child: MonogramPattern(opacity: 0.06)),
           Padding(
-            padding: EdgeInsets.only(top: topInset),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                  width: compact ? 56 : 104,
-                  height: compact ? 56 : 104,
-                  padding: EdgeInsets.all(compact ? 8 : 14),
-                  decoration: BoxDecoration(
-                    color: AppColors.cream,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.goldLight, width: 1.5),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 16,
-                        offset: Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: const BrandMonogram.hero(height: 80),
-                ),
-                if (!compact) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'MOOZHAYIL',
-                    style: AppTypography.brandWordmark.copyWith(
+            padding: EdgeInsets.only(
+              top: topInset + AppSpacing.md,
+              bottom: AppSpacing.md,
+              left: AppSpacing.lg,
+              right: AppSpacing.lg,
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    width: compact ? 56 : 104,
+                    height: compact ? 56 : 104,
+                    padding: EdgeInsets.all(compact ? 8 : 14),
+                    decoration: BoxDecoration(
                       color: AppColors.cream,
-                      fontSize: 24,
-                      letterSpacing: 4,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.goldLight,
+                        width: 1.5,
+                      ),
+                      boxShadow: const [AppShadows.emblem],
                     ),
+                    child: const BrandMonogram.hero(height: 80),
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'GOLD & DIAMONDS \u00b7 PALA, KERALA',
-                    style: AppTypography.uiMicro.copyWith(
-                      color: AppColors.goldLight,
-                      letterSpacing: 1.6,
+                  if (!compact) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      'MOOZHAYIL',
+                      style: AppTypography.brandWordmark.copyWith(
+                        color: AppColors.cream,
+                        fontSize: 24,
+                        letterSpacing: 4,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'BIS-hallmarked 22K jewellery, since 1969',
-                    style: AppTypography.uiBodySM.copyWith(
-                      color: AppColors.cream.withValues(alpha: 0.85),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      'GOLD & DIAMONDS \u00b7 PALA, KERALA',
+                      style: AppTypography.uiMicro.copyWith(
+                        color: AppColors.goldLight,
+                        letterSpacing: 1.6,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'BIS-hallmarked 22K jewellery, since 1969',
+                      style: AppTypography.uiBodySM.copyWith(
+                        color: AppColors.cream.withValues(alpha: 0.85),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],

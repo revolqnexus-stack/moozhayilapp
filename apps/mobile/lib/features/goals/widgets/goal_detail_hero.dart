@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/animations/gold_progress_ring.dart';
+import '../../../components/progress/progress_ring.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
@@ -49,14 +49,13 @@ class GoalDetailHero extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              GoldProgressRing(
-                percent: goal.percentComplete / 100.0,
+              ProgressRing(
+                percent: goal.percentComplete,
                 size: 76,
                 strokeWidth: 5,
                 trackColor: AppColors.cream.withValues(alpha: 0.18),
                 progressColor: AppColors.goldLight,
-                showPercentage: false,
-                centerWidget: Text(
+                center: Text(
                   '${goal.percentComplete}%',
                   style: AppTypography.uiLabel.copyWith(
                     color: AppColors.cream,

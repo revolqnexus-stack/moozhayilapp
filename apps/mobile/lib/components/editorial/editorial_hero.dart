@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import 'editorial_brand_surface.dart';
 import 'editorial_image.dart';
 
 /// Full-bleed editorial hero. Dark ground, dimmed photography, bottom-left type
@@ -56,11 +57,12 @@ class EditorialHero extends StatelessWidget {
             Opacity(
               opacity: 0.65,
               child: EditorialImage(
+                placeholder: const EditorialBrandSurface(),
                 url: imageUrl,
                 alignment: const Alignment(0, -0.6),
               ),
             ),
-            const ColoredBox(color: Color(0x731C1612)),
+            ColoredBox(color: AppColors.ink.withValues(alpha: 0.45)),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -76,8 +78,8 @@ class EditorialHero extends StatelessWidget {
                     Text(
                       eyebrow!.toUpperCase(),
                       style: AppTypography.uiMicro.copyWith(
-                        color: AppColors.gold,
-                        letterSpacing: 9 * 0.28,
+                        color: AppColors.goldLight,
+                        letterSpacing: 11 * 0.28,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -154,10 +156,10 @@ class _HeroCta extends StatelessWidget {
             child: Text(
               label.toUpperCase(),
               style: GoogleFonts.inter(
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: FontWeight.w300,
                 height: 1.0,
-                letterSpacing: 9 * 0.22,
+                letterSpacing: 11 * 0.22,
                 color: AppColors.goldLight,
               ),
             ),

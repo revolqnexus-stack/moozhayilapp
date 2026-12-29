@@ -39,18 +39,18 @@ const goldenWishPlans = <GoldenWishPlan>[
     title: 'Aura Plan',
     tagline: 'Monthly Jewellery Savings',
     summary:
-        '11 monthly installments from ₹500 — gold credited at each payment.',
+        '11 monthly instalments from ₹500 — gold credited at each payment.',
     detailHeadline: 'Save monthly. Own beautifully.',
     detailBody:
         'Aura Plan is Moozhayil\'s monthly jewellery savings scheme — trusted by '
-        'families since 1969. Each installment converts to gold at the day\'s rate. '
-        'After all 11 installments, 0% making charges on jewellery redemption may apply '
+        'families since 1969. Each instalment converts to gold at the day\'s rate. '
+        'After all 11 instalments, 0% making charges on jewellery redemption may apply '
         'when you pay with My Gold during your redemption window (days 332–352).',
     highlights: [
-      '11 monthly installments from ₹500',
+      '11 monthly instalments from ₹500',
       'Gold credited at each payment',
-      '0% making charges when paying with My Gold during your redemption window (after 11 installments)',
-      'Two consecutive missed installments discontinue the plan; accumulated gold is retained',
+      '0% making charges when paying with My Gold during your redemption window (after 11 instalments)',
+      'Two consecutive missed instalments discontinue the plan; accumulated gold is retained',
       'Ideal for weddings, milestones, and heirlooms',
     ],
     enrollmentAvailable: true,

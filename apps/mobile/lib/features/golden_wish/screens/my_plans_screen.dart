@@ -9,6 +9,7 @@ import '../../../components/editorial/section_header.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/loading_shimmer.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
@@ -37,7 +38,7 @@ class MyPlansScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
                 EmptyState(
-                  icon: Icons.auto_awesome_outlined,
+                  icon: AppIcons.sparkles,
                   headline: CustomerCopy.myPlansEmptyHeadline,
                   body: CustomerCopy.myPlansEmptyBody,
                   ctaLabel: CustomerCopy.exploreSchemesCta,
@@ -46,6 +47,9 @@ class MyPlansScreen extends ConsumerWidget {
               ],
             );
           }
+
+          final active = response.goals.where((g) => g.isPayable).toList();
+          final closed = response.goals.where((g) => !g.isPayable).toList();
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -57,22 +61,36 @@ class MyPlansScreen extends ConsumerWidget {
               children: [
                 _SummaryBanner(summary: response.summary),
                 const SizedBox(height: AppSpacing.lg),
-                const SectionHeader(eyebrow: 'Active', title: 'Your plans'),
-                const SizedBox(height: AppSpacing.md),
-                ...response.goals.map(
-                  (goal) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: goal.status == 'completed'
-                        ? CompletedGoalCard(
-                            goal: goal,
-                            onTap: () => context.push('/goals/${goal.id}'),
-                          )
-                        : GoalCard(
-                            goal: goal,
-                            onTap: () => context.push('/goals/${goal.id}'),
-                          ),
-                  ),
-                ),
+                if (active.isNotEmpty) ...[
+                  const SectionHeader(eyebrow: 'Active', title: 'Your plans'),
+                  const SizedBox(height: AppSpacing.md),
+                  for (final goal in active)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: GoalCard(
+                        goal: goal,
+                        onTap: () => context.push('/goals/${goal.id}'),
+                      ),
+                    ),
+                ],
+                if (closed.isNotEmpty) ...[
+                  if (active.isNotEmpty) const SizedBox(height: AppSpacing.lg),
+                  const SectionHeader(eyebrow: 'Closed', title: 'Past plans'),
+                  const SizedBox(height: AppSpacing.md),
+                  for (final goal in closed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: goal.status == 'completed'
+                          ? CompletedGoalCard(
+                              goal: goal,
+                              onTap: () => context.push('/goals/${goal.id}'),
+                            )
+                          : GoalCard(
+                              goal: goal,
+                              onTap: () => context.push('/goals/${goal.id}'),
+                            ),
+                    ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 EditorialGhostCta(
                   label: 'Explore plans',

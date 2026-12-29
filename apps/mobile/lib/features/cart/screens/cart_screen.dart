@@ -24,6 +24,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/utils/customer_error_copy.dart';
 import '../../../core/utils/indian_format.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../orders/widgets/checkout_parts.dart';
 import '../../vault/providers/vault_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/cart_summary_display.dart';
@@ -168,23 +169,32 @@ class _BagContent extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      IndianFormat.formatInrPaise(totalPaise),
-                      style: AppTypography.priceLG,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        IndianFormat.formatInrPaise(
+                          totalPaise,
+                          showPaise: true,
+                        ),
+                        maxLines: 1,
+                        style: AppTypography.priceLG,
+                      ),
                     ),
                     Text(
                       'Incl. GST \u00b7 Free insured delivery',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.uiCaption,
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              SizedBox(
-                width: 160,
+              Flexible(
                 child: PrimaryButton(
                   label: 'Checkout',
-                  iconRight: Icons.arrow_forward_rounded,
+                  iconRight: AppIcons.arrowRight,
                   isFullWidth: true,
                   isDisabled: hasUnavailable || summary.itemCount == 0,
                   onTap: () => context.push(AppRoutes.checkout),
@@ -313,46 +323,68 @@ class _BagLineState extends ConsumerState<_BagLine> {
             const SizedBox(height: AppSpacing.xs),
             const Divider(height: 1, color: AppColors.border),
             const SizedBox(height: AppSpacing.xxs),
-            Row(
-              children: [
-                _QuantityStepper(
-                  quantity: item.quantity,
-                  max: maxQty,
-                  enabled: item.isAvailable && !_busy,
-                  onChanged: (q) =>
-                      _run(() => cart.setQuantity(product.id, q).then((_) {})),
-                ),
-                const Spacer(),
-                GhostButton(
-                  label: 'Wishlist',
-                  icon: AppIcons.heart,
-                  isDisabled: _busy,
-                  onTap: () => _run(() async {
-                    await ref
-                        .read(vaultActionsProvider.notifier)
-                        .saveProduct(product.id);
-                    await cart.removeProduct(product.id);
-                  }, success: 'Moved to wishlist'),
-                ),
-                Semantics(
-                  label: 'Remove ${product.name}',
-                  button: true,
-                  child: IconButton(
-                    tooltip: 'Remove',
-                    onPressed: _busy
-                        ? null
-                        : () => _run(
-                            () => cart.removeProduct(product.id).then((_) {}),
-                            success: 'Removed from bag',
-                          ),
-                    icon: const Icon(
-                      AppIcons.trash,
-                      size: 20,
-                      color: AppColors.textSecondary,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                Future<void> moveToWishlist() => _run(() async {
+                  await ref
+                      .read(vaultActionsProvider.notifier)
+                      .saveProduct(product.id);
+                  await cart.removeProduct(product.id);
+                }, success: 'Moved to wishlist');
+                // Stepper (~126) + labelled wishlist (~110) + remove (48)
+                // does not fit at 320dp or with large text: go icon-only.
+                final textScale = MediaQuery.textScalerOf(context).scale(1);
+                final narrow = constraints.maxWidth < 300 * textScale;
+                return Row(
+                  children: [
+                    _QuantityStepper(
+                      quantity: item.quantity,
+                      max: maxQty,
+                      enabled: item.isAvailable && !_busy,
+                      onChanged: (q) => _run(
+                        () => cart.setQuantity(product.id, q).then((_) {}),
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                    const Spacer(),
+                    if (narrow)
+                      IconButton(
+                        tooltip: 'Move to wishlist',
+                        onPressed: _busy ? null : moveToWishlist,
+                        icon: const Icon(
+                          AppIcons.heart,
+                          size: 20,
+                          color: AppColors.brandBurgundy,
+                        ),
+                      )
+                    else
+                      GhostButton(
+                        label: 'Wishlist',
+                        icon: AppIcons.heart,
+                        isDisabled: _busy,
+                        onTap: moveToWishlist,
+                      ),
+                    Semantics(
+                      label: 'Remove ${product.name}',
+                      button: true,
+                      child: IconButton(
+                        tooltip: 'Remove',
+                        onPressed: _busy
+                            ? null
+                            : () => _run(
+                                () =>
+                                    cart.removeProduct(product.id).then((_) {}),
+                                success: 'Removed from bag',
+                              ),
+                        icon: const Icon(
+                          AppIcons.trash,
+                          size: 20,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -410,8 +442,8 @@ class _QuantityStepper extends StatelessWidget {
           onTap: active ? onTap : null,
           borderRadius: BorderRadius.circular(AppRadius.sm),
           child: SizedBox(
-            width: 40,
-            height: 40,
+            width: 48,
+            height: 48,
             child: Icon(
               icon,
               size: 18,
@@ -460,24 +492,23 @@ class _BagAssurances extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const items = [
-      (AppIcons.award, 'BIS hallmarked'),
-      (AppIcons.truck, 'Insured delivery'),
-      (AppIcons.refresh, 'Easy exchange'),
+      (AppIcons.award, 'BIS hallmarked', false),
+      (AppIcons.truck, 'Insured delivery', false),
+      (AppIcons.refresh, 'Easy exchange', true),
     ];
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (icon, label) in items)
+        for (final (icon, label, opensPolicy) in items)
           Expanded(
-            child: Column(
-              children: [
-                Icon(icon, size: 20, color: AppColors.goldText),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.uiCaption,
-                ),
-              ],
+            child: TrustItem(
+              icon: icon,
+              label: label,
+              iconSize: 20,
+              onTap: opensPolicy ? openReturnsPolicy : null,
+              semanticsHint: opensPolicy
+                  ? 'Opens exchange and returns policy'
+                  : null,
             ),
           ),
       ],

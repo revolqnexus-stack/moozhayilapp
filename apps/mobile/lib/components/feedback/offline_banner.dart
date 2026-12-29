@@ -5,13 +5,14 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 import '../../core/services/connectivity_service.dart';
+import '../icons/app_icons.dart';
 
 /// Global offline indicator banner.
 /// Source: 01-product-spec.md § GLOBAL STATES — Network Offline Banner
 /// Source: 03-component-library.md § OfflineBanner
 ///
 /// Position: top of content area, below [AppTopBar].
-/// Background: [AppColors.blushClay], height 36px.
+/// Background: [AppColors.error] with ivory text, min height 36px.
 /// Dismissible: yes.
 /// Auto-hides when connectivity is restored.
 ///
@@ -70,29 +71,35 @@ class _OfflineBannerState extends ConsumerState<OfflineBanner>
       position: _slideAnimation,
       child: Container(
         width: double.infinity,
-        height: 36,
-        color: AppColors.blushClay,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        constraints: const BoxConstraints(minHeight: 36),
+        color: AppColors.error,
+        padding: const EdgeInsets.only(left: AppSpacing.md),
         child: Row(
           children: [
+            const Padding(
+              padding: EdgeInsets.only(right: AppSpacing.xs),
+              child: Icon(AppIcons.wifiOff, size: 16, color: AppColors.cream),
+            ),
             Expanded(
-              child: Text(
-                "You're offline. Some features may not load.",
-                style: AppTypography.uiLabel.copyWith(
-                  color: AppColors.obsidian,
-                  fontSize: 13,
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  "You're offline. Some features may not load.",
+                  style: AppTypography.uiLabel.copyWith(
+                    // Ivory on error red: 6.1:1.
+                    color: AppColors.cream,
+                    fontSize: 13,
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
-            GestureDetector(
-              onTap: () => setState(() => _dismissed = true),
-              child: const Icon(
-                Icons.close,
-                size: 16,
-                color: AppColors.obsidian,
-              ),
+            IconButton(
+              onPressed: () => setState(() => _dismissed = true),
+              tooltip: 'Dismiss',
+              icon: const Icon(AppIcons.close, size: 16),
+              color: AppColors.cream,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              padding: EdgeInsets.zero,
             ),
           ],
         ),

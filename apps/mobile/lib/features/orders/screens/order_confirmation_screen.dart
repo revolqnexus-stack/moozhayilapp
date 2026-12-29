@@ -15,13 +15,21 @@ import '../../../core/constants/motion.dart';
 import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
+import '../../../core/models/order.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/services/razorpay_service.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/indian_format.dart';
 import '../providers/orders_provider.dart';
+import '../utils/order_status_polling.dart';
+import '../utils/order_timeline_mapper.dart';
 import '../widgets/checkout_parts.dart';
 
 /// Order placed: animated seal + tick, order ID, delivery ETA,
 /// "Track order" and "Continue shopping".
+///
+/// Celebrates only once the server says the order is confirmed; until then
+/// it shows a calm "Payment being confirmed" state and re-checks a few times.
 class OrderConfirmationScreen extends ConsumerStatefulWidget {
   const OrderConfirmationScreen({
     super.key,
@@ -30,6 +38,8 @@ class OrderConfirmationScreen extends ConsumerStatefulWidget {
   });
 
   final String orderId;
+
+  /// Server delivery estimate for the address (pincode serviceability).
   final int? etaDays;
 
   @override
@@ -38,7 +48,8 @@ class OrderConfirmationScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderConfirmationScreenState
-    extends ConsumerState<OrderConfirmationScreen> {
+    extends ConsumerState<OrderConfirmationScreen>
+    with OrderStatusPolling {
   bool _celebrated = false;
 
   @override
@@ -68,13 +79,20 @@ class _OrderConfirmationScreenState
           ),
           data: (response) {
             final data = response.order;
-            if (!_celebrated) {
-              _celebrated = true;
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => AppHaptics.success(),
-              );
+            final success = orderQualifiesForSuccessCelebration(data.status);
+            if (success) {
+              stopPolling();
+              if (!_celebrated) {
+                _celebrated = true;
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => AppHaptics.success(),
+                );
+              }
+            } else if (data.status == 'pending_payment') {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) ensurePolling(widget.orderId);
+              });
             }
-            final eta = DateTime.now().add(Duration(days: widget.etaDays ?? 7));
 
             return Column(
               children: [
@@ -89,80 +107,54 @@ class _OrderConfirmationScreenState
                         AppSpacing.lg,
                       ),
                       children: [
-                        const Center(child: PaymentSuccessAnimation(size: 120)),
+                        if (success)
+                          const Center(
+                            child: PaymentSuccessAnimation(size: 120),
+                          )
+                        else
+                          const Center(child: _ConfirmingSeal()),
                         const SizedBox(height: AppSpacing.lg),
                         FadeSlideIn(
-                          delay: AppMotion.slow,
+                          delay: success ? AppMotion.slow : Duration.zero,
                           child: Column(
                             children: [
-                              Text(
-                                'Order placed',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.displayLG,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                'Thank you. We\u2019ll hallmark-check, pack and insure your piece before it ships.',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.uiBodyMD,
+                              _Headline(
+                                status: data.status,
+                                checking: !pollingExhausted,
                               ),
                               const SizedBox(height: AppSpacing.lg),
-                              Container(
-                                padding: const EdgeInsets.all(AppSpacing.md),
-                                decoration: BoxDecoration(
-                                  color: AppColors.bgWhite,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.card,
-                                  ),
-                                  border: Border.all(color: AppColors.border),
-                                ),
-                                child: Column(
-                                  children: [
-                                    _Row(
-                                      icon: AppIcons.orders,
-                                      label: 'Order ID',
-                                      value: data.orderNumber,
-                                    ),
-                                    const Divider(
-                                      height: AppSpacing.lg,
-                                      color: AppColors.border,
-                                    ),
-                                    _Row(
-                                      icon: AppIcons.truck,
-                                      label: 'Estimated delivery',
-                                      value: shortDeliveryDate(eta),
-                                    ),
-                                    const Divider(
-                                      height: AppSpacing.lg,
-                                      color: AppColors.border,
-                                    ),
-                                    _Row(
-                                      icon: AppIcons.card,
-                                      label: 'Amount',
-                                      value: data.totalDisplay,
-                                    ),
-                                    if (data.makingChargeWaiverDisplay !=
-                                        null) ...[
-                                      const Divider(
-                                        height: AppSpacing.lg,
-                                        color: AppColors.border,
-                                      ),
-                                      _Row(
-                                        icon: AppIcons.gem,
-                                        label:
-                                            'Aura Plan making-charge savings',
-                                        value: data.makingChargeWaiverDisplay!,
-                                      ),
-                                    ],
-                                  ],
-                                ),
+                              _DetailsCard(
+                                order: data,
+                                etaDays: widget.etaDays,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               Text(
-                                'We\u2019ve sent the details by SMS. Status: ${data.statusDisplay}.',
+                                success
+                                    ? 'We\u2019ve sent the details by SMS. Status: ${data.statusDisplay}.'
+                                    : 'Status: ${data.statusDisplay}.',
                                 textAlign: TextAlign.center,
                                 style: AppTypography.uiCaption,
                               ),
+                              if (!success &&
+                                  data.status == 'pending_payment' &&
+                                  pollingExhausted) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      restartPolling(widget.orderId),
+                                  icon: const Icon(
+                                    AppIcons.refresh,
+                                    size: 16,
+                                    color: AppColors.brandBurgundy,
+                                  ),
+                                  label: Text(
+                                    'Refresh status',
+                                    style: AppTypography.buttonLabelSM.copyWith(
+                                      color: AppColors.brandBurgundy,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -175,7 +167,7 @@ class _OrderConfirmationScreenState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       PrimaryButton(
-                        label: 'Track order',
+                        label: success ? 'Track order' : 'View order',
                         isFullWidth: true,
                         onTap: () => context.go('/orders/${widget.orderId}'),
                       ),
@@ -197,6 +189,119 @@ class _OrderConfirmationScreenState
   }
 }
 
+class _Headline extends StatelessWidget {
+  const _Headline({required this.status, required this.checking});
+
+  final String status;
+  final bool checking;
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, body) = switch (status) {
+      _ when orderQualifiesForSuccessCelebration(status) => (
+        'Order placed',
+        'Thank you. We\u2019ll hallmark-check, pack and insure your piece before it ships.',
+      ),
+      'pending_payment' => (
+        'Payment being confirmed',
+        checking
+            ? 'Checking with the bank\u2026 This usually takes a few seconds.'
+            : PaymentCopy.confirmingBody,
+      ),
+      _ => (
+        'Order not completed',
+        'This order was not completed. If money left your account, it will be refunded automatically. You\u2019ll get an SMS.',
+      ),
+    };
+    return Column(
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: AppTypography.displayLG,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(body, textAlign: TextAlign.center, style: AppTypography.uiBodyMD),
+      ],
+    );
+  }
+}
+
+class _DetailsCard extends StatelessWidget {
+  const _DetailsCard({required this.order, required this.etaDays});
+
+  final Order order;
+  final int? etaDays;
+
+  @override
+  Widget build(BuildContext context) {
+    // ETA counts from the order date (stable across visits), not from now.
+    final orderedAt = DateTime.tryParse(order.orderedAt)?.toLocal();
+    final eta = (etaDays != null && orderedAt != null)
+        ? shortDeliveryDate(orderedAt.add(Duration(days: etaDays!)))
+        : null;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.bgWhite,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          _Row(
+            icon: AppIcons.orders,
+            label: 'Order ID',
+            value: order.orderNumber,
+          ),
+          const Divider(height: AppSpacing.lg, color: AppColors.border),
+          _Row(
+            icon: AppIcons.truck,
+            label: 'Estimated delivery',
+            value: eta ?? 'Confirmed by SMS',
+          ),
+          const Divider(height: AppSpacing.lg, color: AppColors.border),
+          _Row(
+            icon: AppIcons.card,
+            label: 'Amount',
+            value: IndianFormat.formatInrPaise(
+              order.totalPaise,
+              showPaise: true,
+            ),
+          ),
+          if (order.makingChargeWaiverDisplay != null) ...[
+            const Divider(height: AppSpacing.lg, color: AppColors.border),
+            _Row(
+              icon: AppIcons.gem,
+              label: 'Aura Plan making-charge savings',
+              value: order.makingChargeWaiverDisplay!,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Neutral clock seal for the "being confirmed" state (no celebration).
+class _ConfirmingSeal extends StatelessWidget {
+  const _ConfirmingSeal();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 120,
+      height: 120,
+      decoration: BoxDecoration(
+        color: AppColors.pearl,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.borderGold),
+      ),
+      child: const Icon(AppIcons.clock, size: 48, color: AppColors.goldText),
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
   const _Row({required this.icon, required this.label, required this.value});
 
@@ -207,11 +312,19 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 18, color: AppColors.goldText),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: Text(label, style: AppTypography.uiBodyMD)),
-        Text(value, style: AppTypography.priceTabular),
+        const SizedBox(width: AppSpacing.sm),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: AppTypography.priceTabular,
+          ),
+        ),
       ],
     );
   }

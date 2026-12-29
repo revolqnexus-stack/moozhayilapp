@@ -10,6 +10,7 @@ import '../../../components/product/vault_icon_button.dart';
 
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/motion.dart';
+import '../../../core/constants/radii.dart';
 
 import '../../../core/constants/spacing.dart';
 
@@ -123,27 +124,30 @@ class ProductDetailActionBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
 
                 children: [
-                  Text(
-                    product.price.totalDisplay,
-
-                    style: AppTypography.uiBodyMD.copyWith(
-                      fontWeight: FontWeight.w600,
-
-                      fontSize: 17,
-
-                      color: AppColors.textPrimary,
+                  Flexible(
+                    child: Text(
+                      product.price.totalDisplay,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.priceLG.copyWith(
+                        fontSize: 17,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
-
-                  const Spacer(),
-
-                  Text(
-                    'Want to see this piece live?',
-
-                    style: AppTypography.uiCaption.copyWith(
-                      color: AppColors.textSecondary,
-
-                      fontSize: 11,
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Text(
+                      isOutOfStock
+                          ? 'Save it to your Vault for later.'
+                          : 'Want to see this piece live?',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppTypography.uiCaption.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
@@ -169,7 +173,7 @@ class ProductDetailActionBar extends StatelessWidget {
                     flex: 2,
 
                     child: _PrimaryActionButton(
-                      label: isOutOfStock ? 'Notify me' : 'Add to Bag',
+                      label: isOutOfStock ? 'Sold out' : 'Add to Bag',
 
                       isDisabled: isOutOfStock || isAddingToBag,
 
@@ -186,7 +190,8 @@ class ProductDetailActionBar extends StatelessWidget {
                   VaultIconButton(
                     isInVault: isInVault,
 
-                    onTap: isOutOfStock ? null : onToggleVault,
+                    // Saving a sold-out piece stays available.
+                    onTap: onToggleVault,
 
                     size: 20,
                   ),
@@ -235,11 +240,15 @@ class _PrimaryActionButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
 
-        height: 46,
+        constraints: const BoxConstraints(minHeight: 48),
+
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
 
         alignment: Alignment.center,
 
         decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+
           color: enabled ? AppColors.brandBurgundy : AppColors.disabledBg,
 
           border: Border.all(
@@ -269,7 +278,7 @@ class _PrimaryActionButton extends StatelessWidget {
                 switchOutCurve: AppMotion.exit,
                 child: showSuccessAck
                     ? Icon(
-                        Icons.check_rounded,
+                        AppIcons.check,
                         key: const ValueKey('bag-added'),
                         color: AppColors.cream,
                         size: 22,
@@ -277,11 +286,13 @@ class _PrimaryActionButton extends StatelessWidget {
                     : Text(
                         label.toUpperCase(),
                         key: const ValueKey('bag-label'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.buttonLabelSM.copyWith(
                           color: enabled
                               ? AppColors.cream
                               : AppColors.disabledText,
-                          letterSpacing: 9 * 0.18,
+                          letterSpacing: 11 * 0.18,
                         ),
                       ),
               ),
@@ -313,11 +324,16 @@ class _SecondaryActionButton extends StatelessWidget {
       scaleEnd: 0.98,
 
       child: Container(
-        height: 46,
+        constraints: const BoxConstraints(minHeight: 48),
 
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.xxs,
+        ),
 
         decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+
           border: Border.all(
             color: AppColors.brandBurgundy.withValues(alpha: 0.45),
 
@@ -342,7 +358,7 @@ class _SecondaryActionButton extends StatelessWidget {
                 textAlign: TextAlign.center,
 
                 style: AppTypography.uiCaption.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
 
                   color: AppColors.brandBurgundy,
 

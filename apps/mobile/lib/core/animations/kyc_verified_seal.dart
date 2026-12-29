@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/motion.dart';
 import '../constants/colors.dart';
+import '../../components/icons/app_icons.dart';
 
 /// Premium KYC verified seal animation: identity card receives gold verified seal.
 /// Seal stamps down with slight bounce, then glows briefly.
@@ -104,7 +105,7 @@ class _KycVerifiedSealState extends State<KycVerifiedSeal>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    Icons.verified,
+                    AppIcons.verified,
                     size: widget.size * 0.4,
                     color: AppColors.gold,
                   ),
@@ -113,7 +114,7 @@ class _KycVerifiedSealState extends State<KycVerifiedSeal>
                     'VERIFIED',
                     style: TextStyle(
                       fontSize: widget.size * 0.12,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: AppColors.gold,
                       letterSpacing: widget.size * 0.02,
                     ),

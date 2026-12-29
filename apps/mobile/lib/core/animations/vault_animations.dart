@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/motion.dart';
 import '../constants/colors.dart';
 import '../utils/indian_format.dart';
+import '../../components/icons/app_icons.dart';
 
 /// Premium vault opening animation: vault opens to reveal accumulated gold.
 /// Used when scheme matures or goal completes.
@@ -119,7 +120,7 @@ class _VaultOpeningAnimationState extends State<VaultOpeningAnimation>
                     ),
                     child: Center(
                       child: Icon(
-                        Icons.lock_outline,
+                        AppIcons.lock,
                         size: widget.size * 0.15,
                         color: AppColors.gold.withValues(alpha: 0.5),
                       ),
@@ -136,7 +137,7 @@ class _VaultOpeningAnimationState extends State<VaultOpeningAnimation>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.diamond_outlined,
+                        AppIcons.gem,
                         size: widget.size * 0.2,
                         color: AppColors.gold,
                       ),

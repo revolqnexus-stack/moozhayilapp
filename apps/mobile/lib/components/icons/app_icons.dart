@@ -60,4 +60,42 @@ abstract final class AppIcons {
   static const terms = LucideIcons.fileText;
   static const logout = LucideIcons.logOut;
   static const alert = LucideIcons.circleAlert;
+
+  // Status & feedback
+  static const alertCircle = LucideIcons.circleAlert;
+  static const errorCircle = LucideIcons.circleX;
+  static const x = LucideIcons.x;
+  static const checkCheck = LucideIcons.checkCheck;
+  static const checkCircle = LucideIcons.circleCheck;
+  static const sparkles = LucideIcons.sparkles;
+  static const verified = LucideIcons.badgeCheck;
+  static const timer = LucideIcons.timer;
+  static const cloudOff = LucideIcons.cloudOff;
+  static const wifiOff = LucideIcons.wifiOff;
+  static const searchX = LucideIcons.searchX;
+
+  // Direction
+  static const chevronLeft = LucideIcons.chevronLeft;
+  static const arrowRight = LucideIcons.arrowRight;
+  static const arrowUp = LucideIcons.arrowUp;
+  static const arrowDown = LucideIcons.arrowDown;
+
+  // Places & alerts
+  static const mapPin = LucideIcons.mapPin;
+  static const bell = LucideIcons.bell;
+
+  // Media & documents
+  static const camera = LucideIcons.camera;
+  static const image = LucideIcons.image;
+  static const fileText = LucideIcons.fileText;
+  static const receipt = LucideIcons.receipt;
+  static const download = LucideIcons.download;
+
+  // Inputs
+  static const eye = LucideIcons.eye;
+  static const eyeOff = LucideIcons.eyeOff;
+
+  // Misc
+  static const settings = LucideIcons.settings;
+  static const shieldPlain = LucideIcons.shield;
 }

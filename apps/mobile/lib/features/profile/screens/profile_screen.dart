@@ -14,6 +14,7 @@ import '../../../core/constants/colors.dart';
 import '../../../core/constants/kyc_thresholds.dart';
 import '../../../core/constants/legal_urls.dart';
 import '../../../core/constants/radii.dart';
+import '../../../core/constants/shadows.dart';
 import '../../../core/constants/showroom_contact.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
@@ -27,6 +28,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../vault/providers/vault_product_ids_display.dart';
 import '../providers/kyc_provider.dart';
 import '../providers/profile_provider.dart';
+import '../widgets/delete_account_sheet.dart';
 
 /// Profile tab.
 ///
@@ -207,6 +209,13 @@ class _ProfileBody extends ConsumerWidget {
                 destructive: true,
                 onTap: () => _confirmLogout(context, ref),
               ),
+              MenuRow(
+                icon: AppIcons.trash,
+                title: 'Delete account',
+                subtitle: 'Close your account permanently',
+                destructive: true,
+                onTap: () => showDeleteAccountSheet(context),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -299,8 +308,17 @@ class _ProfileBody extends ConsumerWidget {
   }
 
   void _showLegal(BuildContext context) {
-    Future<void> open(String url) =>
-        launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+    Future<void> open(BuildContext sheetContext, String url) async {
+      var ok = false;
+      try {
+        ok = await launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+      } catch (_) {
+        ok = false;
+      }
+      if (!ok && sheetContext.mounted) {
+        ContactLauncher.showLaunchError(sheetContext);
+      }
+    }
 
     showModalBottomSheet<void>(
       context: context,
@@ -318,12 +336,12 @@ class _ProfileBody extends ConsumerWidget {
               MenuRow(
                 icon: AppIcons.terms,
                 title: 'Terms of Service',
-                onTap: () => open(LegalUrls.terms),
+                onTap: () => open(sheetContext, LegalUrls.terms),
               ),
               MenuRow(
                 icon: AppIcons.shield,
                 title: 'Privacy Policy',
-                onTap: () => open(LegalUrls.privacy),
+                onTap: () => open(sheetContext, LegalUrls.privacy),
               ),
             ],
           ),
@@ -357,7 +375,8 @@ class _ProfileHeaderCard extends StatelessWidget {
     final verified = isKycVerified(status);
     final chipLabel = switch (status) {
       _ when verified => 'KYC verified',
-      'in_review' || 'in_progress' => 'KYC in review',
+      'in_review' => 'KYC in review',
+      'in_progress' => 'Finish KYC',
       'rejected' => 'KYC needs attention',
       _ => 'Complete KYC',
     };
@@ -368,13 +387,7 @@ class _ProfileHeaderCard extends StatelessWidget {
         color: AppColors.bgWhite,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A1F1A17),
-            blurRadius: 12,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: const [AppShadows.sm],
       ),
       child: Row(
         children: [
@@ -410,39 +423,62 @@ class _ProfileHeaderCard extends StatelessWidget {
                   style: AppTypography.uiBodyMD,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                GestureDetector(
-                  onTap: onKycTap,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: AppSpacing.xxs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: verified
-                          ? AppColors.successSurface
-                          : AppColors.warningSurface,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          verified ? AppIcons.shield : AppIcons.info,
-                          size: 14,
-                          color: verified
-                              ? AppColors.success
-                              : AppColors.warning,
-                        ),
-                        const SizedBox(width: AppSpacing.xxs),
-                        Text(
-                          chipLabel,
-                          style: AppTypography.uiLabel.copyWith(
+                Semantics(
+                  button: true,
+                  label: '$chipLabel. Open verification',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: onKycTap,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: 1,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: AppSpacing.xxs,
+                          ),
+                          decoration: BoxDecoration(
                             color: verified
-                                ? AppColors.success
-                                : AppColors.warning,
+                                ? AppColors.successSurface
+                                : AppColors.warningSurface,
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                verified ? AppIcons.shield : AppIcons.info,
+                                size: 14,
+                                color: verified
+                                    ? AppColors.success
+                                    : AppColors.warning,
+                              ),
+                              const SizedBox(width: AppSpacing.xxs),
+                              Flexible(
+                                child: Text(
+                                  chipLabel,
+                                  style: AppTypography.uiLabel.copyWith(
+                                    color: verified
+                                        ? AppColors.success
+                                        : AppColors.warning,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.xxs),
+                              Icon(
+                                AppIcons.chevronRight,
+                                size: 14,
+                                color: verified
+                                    ? AppColors.success
+                                    : AppColors.warning,
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

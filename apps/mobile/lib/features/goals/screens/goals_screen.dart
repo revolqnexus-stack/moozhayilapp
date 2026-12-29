@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../components/feedback/empty_state.dart';
+import '../../../components/icons/app_icons.dart';
 import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/loading_shimmer.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/customer_copy.dart';
+import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/goal.dart';
@@ -33,7 +35,7 @@ class GoalsScreen extends ConsumerWidget {
         foregroundColor: AppColors.pureWhite,
         onPressed: () =>
             _startCreate(context, ref, auth.value?.user?.kycStatus),
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcons.plus),
         label: const Text('New Plan'),
       ),
       body: goals.when(
@@ -45,7 +47,7 @@ class GoalsScreen extends ConsumerWidget {
                 Text('My Plans', style: AppTypography.headingLG),
                 const SizedBox(height: AppSpacing.lg),
                 EmptyState(
-                  icon: Icons.flag_outlined,
+                  icon: AppIcons.sparkles,
                   headline: 'Start your jewellery savings journey.',
                   body:
                       'Save monthly with Aura Plan or explore our other schemes.',
@@ -141,7 +143,7 @@ class _SummaryBanner extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.champagneVeil,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

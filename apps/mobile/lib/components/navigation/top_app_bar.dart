@@ -92,6 +92,17 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
+  /// Pops when there is a route to return to; otherwise (deep link, or a
+  /// screen opened with `go`) falls back to Home so the button never no-ops.
+  static void _goBack(BuildContext context) {
+    if (context.canPop()) {
+      // maybePop respects PopScope (e.g. checkout while an order is placing).
+      Navigator.of(context).maybePop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+
   Widget _buildMain(BuildContext context) {
     // Equal-width side slots keep the logo optically centred.
     const sideWidth = 96.0;
@@ -112,9 +123,14 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           ),
           Expanded(
             child: Center(
-              child: GestureDetector(
-                onTap: () => context.go(AppRoutes.home),
-                child: const BrandLockup(),
+              child: Semantics(
+                button: true,
+                label: 'Moozhayil, go to Home',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => context.go(AppRoutes.home),
+                  child: const BrandLockup(),
+                ),
               ),
             ),
           ),
@@ -146,9 +162,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           _IconButton(
             icon: AppIcons.back,
-            onPressed: () {
-              if (context.canPop()) context.pop();
-            },
+            onPressed: () => _goBack(context),
             semanticLabel: 'Go back',
           ),
           Expanded(
@@ -177,9 +191,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           _IconButton(
             icon: AppIcons.back,
-            onPressed: () {
-              if (context.canPop()) context.pop();
-            },
+            onPressed: () => _goBack(context),
             semanticLabel: 'Go back',
           ),
           const Spacer(),
@@ -198,7 +210,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 
 enum _AppTopBarVariant { main, detail, minimal }
 
-/// 44×44 tap target icon button (near-black icon on ivory).
+/// 48×48 tap target icon button (near-black icon on ivory).
 class _IconButton extends StatelessWidget {
   const _IconButton({
     required this.icon,
@@ -217,8 +229,8 @@ class _IconButton extends StatelessWidget {
       scaleEnd: 0.92,
       semanticLabel: semanticLabel,
       child: SizedBox(
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         child: Center(
           child: AppIcon(
             icon,
@@ -261,8 +273,8 @@ class _WishlistIconButton extends StatelessWidget {
       child: PremiumPressable(
         onTap: onPressed,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Stack(
             alignment: Alignment.center,
             clipBehavior: Clip.none,
@@ -304,8 +316,8 @@ class _CartIconButton extends StatelessWidget {
         },
         scaleEnd: 0.88,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Stack(
             alignment: Alignment.center,
             clipBehavior: Clip.none,

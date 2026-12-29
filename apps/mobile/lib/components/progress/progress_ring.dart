@@ -97,7 +97,7 @@ class _ProgressRingState extends State<ProgressRing>
                   '${widget.percent.clamp(0, 100)}%',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: AppColors.obsidian,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
           ],

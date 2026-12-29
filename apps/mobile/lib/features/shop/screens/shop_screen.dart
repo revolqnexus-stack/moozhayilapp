@@ -24,11 +24,10 @@ class ShopScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productsAsync = ref.watch(featuredProductsProvider);
-    final products = editorialList(productsAsync, SampleCatalog.products);
-    final productsLoading = editorialIsLoading(productsAsync);
-    final productsError = editorialHasError(productsAsync);
-    // Secondary rails stay hidden while loading or on error.
+    final products = editorialList(
+      ref.watch(featuredProductsProvider),
+      SampleCatalog.products,
+    );
     final collections = editorialList(
       ref.watch(featuredCollectionsProvider),
       SampleCatalog.collections,
@@ -62,72 +61,47 @@ class ShopScreen extends ConsumerWidget {
         // The shell body already ends above the bottom nav.
         MediaQuery.paddingOf(context).bottom + _scrollBottomInset;
 
-    Future<void> refresh() async {
-      ref.invalidate(featuredProductsProvider);
-      ref.invalidate(featuredCollectionsProvider);
-      ref.invalidate(occasionsProvider);
-      ref.invalidate(goldBalanceProvider);
-      try {
-        await ref.read(featuredProductsProvider.future);
-      } catch (_) {
-        // The catalogue section shows its own retry state.
-      }
-    }
-
     return ColoredBox(
       color: AppColors.warmIvory,
-      child: RefreshIndicator(
-        onRefresh: refresh,
-        color: AppColors.brandBurgundy,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SectionReveal(
-                index: 0,
-                child: ShopMasthead(
-                  onSearchTap: () => context.push(AppRoutes.shopSearch),
-                  clock: clock,
-                  ratePaise: ratePaise,
-                  rateDisplay: rateDisplay,
-                  rateUpdatedAtIso: rateUpdatedAt,
-                  serverIsStale: serverIsStale,
-                  isRateLoading: goldRate.isLoading,
-                  isRateRefreshing: goldRate.isLoading && goldRate.hasValue,
-                  isOffline: isOffline,
-                  onRefreshRate: () => ref.invalidate(goldBalanceProvider),
-                  // Unknown until the catalogue has loaded.
-                  pieceCount: productsLoading || productsError
-                      ? null
-                      : products.length,
-                ),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionReveal(
+              index: 0,
+              child: ShopMasthead(
+                onSearchTap: () => context.push(AppRoutes.shopSearch),
+                clock: clock,
+                ratePaise: ratePaise,
+                rateDisplay: rateDisplay,
+                rateUpdatedAtIso: rateUpdatedAt,
+                serverIsStale: serverIsStale,
+                isRateLoading: goldRate.isLoading,
+                isRateRefreshing: goldRate.isLoading && goldRate.hasValue,
+                isOffline: isOffline,
+                onRefreshRate: () => ref.invalidate(goldBalanceProvider),
+                pieceCount: products.length,
               ),
+            ),
 
-              SectionReveal(
-                index: 1,
-                child: ShopCatalogSection(
-                  products: products,
-                  isLoading: productsLoading,
-                  hasError: productsError,
-                  onRetry: () => ref.invalidate(featuredProductsProvider),
-                ),
-              ),
+            SectionReveal(
+              index: 1,
+              child: ShopCatalogSection(products: products),
+            ),
 
-              SectionReveal(
-                index: 2,
-                child: ShopOccasionsGrid(occasions: occasions),
-              ),
+            SectionReveal(
+              index: 2,
+              child: ShopOccasionsGrid(occasions: occasions),
+            ),
 
-              SectionReveal(
-                index: 3,
-                child: ShopCollectionsRail(collections: collections),
-              ),
+            SectionReveal(
+              index: 3,
+              child: ShopCollectionsRail(collections: collections),
+            ),
 
-              const SectionReveal(index: 4, child: ShopUtilityStrip()),
-            ],
-          ),
+            const SectionReveal(index: 4, child: ShopUtilityStrip()),
+          ],
         ),
       ),
     );

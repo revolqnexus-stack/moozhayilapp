@@ -124,7 +124,7 @@ class _ProductVideoCallBottomSheet extends StatelessWidget {
                 product.name,
 
                 style: AppTypography.uiBodyMD.copyWith(
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
 
                   color: AppColors.textPrimary,
                 ),
@@ -293,7 +293,7 @@ class _ConsultationAction extends StatelessWidget {
                     label,
 
                     style: AppTypography.uiBodyMD.copyWith(
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
 
                       color: AppColors.textPrimary,
                     ),

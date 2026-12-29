@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moozhayil/components/icons/app_icons.dart';
 import 'package:moozhayil/core/components/gold_rate_label.dart';
 import 'package:moozhayil/core/constants/customer_copy.dart';
 import 'package:moozhayil/core/time/server_clock.dart';
@@ -56,7 +55,7 @@ void main() {
     );
 
     expect(find.text(CustomerCopy.goldRateSourceStale), findsOneWidget);
-    expect(find.byIcon(AppIcons.clock), findsOneWidget);
+    expect(find.byIcon(Icons.schedule_outlined), findsOneWidget);
   });
 
   testWidgets('shows offline copy when offline cached', (tester) async {

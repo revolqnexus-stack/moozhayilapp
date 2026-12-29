@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/config/dev_preview.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/motion.dart';
 import '../../core/constants/radii.dart';
@@ -8,7 +7,6 @@ import '../../core/constants/spacing.dart';
 import '../../core/models/product.dart';
 import '../../core/utils/catalog_imagery.dart';
 import '../editorial/editorial_image.dart';
-import 'product_hero.dart';
 
 /// Full-bleed product gallery with a row of square thumbnail previews.
 class ProductImageGallery extends StatefulWidget {
@@ -30,7 +28,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     super.dispose();
   }
 
-  List<String?> get _urls {
+  List<String> get _urls {
     final real = widget.product.images
         .map((image) => image.url)
         .where((url) => url.isNotEmpty)
@@ -40,14 +38,10 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     final primary = widget.product.primaryImage;
     if (primary != null && primary.isNotEmpty) return [primary];
 
-    // No photography: a single neutral placeholder in release; sample stock
-    // only in debug preview builds.
     return [
-      CatalogImagery.resolveProduct(null, widget.product.id),
-      if (DevPreview.enabled) ...[
-        CatalogImagery.resolveProduct(null, '${widget.product.id}-2'),
-        CatalogImagery.resolveProduct(null, '${widget.product.id}-3'),
-      ],
+      CatalogImagery.resolveProduct(primary, widget.product.id),
+      CatalogImagery.resolveProduct(null, '${widget.product.id}-2'),
+      CatalogImagery.resolveProduct(null, '${widget.product.id}-3'),
     ];
   }
 
@@ -67,14 +61,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
               controller: _controller,
               itemCount: urls.length,
               onPageChanged: (value) => setState(() => _index = value),
-              itemBuilder: (context, index) {
-                final image = EditorialImage(url: urls[index]);
-                if (index != 0) return image;
-                return Hero(
-                  tag: productHeroTag(widget.product.id),
-                  child: image,
-                );
-              },
+              itemBuilder: (context, index) => EditorialImage(url: urls[index]),
             ),
           ),
         ),
@@ -98,9 +85,6 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(
-                          AppRadius.thumbnail,
-                        ),
                         border: Border.all(
                           color: i == _index
                               ? AppColors.textPrimary

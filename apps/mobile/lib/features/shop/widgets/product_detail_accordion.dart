@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../components/icons/app_icons.dart';
 import '../../../core/constants/colors.dart';
 
 import '../../../core/constants/motion.dart';
@@ -129,7 +128,7 @@ class _ProductDetailAccordionState extends State<ProductDetailAccordion>
                     curve: AppMotion.standard,
 
                     child: const Icon(
-                      AppIcons.chevronDown,
+                      Icons.expand_more,
 
                       size: 18,
 
@@ -187,7 +186,7 @@ class _ProductDetailAccordionState extends State<ProductDetailAccordion>
                                   style: AppTypography.uiCaption.copyWith(
                                     color: AppColors.brandBurgundy,
 
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),

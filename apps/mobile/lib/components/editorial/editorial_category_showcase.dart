@@ -4,7 +4,7 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/radii.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
-import '../../core/utils/catalog_imagery.dart';
+import '../../core/utils/sample_imagery.dart';
 import 'editorial_image.dart';
 
 /// Nymira §5.2 — category rows with thumbnail + short description.
@@ -41,11 +41,7 @@ class EditorialCategoryShowcase extends StatelessWidget {
           _CategoryRow(
             title: _items[i].title,
             body: _items[i].body,
-            imageUrl: CatalogImagery.resolveEditorialProduct(
-              null,
-              _items[i].key,
-              width: 400,
-            ),
+            imageUrl: SampleImagery.product(_items[i].key, width: 400),
             onTap: () => onCategoryTap(_items[i].title),
           ),
         ],
@@ -87,7 +83,7 @@ class _CategoryRow extends StatelessWidget {
 
   final String title;
   final String body;
-  final String? imageUrl;
+  final String imageUrl;
   final VoidCallback onTap;
 
   @override

@@ -115,12 +115,12 @@ class GoalStartBottomSheet extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           PrimaryButton(
-            label: 'Start an Aura Plan',
+            label: 'Start Aura Plan',
             isFullWidth: true,
             onTap: onStartGoal,
           ),
           const SizedBox(height: AppSpacing.sm),
-          GhostButton(label: 'Customise amount', onTap: onDismiss),
+          GhostButton(label: 'Customise amount →', onTap: onDismiss),
         ],
       ),
     );

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../components/editorial/section_header.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
@@ -68,8 +67,8 @@ class HomeSectionHeader extends StatelessWidget {
                     Text(
                       eyebrow!.toUpperCase(),
                       style: AppTypography.uiMicro.copyWith(
-                        color: AppColors.goldText,
-                        fontSize: 11,
+                        color: AppColors.gold,
+                        fontSize: 10,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 2.0,
                       ),
@@ -89,7 +88,22 @@ class HomeSectionHeader extends StatelessWidget {
           ),
         ),
         if (actionLabel != null && onAction != null)
-          SectionActionLink(label: actionLabel!, onTap: onAction!),
+          GestureDetector(
+            onTap: onAction,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              child: Text(
+                actionLabel!,
+                style: AppTypography.uiMicro.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                  letterSpacing: 1.8,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
-import '../../../components/icons/app_icons.dart';
+import '../../../components/feedback/loading_shimmer.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/routing/app_routes.dart';
@@ -78,114 +78,77 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
         ? catalogBrowseEyebrow(browseKind)
         : 'Shop';
 
-    final provider = filteredProductsProvider(
-      categoryId: widget.categoryId,
-      collectionId: widget.collectionId,
-      occasionId: widget.occasionId,
-    );
-
-    final header = SliverToBoxAdapter(
-      child: ShopSectionInset(
-        top: 12,
-        bottom: 8,
-        child: ShopSectionHeader(title: title, subtitle: eyebrow),
-      ),
-    );
-
-    final List<Widget> body;
-    if (products.hasValue) {
-      final filtered = applyShopBrowseFilters(
-        products.requireValue,
-        sort: _sort,
-        purity: _purity,
-        stock: _stock,
-      );
-      body = [
-        SliverToBoxAdapter(
-          child: ShopSectionInset(
-            top: 0,
-            bottom: 12,
-            child: ShopBrowseControls(
-              sort: _sort,
-              purity: _purity,
-              stock: _stock,
-              resultCount: filtered.length,
-              onSortChanged: (value) => setState(() => _sort = value),
-              onPurityChanged: (value) => setState(() => _purity = value),
-              onStockChanged: (value) => setState(() => _stock = value),
-              onClearFilters: _clearFilters,
-            ),
-          ),
-        ),
-        if (filtered.isEmpty)
-          SliverToBoxAdapter(
-            child: ShopSectionInset(
-              top: 0,
-              bottom: 24,
-              child: products.requireValue.isEmpty
-                  ? EmptyState(
-                      icon: AppIcons.gem,
-                      headline: 'No pieces here yet',
-                      body:
-                          'New pieces arrive often. Browse the full catalogue meanwhile.',
-                      ctaLabel: 'Browse Shop',
-                      onCtaTap: () => context.go(AppRoutes.shop),
-                    )
-                  : EmptyState(
-                      icon: AppIcons.searchX,
-                      headline: 'No pieces match',
-                      body: 'Try a different filter.',
-                      ctaLabel: 'Clear filters',
-                      onCtaTap: _clearFilters,
-                    ),
-            ),
-          )
-        else
-          ShopProductSliverGrid(products: filtered),
-      ];
-    } else if (products.hasError) {
-      body = [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: ErrorState(
-            body: CustomerErrorCopy.message(products.error!),
-            onRetry: () => ref.invalidate(provider),
-          ),
-        ),
-      ];
-    } else {
-      body = const [ShopProductSliverGridSkeleton()];
-    }
-
     return ColoredBox(
       color: AppColors.paper,
-      child: RefreshIndicator(
-        color: AppColors.brandBurgundy,
-        onRefresh: () async {
-          ref.invalidate(provider);
-          try {
-            await ref.read(provider.future);
-          } catch (_) {
-            // Error state renders below.
-          }
+      child: products.when(
+        data: (items) {
+          final filtered = applyShopBrowseFilters(
+            items,
+            sort: _sort,
+            purity: _purity,
+            stock: _stock,
+          );
+
+          return ListView(
+            padding: const EdgeInsets.only(bottom: AppSpacing.x3l),
+            children: [
+              ShopSectionInset(
+                top: 12,
+                bottom: 8,
+                child: ShopSectionHeader(title: title, subtitle: eyebrow),
+              ),
+              ShopSectionInset(
+                top: 0,
+                bottom: 12,
+                child: ShopBrowseControls(
+                  sort: _sort,
+                  purity: _purity,
+                  stock: _stock,
+                  resultCount: filtered.length,
+                  onSortChanged: (value) => setState(() => _sort = value),
+                  onPurityChanged: (value) => setState(() => _purity = value),
+                  onStockChanged: (value) => setState(() => _stock = value),
+                ),
+              ),
+              ShopSectionInset(
+                top: 0,
+                bottom: 24,
+                child: filtered.isEmpty
+                    ? EmptyState(
+                        icon: Icons.diamond_outlined,
+                        headline: 'No pieces match',
+                        body:
+                            'Try a different filter or browse the full catalogue.',
+                        ctaLabel: 'Browse Shop',
+                        onCtaTap: () => context.go(AppRoutes.shop),
+                      )
+                    : ShopProductGrid(
+                        products: filtered,
+                        pieceLabel: '${filtered.length} pieces',
+                      ),
+              ),
+            ],
+          );
         },
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            header,
-            ...body,
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.x3l)),
+        loading: () => ListView(
+          padding: const EdgeInsets.all(AppSpacing.homeScreenPadding),
+          children: const [
+            LoadingShimmer(width: double.infinity, height: 48),
+            SizedBox(height: AppSpacing.lg),
+            LoadingShimmer(width: double.infinity, height: AppSpacing.x3l * 3),
           ],
+        ),
+        error: (error, _) => ErrorState(
+          body: CustomerErrorCopy.message(error),
+          onRetry: () => ref.invalidate(
+            filteredProductsProvider(
+              categoryId: widget.categoryId,
+              collectionId: widget.collectionId,
+              occasionId: widget.occasionId,
+            ),
+          ),
         ),
       ),
     );
-  }
-
-  void _clearFilters() {
-    setState(() {
-      _sort = ShopSortOption.featured;
-      _purity = ShopPurityFilter.all;
-      _stock = ShopStockFilter.all;
-    });
   }
 }

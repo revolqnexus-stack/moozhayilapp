@@ -6,9 +6,8 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 import '../../core/utils/cms_navigation.dart';
-import '../../core/utils/catalog_imagery.dart';
+import '../../core/utils/sample_imagery.dart';
 import '../cards/product_card.dart';
-import 'editorial_brand_surface.dart';
 import 'editorial_image.dart';
 import 'editorial_inset.dart';
 import 'section_header.dart';
@@ -62,7 +61,7 @@ class EditorialBannerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = CatalogImagery.resolveEditorial(
+    final imageUrl = SampleImagery.editorialOr(
       banner.imageUrl,
       banner.id,
       width: 800,
@@ -81,11 +80,8 @@ class EditorialBannerTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  EditorialImage(
-                    placeholder: const EditorialBrandSurface(),
-                    url: imageUrl,
-                  ),
-                  ColoredBox(color: AppColors.ink.withValues(alpha: 0.1)),
+                  EditorialImage(url: imageUrl),
+                  const ColoredBox(color: Color(0x1A1C1612)),
                 ],
               ),
             ),
@@ -105,9 +101,9 @@ class EditorialBannerTile extends StatelessWidget {
               Text(
                 banner.ctaLabel!.toUpperCase(),
                 style: AppTypography.uiMicro.copyWith(
-                  fontSize: 11,
+                  fontSize: 8,
                   fontWeight: FontWeight.w300,
-                  letterSpacing: 11 * 0.18,
+                  letterSpacing: 8 * 0.18,
                   color: AppColors.gold,
                 ),
                 maxLines: 1,
@@ -137,7 +133,7 @@ class EditorialCmsFeatureBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bandHeight = height ?? MediaQuery.sizeOf(context).height * 0.52;
-    final imageUrl = CatalogImagery.resolveEditorial(
+    final imageUrl = SampleImagery.editorialOr(
       banner.imageUrl,
       banner.id,
       width: 1400,
@@ -156,12 +152,8 @@ class EditorialCmsFeatureBand extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            EditorialImage(
-              placeholder: const EditorialBrandSurface(),
-              url: imageUrl,
-              alignment: const Alignment(0, -0.3),
-            ),
-            ColoredBox(color: AppColors.ink.withValues(alpha: 0.45)),
+            EditorialImage(url: imageUrl, alignment: const Alignment(0, -0.3)),
+            const ColoredBox(color: Color(0x731C1612)),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -219,7 +211,7 @@ class EditorialSplitBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = CatalogImagery.resolveEditorial(
+    final imageUrl = SampleImagery.editorialOr(
       banner.imageUrl,
       banner.id,
       width: 900,
@@ -236,10 +228,7 @@ class EditorialSplitBanner extends StatelessWidget {
               flex: 11,
               child: AspectRatio(
                 aspectRatio: 4 / 5,
-                child: EditorialImage(
-                  placeholder: const EditorialBrandSurface(),
-                  url: imageUrl,
-                ),
+                child: EditorialImage(url: imageUrl),
               ),
             ),
             Expanded(
@@ -253,8 +242,8 @@ class EditorialSplitBanner extends StatelessWidget {
                     Text(
                       banner.title.toUpperCase(),
                       style: AppTypography.uiMicro.copyWith(
-                        color: AppColors.goldLight,
-                        letterSpacing: 11 * 0.28,
+                        color: AppColors.gold,
+                        letterSpacing: 9 * 0.28,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -270,10 +259,10 @@ class EditorialSplitBanner extends StatelessWidget {
                       Text(
                         '${banner.ctaLabel} →',
                         style: AppTypography.uiMicro.copyWith(
-                          fontSize: 11,
+                          fontSize: 9,
                           fontWeight: FontWeight.w300,
                           color: AppColors.goldLight,
-                          letterSpacing: 11 * 0.22,
+                          letterSpacing: 9 * 0.22,
                         ),
                       ),
                     ],
@@ -370,9 +359,9 @@ class _GhostCta extends StatelessWidget {
         child: Text(
           label.toUpperCase(),
           style: GoogleFonts.inter(
-            fontSize: 11,
+            fontSize: 9,
             fontWeight: FontWeight.w300,
-            letterSpacing: 11 * 0.22,
+            letterSpacing: 9 * 0.22,
             color: AppColors.goldLight,
           ),
         ),

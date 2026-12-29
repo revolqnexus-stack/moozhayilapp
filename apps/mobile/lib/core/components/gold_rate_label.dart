@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../components/feedback/loading_shimmer.dart';
 import '../../components/icons/app_icon.dart';
-import '../../components/icons/app_icons.dart';
 import '../constants/colors.dart';
 import '../constants/customer_copy.dart';
 import '../constants/spacing.dart';
@@ -56,11 +55,9 @@ class GoldRateLabel extends StatelessWidget {
       (_freshness == GoldRateFreshness.clientCacheStale ||
           _freshness == GoldRateFreshness.missingTimestamp);
 
-  /// A rate of zero or below is never shown (it would read "₹0/g");
-  /// it renders the "rate unavailable" state instead.
   String? get _rateLine {
-    if (ratePaise != null) {
-      if (ratePaise! <= 0) return null;
+    // A zero rate means "not loaded" (e.g. signed out); never show ₹0/g.
+    if (ratePaise != null && ratePaise! > 0) {
       return '${IndianFormat.formatInrPaise(ratePaise!)}/g';
     }
     final fallback = rateDisplayFallback?.trim();
@@ -88,14 +85,6 @@ class GoldRateLabel extends StatelessWidget {
       return CustomerCopy.goldRateTimeUnavailable;
     }
     return IstFormat.formatRateAsOf(parsed);
-  }
-
-  /// Short "Updated 10:30 AM IST" line for compact mode.
-  String? get _updatedLine {
-    if (_freshness == GoldRateFreshness.missingTimestamp) return null;
-    final parsed = DateTime.tryParse(rateUpdatedAtIso ?? '')?.toUtc();
-    if (parsed == null) return null;
-    return 'Updated ${IstFormat.formatTimeIst(parsed)}';
   }
 
   String? get _statusLine {
@@ -158,7 +147,7 @@ class GoldRateLabel extends StatelessWidget {
           CustomerCopy.goldRateUnavailable(purityLabel),
           style: AppTypography.uiBodySM.copyWith(
             color: primaryColor,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
             fontSize: 13,
             letterSpacing: 0.2,
             height: 1.2,
@@ -188,7 +177,7 @@ class GoldRateLabel extends StatelessWidget {
             text: TextSpan(
               style: AppTypography.uiBodySM.copyWith(
                 color: primaryColor,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 fontSize: 13,
                 letterSpacing: 0.2,
                 height: 1.25,
@@ -199,7 +188,7 @@ class GoldRateLabel extends StatelessWidget {
                   text: rate,
                   style: AppTypography.priceTabular.copyWith(
                     fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: primaryColor,
                   ),
                 ),
@@ -208,30 +197,12 @@ class GoldRateLabel extends StatelessWidget {
               ],
             ),
           ),
-          if (compact && !showBanner && _updatedLine != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              _updatedLine!,
-              style: AppTypography.uiCaption.copyWith(
-                color: variant == GoldRateLabelVariant.dark
-                    ? AppColors.paper.withValues(alpha: 0.7)
-                    : AppColors.textSecondary,
-                height: 1.2,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
           if (showBanner) ...[
             const SizedBox(height: AppSpacing.xxs),
             _RateStatusRow(
               message: status!,
               isRefreshing: isRefreshing,
               isOffline: _freshness == GoldRateFreshness.offlineCached,
-              isStale:
-                  _freshness == GoldRateFreshness.sourceStale ||
-                  _freshness == GoldRateFreshness.sourceUnchanged ||
-                  _freshness == GoldRateFreshness.clientCacheStale,
               isActionable: _canRefreshStale,
               variant: variant,
               onTap: _canRefreshStale ? onStaleRefresh : null,
@@ -248,7 +219,6 @@ class _RateStatusRow extends StatelessWidget {
     required this.message,
     required this.isRefreshing,
     required this.isOffline,
-    required this.isStale,
     required this.isActionable,
     required this.variant,
     this.onTap,
@@ -257,29 +227,28 @@ class _RateStatusRow extends StatelessWidget {
   final String message;
   final bool isRefreshing;
   final bool isOffline;
-  final bool isStale;
   final bool isActionable;
   final GoldRateLabelVariant variant;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = isOffline || isActionable || isStale
+    final color = isOffline || isActionable
         ? (variant == GoldRateLabelVariant.dark
               ? AppColors.goldLight
               : AppColors.warningFill)
         : (variant == GoldRateLabelVariant.dark
-              ? AppColors.paper.withValues(alpha: 0.7)
+              ? AppColors.paper.withValues(alpha: 0.55)
               : AppColors.textMuted);
 
     final row = Row(
       children: [
         AppIcon(
           isRefreshing
-              ? AppIcons.refresh
+              ? Icons.autorenew
               : isOffline
-              ? AppIcons.cloudOff
-              : AppIcons.clock,
+              ? Icons.cloud_off_outlined
+              : Icons.schedule_outlined,
           size: 14,
           color: color,
         ),
@@ -297,19 +266,18 @@ class _RateStatusRow extends StatelessWidget {
       ],
     );
 
-    // Only reserve a 48dp tap target when the row is actually tappable.
-    if (onTap == null) return row;
-
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
-      child: Semantics(
-        button: true,
-        label: '$message. Tap to refresh rate.',
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(onTap: onTap, child: row),
-        ),
-      ),
+      child: onTap == null
+          ? row
+          : Semantics(
+              button: true,
+              label: '$message. Tap to refresh rate.',
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(onTap: onTap, child: row),
+              ),
+            ),
     );
   }
 }

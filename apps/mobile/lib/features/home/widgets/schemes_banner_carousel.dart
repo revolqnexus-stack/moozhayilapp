@@ -80,10 +80,7 @@ class _SchemesBannerCarouselState extends State<SchemesBannerCarousel> {
             // Grows with the system text size so card copy is never clipped.
             height:
                 (AppSpacing.x3l * 3.4) *
-                // Upper bound comes from the app-wide text-scale clamp.
-                MediaQuery.textScalerOf(
-                  context,
-                ).scale(1).clamp(1.0, double.infinity),
+                MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4),
 
             child: PageView.builder(
               controller: _controller,
@@ -318,7 +315,7 @@ class _SchemeBannerCardState extends State<_SchemeBannerCard>
                                 style: AppTypography.uiMicro.copyWith(
                                   color: accentColor,
 
-                                  fontSize: 11,
+                                  fontSize: 10,
 
                                   fontWeight: FontWeight.w500,
 
@@ -349,7 +346,7 @@ class _SchemeBannerCardState extends State<_SchemeBannerCard>
                               style: AppTypography.uiMicro.copyWith(
                                 color: accentColor,
 
-                                fontSize: 11,
+                                fontSize: 10,
 
                                 fontWeight: FontWeight.w500,
 
@@ -460,7 +457,7 @@ class _SchemeBannerCardState extends State<_SchemeBannerCard>
                           style: AppTypography.buttonLabelSM.copyWith(
                             color: accentColor,
 
-                            fontSize: 11,
+                            fontSize: 10,
 
                             fontWeight: FontWeight.w500,
 
@@ -479,7 +476,7 @@ class _SchemeBannerCardState extends State<_SchemeBannerCard>
                         style: AppTypography.buttonLabelSM.copyWith(
                           color: accentColor,
 
-                          fontSize: 11,
+                          fontSize: 10,
 
                           fontWeight: FontWeight.w500,
 

@@ -37,15 +37,6 @@ class ShopMasthead extends StatelessWidget {
   final VoidCallback? onRefreshRate;
   final int? pieceCount;
 
-  String get _subtitle {
-    final count = pieceCount;
-    if (count == null || count == 0) {
-      return 'Hallmarked jewellery · priced from the daily gold rate';
-    }
-    final noun = count == 1 ? 'piece' : 'pieces';
-    return '$count hallmarked $noun · priced from the daily gold rate';
-  }
-
   @override
   Widget build(BuildContext context) {
     return ShopSectionInset(
@@ -54,37 +45,54 @@ class ShopMasthead extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Shop',
-            style: AppTypography.headingLG.copyWith(
-              fontSize: 32,
-              fontWeight: FontWeight.w300,
-              height: 1.2,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _subtitle,
-            style: AppTypography.uiBodySM.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          GoldRateLabel(
-            ratePaise: ratePaise,
-            rateDisplayFallback: rateDisplay,
-            rateUpdatedAtIso: rateUpdatedAtIso,
-            serverIsStale: serverIsStale,
-            purityLabel: '22KT',
-            clock: clock,
-            isLoading: isRateLoading,
-            isRefreshing: isRateRefreshing,
-            isOffline: isOffline,
-            showingCachedRate: isOffline,
-            compact: true,
-            onStaleRefresh: onRefreshRate,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Shop',
+                      style: AppTypography.headingLG.copyWith(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w300,
+                        height: 1.2,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      pieceCount != null
+                          ? '$pieceCount hallmarked pieces · priced from the daily gold rate'
+                          : 'Hallmarked jewellery · priced from the daily gold rate',
+                      style: AppTypography.uiBodySM.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              SizedBox(
+                width: 140,
+                child: GoldRateLabel(
+                  ratePaise: ratePaise,
+                  rateDisplayFallback: rateDisplay,
+                  rateUpdatedAtIso: rateUpdatedAtIso,
+                  serverIsStale: serverIsStale,
+                  purityLabel: '22KT',
+                  clock: clock,
+                  isLoading: isRateLoading,
+                  isRefreshing: isRateRefreshing,
+                  isOffline: isOffline,
+                  showingCachedRate: isOffline,
+                  compact: true,
+                  onStaleRefresh: onRefreshRate,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.lg),
           ShopSearchEntry(onTap: onSearchTap),

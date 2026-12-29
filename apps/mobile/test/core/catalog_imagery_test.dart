@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moozhayil/core/config/dev_preview.dart';
 import 'package:moozhayil/core/utils/catalog_imagery.dart';
 
 void main() {
@@ -9,14 +8,14 @@ void main() {
       expect(CatalogImagery.resolveProduct(url, 'luna'), url);
     });
 
-    test('uses sample imagery only in dev preview, never in release', () {
+    test('falls back to sample or asset imagery when no network URL', () {
       final resolved = CatalogImagery.resolveProduct(null, 'luna');
-      if (DevPreview.enabled) {
-        expect(resolved, isNotNull);
-        expect(resolved!.startsWith('https://'), isTrue);
-      } else {
-        expect(resolved, isNull);
-      }
+      expect(resolved, isNotEmpty);
+      expect(
+        resolved.startsWith('https://') ||
+            resolved.startsWith('assets/images/'),
+        isTrue,
+      );
     });
 
     test('detects asset paths', () {

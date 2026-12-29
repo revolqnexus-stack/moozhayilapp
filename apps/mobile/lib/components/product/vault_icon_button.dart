@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
-import '../navigation/heart_icon.dart';
 import '../../core/constants/motion.dart';
 import '../../core/utils/app_haptics.dart';
 
@@ -17,15 +16,11 @@ class VaultIconButton extends StatefulWidget {
     required this.isInVault,
     required this.onTap,
     this.size = 22,
-    this.backdrop = false,
   });
 
   final bool isInVault;
   final VoidCallback? onTap;
   final double size;
-
-  /// Draws a 32dp ivory circle behind the heart (for use over photos).
-  final bool backdrop;
 
   @override
   State<VaultIconButton> createState() => _VaultIconButtonState();
@@ -114,8 +109,8 @@ class _VaultIconButtonState extends State<VaultIconButton>
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 48,
-          height: 48,
+          width: 40,
+          height: 40,
           child: Center(
             child: AnimatedBuilder(
               animation: _ctrl,
@@ -124,22 +119,6 @@ class _VaultIconButtonState extends State<VaultIconButton>
                 return Stack(
                   alignment: Alignment.center,
                   children: [
-                    if (widget.backdrop)
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.ivory.withValues(alpha: 0.94),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.ink.withValues(alpha: 0.08),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                      ),
                     if (_ctrl.isAnimating && widget.isInVault)
                       Opacity(
                         opacity: _sparkle.value,
@@ -177,17 +156,16 @@ class _VaultIconButtonState extends State<VaultIconButton>
                             child: child,
                           ),
                         ),
-                        child: widget.isInVault
-                            ? _FilledHeart(
-                                key: const ValueKey(true),
-                                color: AppColors.brandBurgundy,
-                                size: widget.size,
-                              )
-                            : HeartIcon(
-                                key: const ValueKey(false),
-                                color: AppColors.textPrimary,
-                                size: widget.size,
-                              ),
+                        child: Icon(
+                          widget.isInVault
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          key: ValueKey(widget.isInVault),
+                          color: widget.isInVault
+                              ? AppColors.brandBurgundy
+                              : AppColors.slateMist,
+                          size: widget.size,
+                        ),
                       ),
                     ),
                   ],
@@ -199,56 +177,4 @@ class _VaultIconButtonState extends State<VaultIconButton>
       ),
     );
   }
-}
-
-/// Filled counterpart of [HeartIcon] (same outline path) for the saved state.
-class _FilledHeart extends StatelessWidget {
-  const _FilledHeart({super.key, required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(painter: _FilledHeartPainter(color)),
-    );
-  }
-}
-
-class _FilledHeartPainter extends CustomPainter {
-  const _FilledHeartPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24.0);
-    final path = Path()
-      ..moveTo(12, 21)
-      ..cubicTo(12, 21, 3, 14.5, 3, 8.5)
-      ..cubicTo(3, 5.42, 5.42, 3, 8.5, 3)
-      ..cubicTo(10.24, 3, 11.91, 3.81, 13, 5.08)
-      ..cubicTo(14.09, 3.81, 15.76, 3, 17.5, 3)
-      ..cubicTo(20.58, 3, 23, 5.42, 23, 8.5)
-      ..cubicTo(23, 14.5, 14, 21, 12, 21)
-      ..close();
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(path, paint);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_FilledHeartPainter old) => old.color != color;
 }

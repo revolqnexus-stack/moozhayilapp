@@ -7,13 +7,11 @@ import 'package:go_router/go_router.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/skeletons.dart';
-import '../../../components/icons/app_icons.dart';
 import '../../../components/feedback/loading_shimmer.dart';
 import '../../../components/navigation/top_app_bar.dart';
 import '../../../components/overlays/confirmation_bottom_sheet.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/customer_copy.dart';
-import '../../../core/constants/radii.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
 import '../../../core/models/vault_item.dart';
@@ -40,7 +38,7 @@ class DreamVaultScreen extends ConsumerWidget {
         data: (state) {
           if (state.step != AuthFlowStep.signedIn) {
             return EmptyState(
-              icon: AppIcons.sparkles,
+              icon: Icons.auto_awesome_outlined,
               headline: CustomerCopy.dreamVaultSignedOutHeadline,
               body: 'Sign in to save pieces and track your progress.',
               ctaLabel: 'Sign in',
@@ -57,7 +55,7 @@ class DreamVaultScreen extends ConsumerWidget {
             data: (response) {
               if (response.items.isEmpty) {
                 return EmptyState(
-                  icon: AppIcons.sparkles,
+                  icon: Icons.auto_awesome_outlined,
                   headline: CustomerCopy.dreamVaultEmptyHeadline,
                   body: CustomerCopy.dreamVaultEmptyBody,
                   ctaLabel: CustomerCopy.dreamVaultEmptyCta,
@@ -65,45 +63,27 @@ class DreamVaultScreen extends ConsumerWidget {
                 );
               }
 
-              return RefreshIndicator(
-                color: AppColors.brandBurgundy,
-                onRefresh: () async {
-                  ref.invalidate(vaultItemsProvider);
-                  try {
-                    await ref.read(vaultItemsProvider.future);
-                  } catch (_) {
-                    // Error state renders on rebuild.
+              return ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                itemCount: response.items.length + 1,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return const _DreamVaultIntro();
                   }
-                },
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                  itemCount: response.items.length + 1,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return const _DreamVaultIntro();
-                    }
-                    final item = response.items[index - 1];
-                    return DreamVaultCard(
+                  final item = response.items[index - 1];
+                  return DreamVaultCard(
+                    item: item,
+                    onStartGoalTap: () => showGoalStartBottomSheet(
+                      context: context,
+                      ref: ref,
                       item: item,
-                      onStartGoalTap: () => showGoalStartBottomSheet(
-                        context: context,
-                        ref: ref,
-                        item: item,
-                      ),
-                      onRemoveTap: () => _confirmRemove(context, ref, item),
-                      onBuyTap: () => context.push(
-                        AppRoutes.shopProduct.replaceFirst(
-                          ':productId',
-                          item.product.id,
-                        ),
-                      ),
-                      onViewGoalTap: () => context.push(AppRoutes.myPlans),
-                    );
-                  },
-                ),
+                    ),
+                    onRemoveTap: () => _confirmRemove(context, ref, item),
+                    onViewGoalTap: () => context.push(AppRoutes.myPlans),
+                  );
+                },
               );
             },
             loading: () => ListView.separated(
@@ -167,11 +147,7 @@ class _DreamVaultIntro extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.burgundyDeep,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: AppColors.goldLight.withValues(alpha: 0.35),
-          width: 0.5,
-        ),
+        border: Border(left: BorderSide(color: AppColors.gold, width: 3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +166,7 @@ class _DreamVaultIntro extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Every saved piece can become a savings plan or a purchase when your gold is ready.',
+            'Every saved piece can become a Schemes plan or a purchase when your gold is ready.',
             style: AppTypography.uiBodySM.copyWith(
               color: AppColors.cream.withValues(alpha: 0.72),
               height: 1.6,

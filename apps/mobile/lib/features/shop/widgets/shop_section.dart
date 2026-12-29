@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../components/editorial/section_header.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/constants/typography.dart';
@@ -77,10 +76,17 @@ class ShopSectionHeader extends StatelessWidget {
           ),
         ),
         if (actionLabel != null && onAction != null)
-          SectionActionLink(
-            label: actionLabel!,
-            onTap: onAction!,
-            color: AppColors.brandBurgundy,
+          GestureDetector(
+            onTap: onAction,
+            behavior: HitTestBehavior.opaque,
+            child: Text(
+              actionLabel!,
+              style: AppTypography.uiMicro.copyWith(
+                color: AppColors.brandBurgundy,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.2,
+              ),
+            ),
           ),
       ],
     );

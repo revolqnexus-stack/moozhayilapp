@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../components/feedback/empty_state.dart';
 import '../../../components/feedback/error_state.dart';
 import '../../../components/feedback/skeletons.dart';
-import '../../../components/icons/app_icons.dart';
-import '../../../components/inputs/select_pill_row.dart';
 import '../../../core/animations/section_reveal.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/spacing.dart';
@@ -67,14 +65,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
   }
 
-  void _clearFilters() {
-    setState(() {
-      _sort = ShopSortOption.featured;
-      _purity = ShopPurityFilter.all;
-      _stock = ShopStockFilter.all;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(searchQueryProvider);
@@ -114,69 +104,56 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ? _DiscoveryPanel(recent: recent, onQuerySelected: _applyQuery)
                 : results.when(
                     data: (result) {
-                      if (result.products.isEmpty) {
-                        return ListView(
-                          padding: const EdgeInsets.all(
-                            AppSpacing.homeScreenPadding,
-                          ),
-                          children: const [
-                            EmptyState(
-                              icon: AppIcons.searchX,
-                              headline: 'No pieces matched',
-                              body: 'Try a shorter or different search phrase.',
-                            ),
-                          ],
-                        );
-                      }
-
                       final filtered = applyShopBrowseFilters(
                         result.products,
                         sort: _sort,
                         purity: _purity,
                         stock: _stock,
                       );
-                      final count = filtered.length;
 
-                      return CustomScrollView(
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: ShopSectionInset(
-                              top: 0,
-                              bottom: 12,
-                              child: ShopBrowseControls(
-                                sort: _sort,
-                                purity: _purity,
-                                stock: _stock,
-                                resultLabel:
-                                    '$count ${count == 1 ? 'result' : 'results'} for \u201c${query.trim()}\u201d',
-                                onSortChanged: (value) =>
-                                    setState(() => _sort = value),
-                                onPurityChanged: (value) =>
-                                    setState(() => _purity = value),
-                                onStockChanged: (value) =>
-                                    setState(() => _stock = value),
-                                onClearFilters: _clearFilters,
-                              ),
+                      if (filtered.isEmpty) {
+                        return ListView(
+                          padding: const EdgeInsets.all(
+                            AppSpacing.homeScreenPadding,
+                          ),
+                          children: const [
+                            EmptyState(
+                              icon: Icons.search_off_outlined,
+                              headline: 'No pieces matched',
+                              body:
+                                  'Try a different filter or a shorter search phrase.',
+                            ),
+                          ],
+                        );
+                      }
+
+                      return ListView(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.x3l),
+                        children: [
+                          ShopSectionInset(
+                            top: 0,
+                            bottom: 12,
+                            child: ShopBrowseControls(
+                              sort: _sort,
+                              purity: _purity,
+                              stock: _stock,
+                              resultCount: filtered.length,
+                              onSortChanged: (value) =>
+                                  setState(() => _sort = value),
+                              onPurityChanged: (value) =>
+                                  setState(() => _purity = value),
+                              onStockChanged: (value) =>
+                                  setState(() => _stock = value),
                             ),
                           ),
-                          if (filtered.isEmpty)
-                            SliverToBoxAdapter(
-                              child: ShopSectionInset(
-                                top: 0,
-                                child: EmptyState(
-                                  icon: AppIcons.searchX,
-                                  headline: 'No pieces match these filters',
-                                  body:
-                                      '${result.products.length} pieces matched your search before filtering.',
-                                  ctaLabel: 'Clear filters',
-                                  onCtaTap: _clearFilters,
-                                ),
-                              ),
-                            )
-                          else
-                            ShopProductSliverGrid(products: filtered),
-                          const SliverToBoxAdapter(
-                            child: SizedBox(height: AppSpacing.x3l),
+                          ShopSectionInset(
+                            top: 0,
+                            bottom: 24,
+                            child: ShopProductGrid(
+                              products: filtered,
+                              pieceLabel:
+                                  '${filtered.length} results for “${query.trim()}”',
+                            ),
                           ),
                         ],
                       );
@@ -217,11 +194,12 @@ class _DiscoveryPanel extends ConsumerWidget {
                 Text(
                   'Suggested',
                   style: AppTypography.uiMicro.copyWith(
-                    color: AppColors.textSecondary,
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w500,
                     letterSpacing: 1.8,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xxs),
+                const SizedBox(height: AppSpacing.sm),
                 _FilterPills(
                   labels: _suggestedQueries,
                   onSelected: (index) =>
@@ -236,7 +214,7 @@ class _DiscoveryPanel extends ConsumerWidget {
             if (items.isEmpty) {
               return const ShopSectionInset(
                 child: EmptyState(
-                  icon: AppIcons.search,
+                  icon: Icons.search,
                   headline: 'Search our catalogue',
                   body:
                       'Find necklaces, bangles, bridal sets, and everyday gold — priced from today\u2019s rate.',
@@ -255,11 +233,12 @@ class _DiscoveryPanel extends ConsumerWidget {
                     Text(
                       'Recent',
                       style: AppTypography.uiMicro.copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w500,
                         letterSpacing: 1.8,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
+                    const SizedBox(height: AppSpacing.sm),
                     _FilterPills(
                       labels: items,
                       onSelected: (index) => onQuerySelected(items[index]),
@@ -288,16 +267,39 @@ class _FilterPills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 6,
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          SelectPill(
-            label: labels[i],
-            uppercase: false,
-            onTap: () => onSelected(i),
-          ),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            GestureDetector(
+              onTap: () => onSelected(i),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.bgWhite,
+                  border: Border.all(color: AppColors.border, width: 0.5),
+                ),
+                child: Text(
+                  labels[i].toUpperCase(),
+                  style: AppTypography.uiMicro.copyWith(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textMuted,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

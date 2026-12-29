@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../components/cards/product_card.dart';
-import '../../../components/product/product_skeletons.dart';
 import '../../../core/constants/spacing.dart';
 import '../../../core/models/product.dart';
 import '../../../core/routing/app_routes.dart';
@@ -17,25 +16,17 @@ class FeaturedJewellerySection extends ConsumerWidget {
     required this.products,
     this.title = 'New Arrivals',
     this.eyebrow = 'Featured',
-    this.isLoading = false,
   });
 
   final List<Product> products;
   final String title;
   final String eyebrow;
-  final bool isLoading;
-
-  static const _cardWidth = AppSpacing.x3l * 2 + AppSpacing.lg;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (products.isEmpty && !isLoading) return const SizedBox.shrink();
+    if (products.isEmpty) return const SizedBox.shrink();
 
     final items = products.take(8).toList();
-    // Photo block plus text that grows with the text scale (2-line name,
-    // caption, price and card padding).
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final railHeight = 190 + 112 * textScale;
 
     return HomeSectionInset(
       top: 8,
@@ -50,35 +41,31 @@ class FeaturedJewellerySection extends ConsumerWidget {
             onAction: () => context.go(AppRoutes.newArrivals),
           ),
           const SizedBox(height: 20),
-          if (items.isEmpty)
-            ProductRailSkeleton(height: railHeight, itemWidth: _cardWidth)
-          else
-            SizedBox(
-              height: railHeight,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                itemCount: items.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: AppSpacing.md),
-                itemBuilder: (context, index) {
-                  final product = items[index];
-                  return SizedBox(
-                    width: _cardWidth,
-                    child: VaultAwareProductCard(
-                      product: product,
-                      variant: ProductCardVariant.horizontal,
-                      onTap: () => context.push(
-                        AppRoutes.shopProduct.replaceFirst(
-                          ':productId',
-                          product.id,
-                        ),
+          SizedBox(
+            height: AppSpacing.x3l * 4 + AppSpacing.xl,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+              itemBuilder: (context, index) {
+                final product = items[index];
+                return SizedBox(
+                  width: AppSpacing.x3l * 2 + AppSpacing.lg,
+                  child: VaultAwareProductCard(
+                    product: product,
+                    variant: ProductCardVariant.horizontal,
+                    onTap: () => context.push(
+                      AppRoutes.shopProduct.replaceFirst(
+                        ':productId',
+                        product.id,
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
+          ),
         ],
       ),
     );

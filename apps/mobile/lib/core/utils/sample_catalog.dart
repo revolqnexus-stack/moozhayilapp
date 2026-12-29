@@ -130,18 +130,6 @@ abstract final class SampleCatalog {
     ),
   ];
 
-  /// Distinct sample categories (debug preview only).
-  static List<CatalogRef> get categories {
-    final seen = <String>{};
-    final refs = <CatalogRef>[];
-    for (final product in products) {
-      final category = product.category;
-      if (category == null || !seen.add(category.id)) continue;
-      refs.add(category);
-    }
-    return refs;
-  }
-
   static Product? productById(String id) {
     for (final item in products) {
       if (item.id == id) return item;
@@ -190,33 +178,14 @@ abstract final class SampleCatalog {
   }
 }
 
-/// Whether a section should show its skeleton.
-///
-/// True on the first load (no data yet). Debug preview builds always have
-/// sample data, so they never show the skeleton.
-bool editorialIsLoading<T>(AsyncValue<List<T>> value) {
-  if (DevPreview.enabled) return false;
-  return value.isLoading && !value.hasValue;
-}
-
-/// Whether a section should show its error/retry state.
-///
-/// True when the load failed and there is no previous data to show.
-bool editorialHasError<T>(AsyncValue<List<T>> value) {
-  if (DevPreview.enabled) return false;
-  return value.hasError && !value.hasValue && !value.isLoading;
-}
-
 /// Prefer live API data. Sample [fallback] is used only in debug preview builds.
-///
-/// In release this returns `[]` while loading and on error; pair it with
-/// [editorialIsLoading] / [editorialHasError] so sections show a skeleton or
-/// a retry state instead of silently vanishing.
 List<T> editorialList<T>(AsyncValue<List<T>> value, List<T> fallback) {
   if (!DevPreview.enabled) {
-    // Keeps showing the last good data during a refresh or after a failed
-    // refetch.
-    return value.value ?? <T>[];
+    return value.when(
+      data: (data) => data,
+      loading: () => const [],
+      error: (_, _) => const [],
+    );
   }
 
   return value.when(

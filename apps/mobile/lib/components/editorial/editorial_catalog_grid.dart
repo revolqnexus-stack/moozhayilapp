@@ -94,12 +94,12 @@ class CategoryPillRow extends StatelessWidget {
                 child: Text(
                   labels[i].toUpperCase(),
                   style: AppTypography.uiMicro.copyWith(
-                    fontSize: 11,
+                    fontSize: 9,
                     fontWeight: FontWeight.w300,
                     color: i == activeIndex
                         ? AppColors.paper
                         : AppColors.textMuted,
-                    letterSpacing: 11 * 0.15,
+                    letterSpacing: 9 * 0.15,
                   ),
                 ),
               ),

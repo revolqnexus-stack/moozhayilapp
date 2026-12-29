@@ -54,6 +54,18 @@ const envSchema = z.object({
   MSG91_DLT_PE_ID: z.string().min(10).optional(),
   /** DLT Template Entity ID (numeric, from operator portal — not MSG91 template id). */
   MSG91_DLT_TE_ID: z.string().min(10).optional(),
+  /**
+   * App Store / Play review login. When BOTH are set, send-otp for
+   * REVIEW_PHONE skips SMS and uses REVIEW_OTP as the code. Off otherwise.
+   */
+  REVIEW_PHONE: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().min(10).optional(),
+  ),
+  REVIEW_OTP: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().regex(/^\d{6}$/, "REVIEW_OTP must be 6 digits").optional(),
+  ),
   PAYMENT_PROVIDER: z.enum(["razorpay", "cashfree"]).default("razorpay"),
   PAYMENT_PROVIDER_MODE: z.enum(["mock", "live"]).default("mock"),
   RAZORPAY_KEY_ID: z.string().min(1).optional(),

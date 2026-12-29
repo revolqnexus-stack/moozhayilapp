@@ -58,7 +58,7 @@ export function checkContributionGate(
       allowed: false,
       code: "ENHANCED_KYC_REQUIRED",
       message:
-        "Contributions above ₹50,000 require enhanced KYC with Aadhaar and PAN",
+        "Contributions above ₹50,000 a month are not available on your KYC level",
     };
   }
 

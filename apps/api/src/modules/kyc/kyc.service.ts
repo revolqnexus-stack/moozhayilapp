@@ -644,7 +644,18 @@ export class KycService {
       throw new AppError(
         422,
         "UNPROCESSABLE",
-        "Aadhaar or PAN verification is required before submission",
+        "PAN verification is required before submission",
+      );
+    }
+
+    // PAN-only submissions cannot be approved (admin needs the nominee
+    // document), and in_review blocks resubmission, so stop them here
+    // instead of leaving the user stuck. Use /kyc/submit-with-nominee.
+    if (!doc.aadhaarVerified && !doc.additionalDocumentS3Key) {
+      throw new AppError(
+        422,
+        "UNPROCESSABLE",
+        "Add nominee details and a supporting document to submit KYC",
       );
     }
 
@@ -711,13 +722,14 @@ export class KycService {
       return "enhanced_verified";
     }
 
-    // PAN-only approval removed: a verified PAN alone is not sufficient.
-    // Require Aadhaar OTP or DigiLocker for identity ownership proof.
+    // A verified PAN alone is not sufficient. The launch KYC path is PAN +
+    // nominee + supporting document checked by an admin (see
+    // AdminService.approveKyc); Aadhaar is optional and not required.
     if (hasPan && !hasAadhaar) {
       throw new AppError(
         422,
         "UNPROCESSABLE",
-        "PAN verification alone is insufficient. Aadhaar verification required for approval.",
+        "PAN verification alone is insufficient. Submit nominee details with a supporting document for review.",
       );
     }
 

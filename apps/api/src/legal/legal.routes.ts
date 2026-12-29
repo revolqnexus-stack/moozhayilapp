@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   accessibilityPageHtml,
+  accountDeletionPageHtml,
   landingPageHtml,
   privacyPageHtml,
   productsPageHtml,
@@ -27,4 +28,9 @@ legalRouter.get("/terms", (_req, res) => {
 
 legalRouter.get("/accessibility", (_req, res) => {
   res.type("html").send(accessibilityPageHtml());
+});
+
+// Public "how to delete your account" URL for Play Console / App Store.
+legalRouter.get("/account-deletion", (_req, res) => {
+  res.type("html").send(accountDeletionPageHtml());
 });

@@ -26,7 +26,7 @@ function layout(title: string, body: string): string {
 <body>
   ${body}
   <footer>
-    <p><a href="/">Home</a> · <a href="/products">Products</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/accessibility">Accessibility</a></p>
+    <p><a href="/">Home</a> · <a href="/products">Products</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/accessibility">Accessibility</a> · <a href="/account-deletion">Delete account</a></p>
     <p>Contact: <a href="mailto:${CONTACT}">${CONTACT}</a></p>
   </footer>
 </body>
@@ -174,7 +174,7 @@ export function privacyPageHtml(): string {
 <h2>Retention &amp; security</h2>
 <p>We retain records as required for financial, tax, and legal compliance. Data is encrypted in transit and access is restricted to authorised personnel.</p>
 <h2>Your rights</h2>
-<p>You may request access, correction, or deletion where applicable law allows. Contact <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
+<p>You may request access, correction, or deletion where applicable law allows. Contact <a href="mailto:${CONTACT}">${CONTACT}</a>. To delete your account, see <a href="/account-deletion">Account deletion</a>.</p>
 <h2>Changes</h2>
 <p>We may update this policy; the effective date will be revised on this page.</p>`,
   );
@@ -208,5 +208,30 @@ export function accessibilityPageHtml(): string {
 <p class="meta">Effective ${EFFECTIVE}</p>
 <p>${BRAND} is committed to making the Moozhayil app accessible to users with disabilities. We aim to follow WCAG 2.1 Level AA where practicable.</p>
 <p>If you encounter accessibility barriers, contact <a href="mailto:${CONTACT}">${CONTACT}</a> and we will work to provide an alternative or remediation.</p>`,
+  );
+}
+
+export function accountDeletionPageHtml(): string {
+  return layout(
+    "Account Deletion",
+    `<h1>Delete your Moozhayil account</h1>
+<p class="meta">Effective ${EFFECTIVE}</p>
+<p>You can delete your ${BRAND} account at any time.</p>
+<h2>Delete in the app</h2>
+<ol>
+  <li>Open the Moozhayil app and sign in.</li>
+  <li>Go to <strong>Profile</strong> &gt; <strong>Delete account</strong>.</li>
+  <li>Confirm. You are signed out on all devices straight away.</li>
+</ol>
+<h2>Request by email</h2>
+<p>If you cannot use the app, email <a href="mailto:${CONTACT}?subject=Account%20deletion%20request">${CONTACT}</a> with the subject "Account deletion request" and your registered mobile number. We may contact you to confirm the request before processing it.</p>
+<h2>What is deleted</h2>
+<ul>
+  <li>Your login: your mobile number and email are removed from the account and all sessions are signed out.</li>
+  <li>Push notification devices linked to the account are disabled.</li>
+</ul>
+<h2>What we keep</h2>
+<p>Records of orders, payments, gold scheme contributions, gold ledger entries and KYC verification are kept for the period required by applicable financial, tax and anti-money-laundering law. Deleting your account does not cancel or refund an active gold scheme or open order. Contact us before deleting if you want to redeem gold or close a scheme.</p>
+<p class="note">Questions: <a href="mailto:${CONTACT}">${CONTACT}</a></p>`,
   );
 }

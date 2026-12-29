@@ -1,4 +1,4 @@
-import { randomUUID } from "crypto";
+import { randomBytes, randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma";
 import { AppError } from "../../middleware/error.middleware";
@@ -172,20 +172,57 @@ export class UsersService {
       throw new AppError(404, "NOT_FOUND", "User does not exist");
     }
 
-    // Soft delete user
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        deletedAt: new Date(),
-        phone: `DELETED_${userId}`,
-        email: user.email ? `DELETED_${userId}@deleted.moozhayil.com` : null,
-      },
-    });
+    // Not blocked by active plans, gold balance or open orders: app stores
+    // require self-service deletion. Those rows are kept (soft delete only) for
+    // financial/audit records; background jobs already skip deleted users.
+    // A P2002 retry covers the (very unlikely) placeholder phone collision.
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await this.softDeleteUser(userId, user.email !== null);
+        break;
+      } catch (error) {
+        const isUniqueClash =
+          typeof error === "object" &&
+          error !== null &&
+          (error as { code?: unknown }).code === "P2002";
+        if (!isUniqueClash || attempt >= 2) throw error;
+      }
+    }
 
     return {
       success: true,
       message: "Account deleted successfully",
     };
+  }
+
+  /**
+   * Soft delete in one transaction: free the phone/email (so the person can
+   * sign up again), revoke every auth session and disable every push device.
+   */
+  private async softDeleteUser(userId: string, hadEmail: boolean) {
+    const now = new Date();
+    // users.phone is VARCHAR(15): "DEL" + 12 hex chars = 15. Cannot match the
+    // +91 login format, so the deleted row is never reused by OTP login.
+    const placeholderPhone = `DEL${randomBytes(6).toString("hex")}`;
+
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId },
+        data: {
+          deletedAt: now,
+          phone: placeholderPhone,
+          email: hadEmail ? `deleted_${userId}@deleted.moozhayil.com` : null,
+        },
+      }),
+      prisma.authSession.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+      prisma.userDevice.updateMany({
+        where: { userId, disabledAt: null },
+        data: { disabledAt: now },
+      }),
+    ]);
   }
 
   private async findActiveIntentId(

@@ -81,9 +81,12 @@ export async function applyPaymentFailure(providerOrderId: string): Promise<void
     return;
   }
 
-  if (paymentTx.type === "order_payment") {
-    await expirePendingOrderForPayment(paymentTx.id, "payment_failed");
-  }
+  // order_payment: do NOT cancel the order here. Razorpay fires payment.failed
+  // for each failed attempt, and the customer can retry the same provider order
+  // (the app reopens checkout with the same razorpay_order_id). Cancelling here
+  // released stock and left a later successful retry captured against a
+  // cancelled order. The order stays pending_payment until the reservation
+  // window ends; processExpiredPendingOrders then cancels it.
 }
 
 async function completePaymentSideEffects(
@@ -112,6 +115,28 @@ async function completePaymentSideEffects(
     });
 
     for (const order of orders) {
+      if (order.status === "cancelled") {
+        // Money captured after the payment window closed (late retry). Never
+        // revive silently (stock was released); flag for admin refund/fulfil.
+        logger.error("Captured order payment for a cancelled order", {
+          paymentTransactionId: paymentTx.id,
+          orderId: order.id,
+        });
+        await writeAuditLog({
+          actorType: "system",
+          action: "orphan_order_payment",
+          entityType: "payment_transaction",
+          entityId: paymentTx.id,
+          after: {
+            order_id: order.id,
+            provider_order_id: paymentTx.providerOrderId,
+            provider_payment_id: paymentTx.providerPaymentId,
+            amount_paise: paymentTx.amountPaise,
+            user_id: paymentTx.userId,
+          },
+        });
+        continue;
+      }
       if (order.status === "confirmed") {
         await notifyOrderConfirmed({
           userId: order.userId,

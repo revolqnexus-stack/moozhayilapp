@@ -139,10 +139,9 @@ describe("KYC Admin Approval Bypass Prevention", () => {
       .set(adminAuthHeaders(admin.id, "kyc_reviewer"))
       .expect(422);
 
-    expect(response.body.error.message).toMatch(
-      /PAN verification alone is insufficient/i
-    );
-    expect(response.body.error.message).toMatch(/Aadhaar/i);
+    expect(response.body.error.message).toMatch(/nominee/i);
+    // Aadhaar is no longer part of the required KYC path.
+    expect(response.body.error.message).not.toMatch(/Aadhaar/i);
 
     // User should still be in_review
     const user = await prisma.user.findUnique({

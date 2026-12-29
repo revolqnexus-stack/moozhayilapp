@@ -15,18 +15,14 @@ function requireUserId(req: Request): string {
 export class VaultController {
   async list(req: Request, res: Response): Promise<void> {
     const userId = requireUserId(req);
-    console.log('[VAULT] GET /vault - User:', userId);
     const result = await vaultService.list(userId);
-    console.log('[VAULT] GET /vault - Returning', result.count, 'items');
     res.status(200).json(result);
   }
 
   async add(req: Request, res: Response): Promise<void> {
     const input = addVaultItemSchema.parse(req.body);
     const userId = requireUserId(req);
-    console.log('[VAULT] POST /vault - User:', userId, 'Product:', input.product_id);
     const result = await vaultService.add(userId, input.product_id);
-    console.log('[VAULT] POST /vault - Success, item ID:', result.vault_item.id);
     res.status(201).json(result);
   }
 

@@ -172,10 +172,18 @@ export class AdminService {
     const documentVerified = hasDocument && input.document_verified === true;
 
     // Admin approval does NOT bypass the ownership verification requirement.
-    // Ownership is proven either by Aadhaar OTP, or by the reviewer checking
-    // the identity/address document the customer uploaded with their nominee.
+    // Launch KYC path: verified PAN + nominee details + the supporting document
+    // confirmed by the reviewer (document_verified: true). Aadhaar is optional;
+    // a legacy Aadhaar-verified user still resolves via resolveVerifiedTier.
     let nextStatus: KycStatus;
     if (doc.panVerified && !doc.aadhaarVerified && documentVerified) {
+      if (!doc.nomineeName?.trim() || !doc.nomineeRelationship?.trim()) {
+        throw new AppError(
+          422,
+          "UNPROCESSABLE",
+          "Cannot approve: nominee details are missing from this submission.",
+        );
+      }
       nextStatus = "basic_verified";
     } else {
       try {
@@ -193,9 +201,8 @@ export class AdminService {
           throw new AppError(
             422,
             "UNPROCESSABLE",
-            "Cannot approve: PAN verification alone is insufficient. " +
-              "User must complete Aadhaar verification for identity ownership proof, " +
-              "or upload a supporting document for the admin to verify.",
+            "Cannot approve: the customer needs a verified PAN plus nominee " +
+              "details and a supporting document for you to check.",
           );
         }
         throw error;

@@ -69,6 +69,28 @@ function generateOtp(): string {
   return randomOtp();
 }
 
+/** Normalise an Indian phone to +91XXXXXXXXXX for comparison. */
+export function normalizeIndianPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  return phone.trim();
+}
+
+/**
+ * Store-review login: App Store / Play reviewers cannot receive SMS. When
+ * REVIEW_PHONE and REVIEW_OTP are both set and the request is for that phone,
+ * return the fixed REVIEW_OTP and skip SMS. Hashing, expiry, attempt limits and
+ * verify are unchanged. Never log the returned code.
+ */
+export function reviewOtpFor(phone: string): string | null {
+  const env = loadEnv();
+  if (!env.REVIEW_PHONE || !env.REVIEW_OTP) return null;
+  return normalizeIndianPhone(phone) === normalizeIndianPhone(env.REVIEW_PHONE)
+    ? env.REVIEW_OTP
+    : null;
+}
+
 function toUserSummary(user: {
   id: string;
   phone: string;
@@ -87,7 +109,8 @@ function toUserSummary(user: {
 
 export class AuthService {
   async sendOtp(input: SendOtpInput) {
-    const otp = generateOtp();
+    const reviewOtp = reviewOtpFor(input.phone);
+    const otp = reviewOtp ?? generateOtp();
     const now = new Date();
 
     const existingUser = await prisma.user.findUnique({
@@ -107,14 +130,17 @@ export class AuthService {
       },
     });
 
-    await sendOtpSms({ phone: input.phone, otp }).catch(async (err: unknown) => {
-      logger.error("OTP SMS dispatch failed", {
-        phone: input.phone.slice(0, 4) + "****",
-        error: err instanceof Error ? err.message : String(err),
+    // Review account: no SMS is sent (the reviewer types REVIEW_OTP).
+    if (!reviewOtp) {
+      await sendOtpSms({ phone: input.phone, otp }).catch(async (err: unknown) => {
+        logger.error("OTP SMS dispatch failed", {
+          phone: input.phone.slice(0, 4) + "****",
+          error: err instanceof Error ? err.message : String(err),
+        });
+        await prisma.otpSession.delete({ where: { id: otpSession.id } }).catch(() => undefined);
+        // Swallow SMS errors so the caller still gets a session; OTP can be verified locally.
       });
-      await prisma.otpSession.delete({ where: { id: otpSession.id } }).catch(() => undefined);
-      // Swallow SMS errors so the caller still gets a session; OTP can be verified locally.
-    });
+    }
 
     return {
       otp_session_id: otpSession.id,

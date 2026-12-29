@@ -105,7 +105,7 @@ export class OrdersService {
     input: CreateOrderInput,
     idempotencyKey: string,
   ) {
-    return withIdempotency({
+    const result = await withIdempotency({
       userId,
       scope: "orders.create",
       key: idempotencyKey,
@@ -113,6 +113,45 @@ export class OrdersService {
       resourceType: "order",
       handler: async () => this.createOrder(userId, kycStatus, input),
     });
+
+    return this.withCurrentOrderStatus(userId, result);
+  }
+
+  /**
+   * A repeated Idempotency-Key returns the stored create response, whose order
+   * status may be stale (paid, or cancelled after the payment window). Refresh
+   * the order and only keep the payment fields while it is still
+   * pending_payment, so the app never reopens checkout for a closed order.
+   */
+  private async withCurrentOrderStatus<
+    T extends { order?: { id?: string }; payment_required?: boolean },
+  >(userId: string, result: T): Promise<T> {
+    const orderId = result.order?.id;
+    if (!orderId) return result;
+
+    const current = await prisma.order.findFirst({
+      where: { id: orderId, userId },
+      include: { items: true },
+    });
+    if (!current) return result;
+
+    const stillPending = current.status === "pending_payment";
+    return {
+      ...result,
+      order: mapOrderToDto(current),
+      ...(result.payment_required && !stillPending
+        ? {
+            payment_required: false,
+            payment_amount_paise: 0,
+            payment_session_id: null,
+            payment_url: null,
+            razorpay_order_id: null,
+            razorpay_key_id: null,
+            cashfree_order_id: null,
+            cashfree_app_id: null,
+          }
+        : {}),
+    };
   }
 
   private async createOrder(

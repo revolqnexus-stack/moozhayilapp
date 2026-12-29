@@ -44,6 +44,7 @@ flutter:
     - assets/images/moozhayil_logo.png
     - assets/images/moozhayil_monogram_flat.svg
     - assets/google_fonts/
+    - assets/licenses/
     # Brand photography — drop files here as they become available:
     # assets/images/products/
     # assets/images/brands/

@@ -30,6 +30,16 @@ Future<void> main() async {
     GoogleFonts.config.allowRuntimeFetching = false;
   }
 
+  // Bundled fonts are SIL OFL licensed; the license must ship with the app.
+  LicenseRegistry.addLicense(() async* {
+    for (final (font, path) in const [
+      ('Cormorant Garamond', 'assets/licenses/cormorant_OFL.txt'),
+      ('Inter', 'assets/licenses/inter_OFL.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([font], await rootBundle.loadString(path));
+    }
+  });
+
   // Lock to portrait — jewellery browsing is portrait-native.
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
